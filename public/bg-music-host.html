@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base href="https://jukeebox.github.io/player/" />
+    <title>JukeBox Background Music Host</title>
+  </head>
+  <body>
+    <script>
+      (function () {
+        var FALLBACK_HASH =
+          'J5N08Untitledn401s0k08l00e0ft3xa7g0fj08r1O_c000U0000000000i0o3455T7v0uu0007f0000q8CB1610b380O01002vd030HU70U0000000000haIaE5c8c0X0a9400a1400a160X0a1b0X0aT0v0wu0000f0000q0wB18100O00d080w20h0y00000000000002000000E1c1400aT0v0yu0000f0000q0050Oa0d040wt1h0y0000000000151V000000E0cT0v0Au0000f0000q00B1920Oa0d230wu1h0y0000000000151N000000E0cTav0pu000af0000q000d040E0cb4RsjlNdn000id18Q4zgid000000PcPcO000i4x8i00000000000000p25xFAu94D9km6hVCCChWlezwbljyOOfg8Hpir3bZ0LENV6iyiYhO4Jzex4WvC6xg9UyRhBjFhBjFhBnqHApxJjBCGkpsBlhFjHhBAWQ9DjXCC3TETOBcDiziNOX7kID7pqFhVapxBezhcnkS4-9QEjeDVXazTDmiBhDhBhDhBnXqzlzizK8QoYxhhDhFhAWO_hX8iMgBiBakJoWtppQ-naRAkh2QVcOEOlRrmlkRtmwiHuo5cZ7OrmmChVL328BesVIIzQVOooKChQigYn1jfhZlE045_YqW00kw6Ee3giFi1R72hHG00hAdaom1l00ag3h6yw1w02Hg77hKE9kEBp3wYyw1Ao1E3wM0|https://file.garden/aqBYrMt0_KjIQBiK/Kwik%20Drums.wav|https://file.garden/aqBYrMt0_KjIQBiK/Drumbreak%201%20from%20penguinmod%20(4).wav';
+
+        if (!window.location.hash) {
+          window.location.hash = '#song=' + FALLBACK_HASH + '&loop=1';
+        }
+
+        // Track AudioContexts created by the outsourced JukeBox player so we can detect suspended state and resume cleanly
+        var trackedContexts = [];
+        var NativeAC = window.AudioContext || window.webkitAudioContext;
+        if (NativeAC) {
+          var WrappedAC = function () {
+            var ctx = new NativeAC(arguments[0]);
+            trackedContexts.push(ctx);
+            return ctx;
+          };
+          WrappedAC.prototype = NativeAC.prototype;
+          try {
+            window.AudioContext = WrappedAC;
+            if (window.webkitAudioContext) window.webkitAudioContext = WrappedAC;
+          } catch (_e) {
+            // ignore if read-only
+          }
+        }
+
+        function notifyParent() {
+          try {
+            if (window.parent && typeof window.parent.__johnOnBgMusicStateChange === 'function') {
+              window.parent.__johnOnBgMusicStateChange(getStatus());
+            }
+          } catch (_e) {}
+        }
+
+        function getActiveContexts() {
+          trackedContexts = trackedContexts.filter(function (c) {
+            return c && c.state !== 'closed';
+          });
+          return trackedContexts;
+        }
+
+        function hasPauseBtn() {
+          return Boolean(document.querySelector('button.pauseButton'));
+        }
+
+        function hasPlayBtn() {
+          return Boolean(document.querySelector('button.playButton'));
+        }
+
+        function getStatus() {
+          var ready = hasPlayBtn() || hasPauseBtn();
+          var pauseVisible = hasPauseBtn();
+          var active = getActiveContexts();
+          var suspended = active.some(function (c) {
+            return c.state === 'suspended';
+          });
+          return {
+            ready: ready,
+            playing: pauseVisible && !suspended,
+            blocked: pauseVisible && suspended,
+          };
+        }
+
+        function applyVolume(vol) {
+          var slider = document.querySelector('input[title="volume"][type="range"]');
+          if (!slider) return;
+          var clamped = Math.max(0, Math.min(1, Number(vol)));
+          slider.value = String(Math.round(clamped * 75));
+          slider.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        function resumeSuspendedContexts() {
+          var active = getActiveContexts();
+          var promises = [];
+          for (var i = 0; i < active.length; i++) {
+            if (active[i].state === 'suspended' && typeof active[i].resume === 'function') {
+              try {
+                promises.push(active[i].resume());
+              } catch (_e) {}
+            }
+          }
+          if (promises.length > 0) {
+            Promise.all(promises).then(notifyParent).catch(notifyParent);
+          }
+        }
+
+        window.__bgMusicPlay = function (volume) {
+          if (typeof volume === 'number') applyVolume(volume);
+          var playBtn = document.querySelector('button.playButton');
+          if (playBtn) {
+            playBtn.click();
+          }
+          resumeSuspendedContexts();
+          setTimeout(notifyParent, 40);
+          return getStatus();
+        };
+
+        window.__bgMusicPause = function () {
+          var pauseBtn = document.querySelector('button.pauseButton');
+          if (pauseBtn) {
+            pauseBtn.click();
+          }
+          setTimeout(notifyParent, 40);
+          return getStatus();
+        };
+
+        window.__bgMusicSetVolume = function (volume) {
+          applyVolume(volume);
+        };
+
+        window.__bgMusicGetStatus = getStatus;
+
+        var observer = new MutationObserver(function () {
+          try {
+            var parentDesired = Boolean(window.parent && window.parent.__johnBgMusicDesired);
+            var parentVol =
+              window.parent && typeof window.parent.__johnBgMusicVolume === 'number'
+                ? window.parent.__johnBgMusicVolume
+                : 0.7;
+            if (document.querySelector('input[title="volume"][type="range"]')) {
+              applyVolume(parentVol);
+            }
+            if (parentDesired && hasPlayBtn()) {
+              window.__bgMusicPlay(parentVol);
+            } else if (!parentDesired && hasPauseBtn()) {
+              window.__bgMusicPause();
+            }
+            notifyParent();
+          } catch (_e) {}
+        });
+
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['class'],
+        });
+
+        var script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.src = 'https://jukeebox.github.io/player/beepbox_player.min.js';
+        script.onload = function () {
+          setTimeout(function () {
+            try {
+              var parentDesired = Boolean(window.parent && window.parent.__johnBgMusicDesired);
+              var parentVol =
+                window.parent && typeof window.parent.__johnBgMusicVolume === 'number'
+                  ? window.parent.__johnBgMusicVolume
+                  : 0.7;
+              applyVolume(parentVol);
+              if (parentDesired && hasPlayBtn()) {
+                window.__bgMusicPlay(parentVol);
+              }
+              notifyParent();
+            } catch (_e) {}
+          }, 50);
+        };
+        document.head.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f3e9">
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/4.0.0/uicons-bold-rounded/css/uicons-bold-rounded.css">
+<title>sjenaru — language workshop</title>
+<style>
+:root{--bg:#0b100e;--panel:#121a16;--panel2:#18231d;--panel3:#202e26;--line:#2b3a31;--text:#edf4ec;--muted:#a2b2a4;--lime:#c4ef69;--lime2:#8dbb3c;--blue:#8dc8d8;--amber:#efc77a;--red:#e58f83;--green:#9fd2a4;--shadow:0 18px 55px #0005;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% -15%,#253b2c 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}.shell{max-width:1440px;margin:auto;padding:22px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:13px;background:var(--lime);color:#132016;display:grid;place-items:center;font-size:21px;font-weight:950;letter-spacing:-2px;box-shadow:0 0 30px #c4ef6924}.brandname{font-weight:850;letter-spacing:.04em;font-size:17px}.brand-sub{color:var(--muted);font-size:12px}.top-right{display:flex;align-items:center;gap:10px}.progress-pill,.small-pill{border:1px solid var(--line);background:#111a15;border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px}.progress-pill b{color:var(--lime)}.layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:20px}.sidebar{align-self:start;position:sticky;top:16px;background:#101814d9;border:1px solid var(--line);border-radius:var(--radius);padding:12px;backdrop-filter:blur(12px)}.nav-label{padding:10px 11px 6px;color:#718477;font-size:10px;letter-spacing:.16em;font-weight:800;text-transform:uppercase}.navbtn{border:0;background:transparent;color:var(--muted);width:100%;padding:11px 12px;border-radius:11px;text-align:left;display:flex;align-items:center;gap:12px;margin:2px 0;font-size:13px}.navbtn:hover{background:var(--panel2);color:var(--text)}.navbtn.active{background:#263727;color:var(--lime);font-weight:750}.navicon{width:18px;text-align:center;font-size:16px}.sidebar-note{border-top:1px solid var(--line);margin-top:14px;padding:13px 10px 5px;color:#829387;font-size:11px}.main{min-width:0}.view{display:none;animation:fade .22s ease}.view.active{display:block}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.17em;color:var(--lime);font-weight:850}.hero{background:linear-gradient(125deg,#263a2b,#17251c 55%,#182a30);border:1px solid #39503d;border-radius:24px;padding:30px;position:relative;overflow:hidden;box-shadow:var(--shadow);margin-bottom:18px}.hero:after{content:"sj";position:absolute;right:34px;top:-43px;font-size:180px;font-weight:950;color:#ffffff08;letter-spacing:-.12em;transform:rotate(-9deg);pointer-events:none}.hero h1{font-size:clamp(32px,5vw,55px);line-height:1.02;letter-spacing:-.055em;margin:9px 0 12px;max-width:680px}.hero p{max-width:680px;color:#c3d0c3;margin:0 0 20px}.hero-actions{display:flex;flex-wrap:wrap;gap:9px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 14px;font-weight:700;font-size:13px}.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}.btn.primary{background:var(--lime);color:#182316;border-color:var(--lime)}.btn.ghost{background:#0e1712a8}.btn.danger{color:var(--red)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat,.panel,.lesson-card,.chapter-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px}.stat .num{font-size:26px;font-weight:850;letter-spacing:-.04em}.stat .label{color:var(--muted);font-size:12px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:24px 0 12px}.section-head h2,.view-title{margin:0;font-size:23px;letter-spacing:-.04em}.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.chapter-card{position:relative;min-height:150px;cursor:pointer;transition:.2s}.chapter-card:hover,.lesson-card:hover{border-color:#66834f;transform:translateY(-2px)}.chapter-no{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:.11em}.chapter-card h3{margin:7px 0 5px;font-size:18px}.chapter-card p{margin:0;color:var(--muted);font-size:12px}.mini-progress{height:5px;background:#29362e;border-radius:99px;overflow:hidden;margin-top:14px}.mini-progress span{display:block;height:100%;background:var(--lime);width:0}.muted{color:var(--muted)}.tiny{font-size:11px}.tag{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:var(--muted);font-size:10px;font-weight:700}.tag.ok{color:var(--green);border-color:#365d41;background:#183022}.tag.warn{color:var(--amber);border-color:#6a5432;background:#302719}.tag.bad{color:var(--red);border-color:#66413b;background:#2b1d1b}.tag.blue{color:var(--blue);border-color:#36515c;background:#182931}.bar{height:7px;border-radius:99px;background:#29362e;overflow:hidden}.bar span{display:block;height:100%;background:var(--lime);border-radius:inherit}.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:11px;color:var(--muted);font-weight:750}.field input,.field select,.field textarea,.search{width:100%;border:1px solid var(--line);background:#0e1511;color:var(--text);border-radius:10px;padding:10px 11px;outline:none}.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--lime2);box-shadow:0 0 0 3px #c4ef6915}.field textarea{min-height:80px;resize:vertical}.search{max-width:420px}.table-wrap{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:13px}table{border-collapse:collapse;width:100%;min-width:530px;font-size:12px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#9cac9e;font-size:10px;text-transform:uppercase;letter-spacing:.09em;background:#17211b;position:sticky;top:0}tr:last-child td{border-bottom:0}td code,.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--lime);font-size:13px}.term{font-weight:750}.card-title{font-size:16px;font-weight:800;margin:0 0 5px}.callout{background:#1c2a20;border:1px solid #3c5438;border-left:3px solid var(--lime);border-radius:12px;padding:13px 15px;color:#cad8c9;font-size:12px;margin:12px 0}.callout.warn{background:#2b2418;border-color:#65502e;border-left-color:var(--amber)}.callout.bad{background:#2b1e1c;border-color:#61423d;border-left-color:var(--red)}.callout strong{color:var(--text)}.lesson-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.lesson-card{padding:13px;cursor:pointer}.lesson-card h4{margin:5px 0;font-size:13px}.lesson-card p{margin:0;color:var(--muted);font-size:11px}.lesson-card.done{border-color:#476544;background:#18251b}.lesson-top{display:flex;justify-content:space-between;align-items:center}.lesson-body{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px}.lesson-content{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}.lesson-content h2{margin:5px 0 12px;font-size:27px;letter-spacing:-.04em}.lesson-content h3{margin:20px 0 7px;font-size:15px}.lesson-content p,.lesson-content li{color:#c5d1c6;font-size:13px}.lesson-side{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;align-self:start}.lesson-side button{width:100%;margin:4px 0;text-align:left}.topic-list{padding-left:18px}.topic-list li{margin:7px 0}.symbol{font-size:21px;color:var(--lime);font-weight:850}.codebox{font-family:ui-monospace,monospace;background:#0a100d;border:1px solid var(--line);padding:12px;border-radius:11px;overflow-wrap:anywhere;color:var(--lime)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.result{padding:15px;border-radius:13px;background:#0c140f;border:1px solid #3a4e3d;margin-top:13px}.result .big{font-size:23px;font-weight:850;color:var(--lime);overflow-wrap:anywhere}.result p{margin:4px 0 0;color:var(--muted);font-size:12px}.word-card{background:#121c16;border:1px solid var(--line);border-radius:13px;padding:13px}.word-card .word{font-family:ui-monospace,monospace;color:var(--lime);font-weight:850;font-size:16px}.word-card .meaning{font-weight:750;font-size:13px}.word-card .meta{font-size:10px;color:var(--muted);margin-top:5px}.word-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:#101812;color:var(--text)}.quiz-option:hover{border-color:var(--lime2)}.quiz-option.correct{border-color:var(--green);background:#1a3020}.quiz-option.wrong{border-color:var(--red);background:#301d1b}.quiz-progress{font-size:11px;color:var(--muted);margin-bottom:8px}.footer{color:#65766a;text-align:center;padding:30px 10px 10px;font-size:10px}.hidden{display:none!important}.divider{border:0;border-top:1px solid var(--line);margin:17px 0}.inline-code{font-family:ui-monospace,monospace;color:var(--lime)}.chip-row{display:flex;flex-wrap:wrap;gap:6px}.two-col{display:grid;grid-template-columns:1.2fr .8fr;gap:13px}.stack{display:grid;gap:12px}.notice{font-size:11px;color:var(--muted)}.clickable{cursor:pointer}.mobile-menu{display:none}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:auto;display:flex;overflow:auto;gap:4px;padding:7px}.nav-label,.sidebar-note{display:none}.navbtn{white-space:nowrap;width:auto;padding:9px 11px}.navicon{display:none}.lesson-body{grid-template-columns:1fr}.lesson-side{order:-1}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.shell{padding:12px}.topbar{align-items:flex-start}.top-right .progress-pill{display:none}.hero{padding:22px}.hero:after{right:4px;font-size:130px}.grid2,.grid3,.lesson-list,.word-grid,.two-col{grid-template-columns:1fr}.form-grid,.form-grid.three{grid-template-columns:1fr}.stat{padding:13px}.stat .num{font-size:22px}.section-head{align-items:flex-start;flex-direction:column}.brand-sub{display:none}}
+
+/* polished navigation + course experience */
+:root{--bg:#090e0b;--panel:#111a14;--panel2:#19251c;--panel3:#223329;--line:#2a3b2e;--text:#eff5ed;--muted:#a5b5a7;--lime:#c9f278;--lime2:#95c64e;--radius:17px;--shadow:0 22px 65px #0007}
+html{scroll-behavior:auto}body{background:radial-gradient(ellipse at 18% -20%,#31472f 0,transparent 36%),radial-gradient(ellipse at 100% 0%,#18323855 0,transparent 32%),var(--bg)}
+.shell{max-width:1280px;padding:20px 26px 36px}.topbar{margin-bottom:13px}.mark{border-radius:14px;background:linear-gradient(145deg,#d7fa8c,#a8d75b);box-shadow:0 8px 24px #c4ef6925}.brandname{font-size:16px;letter-spacing:.025em}.brand-sub{font-size:11px}.top-right{gap:8px}.progress-pill{padding:8px 13px}.layout{display:block}.sidebar{display:none!important}.main{min-width:0}.menubar{display:flex;align-items:center;gap:7px;padding:8px;margin:0 0 19px;border:1px solid var(--line);border-radius:15px;background:#101812d9;backdrop-filter:blur(14px);position:sticky;top:8px;z-index:30;box-shadow:0 8px 25px #0003}.nav-menu{position:relative}.nav-menu>summary{list-style:none;cursor:pointer;color:#c2d0c3;font-weight:750;font-size:12px;padding:9px 13px;border-radius:10px;user-select:none}.nav-menu>summary::-webkit-details-marker{display:none}.nav-menu[open]>summary,.nav-menu>summary:hover{background:#263629;color:var(--lime)}.nav-menu>summary span{opacity:.65;margin-left:5px}.menu-pop{position:absolute;left:0;top:calc(100% + 7px);min-width:190px;padding:7px;border-radius:13px;border:1px solid var(--line);background:#111a14;box-shadow:0 18px 44px #0009;display:grid;gap:3px;z-index:45}.menu-link{border:0;background:transparent;color:var(--muted);text-align:left;padding:10px 11px;border-radius:9px;font-size:12px;font-weight:650}.menu-link:hover{background:#243428;color:var(--lime)}.menu-spacer{flex:1}.nav-current{font-size:10px;color:#829487;text-transform:uppercase;letter-spacing:.12em;padding:0 10px}.view{min-height:55vh}.hero{padding:clamp(23px,4vw,38px);margin-bottom:14px}.hero-polished{background:linear-gradient(125deg,#293d2a,#17251c 56%,#1b3032);border-color:#3a5640}.hero h1{font-size:clamp(35px,5vw,58px)}.stats{margin-bottom:14px}.stats-polished{grid-template-columns:repeat(4,minmax(0,1fr))}.stat{padding:14px 16px}.stat .num{font-size:25px}.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,.75fr);gap:13px;margin-bottom:13px}.dashboard-main,.dashboard-side{min-height:170px}.big-stat{font-size:36px;letter-spacing:-.06em;font-weight:900;color:var(--lime);margin-top:14px}.dashboard-side .btn{margin-top:9px}.quick-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:15px;color:var(--text);cursor:pointer;min-height:112px}.quick-card:hover{border-color:#657e4a;transform:translateY(-2px)}.quick-icon{font-size:22px;color:var(--lime)}.quick-card small{font-size:11px;color:var(--muted)}.page-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:4px 0 16px}.course-xp{display:grid;text-align:right;gap:2px}.course-xp b{color:var(--lime);font-size:15px}.course-xp span{font-size:10px;color:var(--muted)}.course-selector{margin-bottom:12px}.course-picker-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 15px}.course-picker-row label{font-size:11px;color:var(--muted);font-weight:750}.course-picker-row select{min-width:220px;max-width:100%;background:#0c140f;color:var(--text);border:1px solid var(--line);padding:9px 11px;border-radius:10px}.course-meta{margin-left:auto;color:var(--muted);font-size:11px}.path-panel{background:linear-gradient(155deg,#17231b,#111913);border:1px solid var(--line);border-radius:19px;padding:18px}.path-head{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:17px}.path-head h2{margin:4px 0;font-size:21px;letter-spacing:-.035em}.path-head p{margin:0;color:var(--muted);font-size:11px}.path-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.path-node{display:flex;align-items:center;gap:11px;text-align:left;padding:12px 13px;border:1px solid var(--line);background:#101812;border-radius:14px;color:var(--text);min-height:75px;cursor:pointer;transition:.16s}.path-node:hover:not(:disabled){transform:translateY(-2px);border-color:#799d51}.path-node:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.5)}.node-circle{width:39px;height:39px;flex:0 0 39px;border-radius:50%;display:grid;place-items:center;background:#27372b;border:2px solid #40563b;color:var(--lime);font-weight:900}.path-node.done .node-circle{background:var(--lime);color:#152014;border-color:var(--lime)}.path-node.current{border-color:#8cad59;background:#1e2d21}.path-node small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.path-node b{font-size:12px}.path-foot{margin-top:14px;display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.lesson-overlay{position:fixed;inset:0;z-index:80;background:#090e0bf5;backdrop-filter:blur(16px);overflow:auto;padding:20px}.lesson-shell{max-width:760px;margin:0 auto;min-height:calc(100vh - 40px);display:flex;flex-direction:column}.lesson-topline{display:flex;align-items:center;gap:12px;margin:5px 0 28px}.lesson-close{border:0;background:#1b281f;color:var(--muted);border-radius:50%;width:37px;height:37px;font-size:17px}.lesson-progress{height:9px;flex:1;background:#253329;border-radius:99px;overflow:hidden}.lesson-progress span{display:block;height:100%;background:var(--lime);border-radius:99px;transition:width .25s}.hearts{font-weight:850;color:#ff9a9a;white-space:nowrap;font-size:13px}.lesson-stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:20px}.lesson-stage h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.045em;margin:7px 0 9px}.lesson-stage>p{color:var(--muted);font-size:13px;margin:0 0 18px}.learn-cards{display:grid;gap:9px;margin:5px 0 18px}.learn-card{border:1px solid var(--line);background:#131e16;border-radius:13px;padding:13px 15px}.learn-card b{display:block;color:var(--lime);font-size:12px;margin-bottom:4px}.learn-card p{margin:0;color:#c3d0c5;font-size:12px}.exercise-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,27px);box-shadow:var(--shadow)}.exercise-type{color:var(--lime);text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:850}.exercise-prompt{font-size:clamp(20px,3.5vw,27px);line-height:1.24;letter-spacing:-.035em;font-weight:850;margin:14px 0 18px}.exercise-option{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:13px 14px;margin:8px 0;background:#0f1712;border:1px solid #304234;border-radius:12px;color:var(--text);font-size:13px;font-weight:650}.exercise-option:hover:not(:disabled){border-color:#a1c96a;background:#19261b}.exercise-option:disabled{cursor:default;opacity:1}.exercise-option.correct{border-color:var(--green);background:#1a3020}.exercise-option.wrong{border-color:var(--red);background:#301e1c}.option-letter{width:25px;height:25px;display:grid;place-items:center;border:1px solid #3b4d3d;border-radius:7px;color:var(--muted);font-size:10px}.exercise-feedback{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#142018;font-size:12px}.exercise-feedback.good{border-color:#426b48}.exercise-feedback.bad{border-color:#765049}.lesson-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}.lesson-actions .btn{min-width:120px}.finish-card{text-align:center;padding:30px 15px}.finish-mark{font-size:48px;color:var(--lime)}.finish-score{font-size:35px;font-weight:900;color:var(--lime);margin:9px}.details-stack{display:grid;gap:9px;margin-top:15px}.reference-fold{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.reference-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;padding:14px 16px;font-size:13px;font-weight:780}.reference-fold>summary::-webkit-details-marker{display:none}.reference-fold>summary:after{content:'+';color:var(--lime);font-size:18px}.reference-fold[open]>summary:after{content:'−'}.fold-body{padding:0 15px 15px}.table-wrap{max-height:360px;overflow:auto}.toolbar{align-items:center}.pager{display:flex;justify-content:center;align-items:center;gap:9px;margin:15px 0}.pager button{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:8px 12px;border-radius:9px}.pager button:disabled{opacity:.4}.pager span{font-size:11px;color:var(--muted)}.word-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.word-card{min-width:0}.panel-kicker{font-size:10px;color:var(--lime);font-weight:850;letter-spacing:.13em;margin-bottom:6px}.tip-callout{margin-top:14px}.callout{line-height:1.55}.section-head{margin:19px 0 11px}.view-title{font-size:28px}.btn{transition:transform .15s,border-color .15s,background .15s}.btn:focus-visible,.menu-link:focus-visible,.path-node:focus-visible,.exercise-option:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media(max-width:850px){.shell{padding:15px}.path-list{grid-template-columns:repeat(2,minmax(0,1fr))}.word-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}.dashboard-side{min-height:auto}.lesson-overlay{padding:14px}.lesson-shell{min-height:calc(100vh - 28px)}}
+@media(max-width:560px){.topbar{align-items:flex-start}.top-right{flex-direction:column;align-items:flex-end}.top-right .btn{padding:7px 9px;font-size:11px}.brand-sub{max-width:175px}.menubar{gap:2px;padding:5px}.nav-menu>summary{padding:9px 10px;font-size:11px}.nav-current{display:none}.hero{border-radius:19px}.hero p{font-size:12px}.stats-polished{grid-template-columns:repeat(2,minmax(0,1fr))}.path-list{grid-template-columns:1fr}.word-grid{grid-template-columns:1fr}.page-heading{align-items:start;flex-direction:column}.course-xp{text-align:left}.course-picker-row{align-items:flex-start}.course-meta{width:100%;margin-left:0}.form-grid,.form-grid.three{grid-template-columns:1fr}.lesson-topline{margin-bottom:15px}.hearts{font-size:11px}.exercise-card{padding:17px}.lesson-stage{justify-content:flex-start;padding-top:22px}.lesson-actions .btn{min-width:0;flex:1}.lesson-overlay{padding:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* notebook edition: warm paper, ruled pages, ink, and scrapbook tabs */
+:root{--bg:#eee9dc;--panel:#fffdf6;--panel2:#f6f0df;--panel3:#ece3ce;--line:#d8ceb8;--text:#29352f;--muted:#758077;--lime:#9bb65d;--lime2:#7d9845;--blue:#8aaeb0;--amber:#c18c43;--red:#c77d72;--green:#789b6e;--shadow:0 10px 28px #655b4518;--radius:15px}
+html{background:#e8e1d2}body{color:var(--text);background:linear-gradient(90deg,transparent 0,transparent calc(50% - 1px),#d9cdb6 calc(50% - 1px),#d9cdb6 50%,transparent 50%),repeating-linear-gradient(0deg,#f7f3e9 0,#f7f3e9 31px,#e6e0d2 32px);font-family:Georgia,'Times New Roman',serif}
+.shell{max-width:1260px}.topbar{padding:10px 14px;background:#fffdf7;border:1px solid #ded4c0;border-radius:13px;box-shadow:0 3px 0 #e3dac8}.mark{background:#dce8bd;color:#435537;box-shadow:none;border:1px solid #c8d6a5}.brandname{color:#344238;letter-spacing:.02em}.brand-sub{color:#879083}.progress-pill,.small-pill{background:#f8f4e9;border-color:#ded4c0;color:#6e786d}.progress-pill b{color:#6e8a43}
+.menubar{background:#fffdf7;border:1px solid #ded4c0;box-shadow:0 4px 12px #695d4514}.nav-menu>summary{color:#59675b}.nav-menu[open]>summary,.nav-menu>summary:hover{background:#e8eddc;color:#536d37}.menu-pop{background:#fffdf7;border-color:#ded4c0;box-shadow:0 12px 28px #62583c25}.menu-link{color:#637064}.menu-link:hover{background:#edf0e3;color:#4f6836}.nav-current{color:#8b9388}
+.hero,.hero-polished{background:#e9eedb;border:1px solid #d2ddbd;color:#354332;box-shadow:inset 0 0 0 5px #f4f6e9,0 5px 0 #ddd6c5}.hero p{color:#64715f}.hero:after{color:#5d704018}.eyebrow,.panel-kicker{color:#718b4b}.btn{background:#f7f2e6;border-color:#d8ceb8;color:#354238}.btn.primary{background:#dce8bd;border-color:#c5d5a0;color:#3e5530}.btn.ghost{background:#fffdf7}.stats .stat,.panel,.chapter-card,.lesson-card,.lesson-content,.lesson-side,.path-panel,.course-picker-row,.dashboard-main,.dashboard-side{background:#fffdf7;border-color:#ded4c0;box-shadow:0 3px 0 #e8e0d0}.stat .num,.big-stat{color:#708b48}.stat .label,.muted{color:#7d887c}.section-head h2,.view-title,.chapter-card h3,.lesson-content h2,.lesson-stage h2{color:#344137}.chapter-card:hover,.lesson-card:hover{border-color:#aab98b}.chapter-no{color:#7b9450}.mini-progress,.bar,.lesson-progress{background:#e8e1d2}.mini-progress span,.bar span,.lesson-progress span{background:#9eb66a}.tag{border-color:#ded4c0;color:#748071}.tag.ok{background:#edf2e4;color:#617d45;border-color:#d5e0c3}.tag.warn{background:#f7edda;color:#9a733a;border-color:#ead7b3}.tag.bad{background:#f7e7e2;color:#a86a60;border-color:#e8c9c1}.tag.blue{background:#e7f0ef;color:#62888a;border-color:#ccdfdc}
+.field input,.field select,.field textarea,.search,.course-picker-row select{background:#fffefa;color:#354238;border-color:#d8ceb8}.table-wrap{border-color:#ded4c0}th{background:#eee9dc;color:#69766a}td{border-color:#e9e2d5}td code,.code,.inline-code{color:#718b48}.callout{background:#f0f3e6;border-color:#d8e1c8;border-left-color:#9bb65d;color:#596a52}.callout strong{color:#344137}.callout.warn{background:#f8f0df;border-color:#eadbbd;border-left-color:#c18c43}.callout.bad{background:#f8eae6;border-color:#e8cec6;border-left-color:#c77d72}
+.path-node{background:#fffdf7;border-color:#ded4c0;color:#354238}.path-node:hover:not(:disabled){border-color:#9fb27a}.node-circle{background:#edf1e4;border-color:#d3dfbf;color:#6c8546}.path-node.done .node-circle{background:#dce8bd;color:#526c38;border-color:#c7d7a7}.path-node.current{background:#f0f4e6;border-color:#a9bc83}.lesson-overlay{background:#f0ebdfed;backdrop-filter:blur(8px)}.lesson-close{background:#e6e0d3;color:#667267}.lesson-stage{color:#344137}.lesson-stage>p{color:#778276}.learn-card,.exercise-card,.reference-fold{background:#fffdf7;border-color:#ded4c0;box-shadow:0 4px 0 #e8e0d0}.learn-card b,.exercise-type{color:#718b48}.learn-card p{color:#68756a}.exercise-option,.quiz-option{background:#fffefa;border-color:#ded4c0;color:#354238}.exercise-option:hover:not(:disabled),.quiz-option:hover{background:#f0f4e7;border-color:#a8ba83}.exercise-option.correct,.quiz-option.correct{background:#edf3e5;border-color:#a9c28d}.exercise-option.wrong,.quiz-option.wrong{background:#f8eae6;border-color:#d9a69b}.option-letter{border-color:#d8ceb8;color:#748071}.exercise-feedback{background:#f4f1e7;border-color:#ded4c0;color:#4c5c50}.result,.codebox{background:#f3f0e5;border-color:#ded4c0;color:#627c43}.result .big,.word-card .word,.symbol{color:#718b48}.word-card{background:#fffdf7;border-color:#ded4c0}.footer{color:#92988b}.answer-key-notice{display:none!important}
+/* scrapbook touches: tape tabs, ruled lesson paper, and soft paper corners */
+.panel,.chapter-card,.lesson-card,.lesson-content,.lesson-side,.path-panel,.exercise-card{position:relative;border-radius:12px}.chapter-card:before,.lesson-card:before{content:'';position:absolute;top:-5px;left:18px;width:42px;height:10px;background:#dce6c5;opacity:.72;transform:rotate(-3deg);border-radius:2px}.lesson-content,.lesson-stage{background-image:repeating-linear-gradient(transparent 0,transparent 30px,#e9e3d6 31px);background-position:0 12px}.hero{border-radius:10px}.brandname,.view-title,.section-head h2{font-family:Georgia,'Times New Roman',serif}.btn,.nav-menu>summary,.menu-link,.tag,.eyebrow,.stat .label{font-family:ui-sans-serif,system-ui,sans-serif}
+@media(max-width:650px){body{background:repeating-linear-gradient(0deg,#f7f3e9 0,#f7f3e9 31px,#e6e0d2 32px)}.menubar{overflow:visible}.menu-pop{min-width:170px}.stats-polished{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+
+<style>
+.answer-key-notice{position:relative;z-index:1;display:inline-block;margin-top:15px;padding:9px 12px;border:1px solid #546b3b;border-radius:10px;background:#152219d9;color:#d9e8cf;font-size:11px}.answer-key-notice b{color:var(--lime)}.quiz-option .option-letter{display:inline-grid;vertical-align:middle;margin-right:7px}.quiz-option.correct .option-letter,.exercise-option.correct .option-letter{background:var(--lime);border-color:var(--lime);color:#152014;font-weight:900}
+.fi{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:-.08em}.nav-menu>summary .fi{font-size:14px;color:#778b5a}.menu-link .fi{width:18px;font-size:15px;color:#7e965b}.quick-icon .fi{font-size:21px;color:#728b4d}.hero-actions .fi,.btn .fi{margin-right:6px;font-size:13px}.menu-link{display:flex;align-items:center;gap:10px}
+
+/* connected remix-style lesson tree */
+.remix-tree-intro{background:#fffdf7;border:1px solid #ded4c0;border-radius:14px;padding:17px 19px;margin:12px 0 18px;box-shadow:0 3px 0 #e8e0d0}
+.tree-root{display:flex;align-items:center;gap:12px}.tree-root-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#e4edcf;border:2px solid #aebf8a;color:#617d43;font-size:19px}
+.tree-root b{display:block;font:800 16px/1.2 ui-sans-serif,system-ui,sans-serif;color:#344137}.tree-root small{display:block;color:#7d887c;font:11px ui-sans-serif,system-ui,sans-serif;margin-top:4px}
+.remix-tree-intro p{margin:11px 0 0 56px;color:#778276;font-size:12px}
+.remix-tree{position:relative;padding:3px 0 3px 34px}
+.remix-tree:before{content:"";position:absolute;left:13px;top:0;bottom:22px;width:3px;border-radius:4px;background:linear-gradient(#b8c995,#d9d0bc)}
+.tree-chapter{position:relative;margin:0 0 19px;padding:14px 15px 16px 21px;background:#fffdf7;border:1px solid #ded4c0;border-radius:13px;box-shadow:0 3px 0 #e8e0d0}
+.tree-chapter:before{content:"";position:absolute;left:-22px;top:34px;width:22px;height:3px;background:#b8c995}
+.tree-chapter:after{content:"";position:absolute;left:-27px;top:29px;width:11px;height:11px;border-radius:50%;background:#a9bd80;border:2px solid #f7f3e9}
+.tree-chapter-head{display:flex;align-items:center;gap:11px;min-width:0;margin-bottom:13px}
+.tree-branch-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#f0f3e6;color:#718b48;font-size:16px}
+.tree-chapter-number{font:800 9px ui-sans-serif,system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#82956a}
+.tree-chapter-head h2{margin:2px 0 1px;font-size:17px;color:#344137}
+.tree-chapter-head p{margin:0;color:#7d887c;font-size:11px}
+.tree-branch-status{margin-left:auto;white-space:nowrap;border:1px solid #ded4c0;border-radius:999px;padding:5px 8px;color:#7d887c;font:700 9px ui-sans-serif,system-ui,sans-serif}
+.tree-nodes{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;padding-top:13px}
+.tree-nodes:before{content:"";position:absolute;top:27px;left:7%;right:7%;height:2px;background:#d9dfc9}
+.tree-lesson{position:relative;z-index:1;display:flex;min-width:0;min-height:116px;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:0 5px 8px;border:0;background:transparent;color:#425043;text-align:center}
+.tree-lesson:before{content:"";position:absolute;top:14px;left:50%;height:13px;width:2px;background:#d9dfc9;z-index:-1}
+.tree-node-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;border:2px solid #d5dfc2;background:#edf2e4;color:#718b48;font-size:12px;box-shadow:0 0 0 4px #fffdf7}
+.tree-node-number{font:800 9px ui-sans-serif,system-ui,sans-serif;color:#849078}
+.tree-lesson b{font:700 10px/1.25 ui-sans-serif,system-ui,sans-serif;max-width:100%;overflow-wrap:anywhere}
+.tree-lesson small{font:9px ui-sans-serif,system-ui,sans-serif;color:#8a9385}
+.tree-lesson.done .tree-node-icon{background:#dce8bd;border-color:#a9bd80;color:#526c38}
+.tree-lesson.current .tree-node-icon{background:#d9e7bd;border-color:#8da967;color:#425d2c;box-shadow:0 0 0 4px #f0f4e6,0 0 0 6px #b5c990}
+.tree-lesson.current b{color:#5d783d}
+.tree-lesson.locked{opacity:.55;cursor:not-allowed}
+.tree-lesson:disabled{cursor:not-allowed}
+.tree-lesson:not(:disabled):hover .tree-node-icon{transform:translateY(-2px);box-shadow:0 0 0 4px #eef2e5,0 4px 9px #65744a22}
+@media(max-width:850px){.tree-nodes{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:7px}.tree-nodes:before{display:none}.tree-lesson:before{display:none}}
+@media(max-width:560px){.remix-tree{padding-left:25px}.remix-tree:before{left:9px}.tree-chapter{padding:12px 9px}.tree-chapter:before{left:-17px;width:17px}.tree-chapter:after{left:-22px}.tree-branch-status{font-size:8px;padding:4px 6px}.tree-chapter-head p{display:none}.tree-nodes{grid-template-columns:repeat(2,minmax(0,1fr))}.remix-tree-intro p{margin-left:0}}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <div class="brand"><div class="mark">sj</div><div><div class="brandname">sjenaru workshop</div><div class="brand-sub">a small course for a very particular language</div></div></div>
+  <div class="top-right"><button class="btn" id="resetProgress"><i class="fi fi-br-refresh" aria-hidden="true"></i> reset progress</button></div>
+</header>
+<div class="layout">
+<nav class="menubar" aria-label="main navigation">
+  <details class="nav-menu"><summary><i class="fi fi-br-graduation-cap" aria-hidden="true"></i> learn <span><i class="fi fi-br-angle-small-down" aria-hidden="true"></i></span></summary><div class="menu-pop"><button class="menu-link" data-view="home"><i class="fi fi-br-house" aria-hidden="true"></i> overview</button><button class="menu-link" data-view="course"><i class="fi fi-br-book-open-cover" aria-hidden="true"></i> learning path</button><button class="menu-link" data-view="quiz"><i class="fi fi-br-bolt" aria-hidden="true"></i> quick practice</button></div></details>
+  <details class="nav-menu"><summary><i class="fi fi-br-books" aria-hidden="true"></i> reference <span><i class="fi fi-br-angle-small-down" aria-hidden="true"></i></span></summary><div class="menu-pop"><button class="menu-link" data-view="dictionary"><i class="fi fi-br-book" aria-hidden="true"></i> dictionary</button><button class="menu-link" data-view="grammar"><i class="fi fi-br-list-check" aria-hidden="true"></i> grammar library</button><button class="menu-link" data-view="numbers"><i class="fi fi-br-calculator-simple" aria-hidden="true"></i> number system</button></div></details>
+  <details class="nav-menu"><summary><i class="fi fi-br-tools" aria-hidden="true"></i> workbench <span><i class="fi fi-br-angle-small-down" aria-hidden="true"></i></span></summary><div class="menu-pop"><button class="menu-link" data-view="builder"><i class="fi fi-br-pen-nib" aria-hidden="true"></i> sentence lab</button><button class="menu-link" data-view="quiz"><i class="fi fi-br-refresh" aria-hidden="true"></i> mixed review</button></div></details>
+  <div class="menu-spacer"></div><div class="nav-current" id="currentSection">overview</div>
+</nav>
+<main class="main">
+<section class="view active" id="view-home">
+  <div class="hero hero-polished"><div class="eyebrow">sjenaru · language course</div><h1>learn a little.<br><span style="color:var(--lime)">build the language.</span></h1><p>a guided course for the sounds, number system, six genders, cases, verbs, sentence structure, and vocabulary of sjenaru. every lesson teaches three focused ideas, then checks what you remember.</p><div class="hero-actions"><button class="btn primary" data-goto="course"><i class="fi fi-br-play" aria-hidden="true"></i> continue learning</button><button class="btn ghost" data-goto="dictionary"><i class="fi fi-br-book" aria-hidden="true"></i> open dictionary</button></div></div>
+  <div class="stats stats-polished"><div class="stat"><div class="num" id="statLessons">0 / 78</div><div class="label">lessons completed</div></div><div class="stat"><div class="num" id="xpTotal">0</div><div class="label">total xp</div></div><div class="stat"><div class="num" id="streakTotal">0</div><div class="label">day streak</div></div><div class="stat"><div class="num" id="statWords">0</div><div class="label">dictionary entries</div></div></div>
+  <div class="dashboard-grid"><div class="panel dashboard-main"><div class="section-head"><div><h2>your next lesson</h2><p>pick up where you left off</p></div><span class="tag">course path</span></div><div id="continueCard"></div></div><div class="panel dashboard-side"><div class="eyebrow">course structure</div><div class="big-stat">13 × 6</div><div class="muted tiny">chapters × lessons</div><p class="muted tiny" style="margin-top:12px">78 lesson nodes connected in one learning tree.</p><button class="btn" data-goto="course"><i class="fi fi-br-books" aria-hidden="true"></i> view lesson tree</button></div></div>
+  <div class="section-head"><div><h2>the sjenaru rulebook</h2><p>the reference separates established rules from provisional forms.</p></div></div>
+  <div class="grid3"><button class="quick-card" data-goto="grammar"><span class="quick-icon"><i class="fi fi-br-list-check" aria-hidden="true"></i></span><b>grammar</b><small>genders, cases, verbs, syntax</small></button><button class="quick-card" data-goto="numbers"><span class="quick-icon"><i class="fi fi-br-calculator-simple" aria-hidden="true"></i></span><b>numbers</b><small>digits, place values, number names</small></button><button class="quick-card" data-goto="dictionary"><span class="quick-icon"><i class="fi fi-br-book" aria-hidden="true"></i></span><b>vocabulary</b><small>search the recorded word list</small></button></div>
+  <div class="callout warn"><strong>language designer's note:</strong> unfinished rules stay labelled as unfinished. proposed endings, invalid spellings, and overlapping suffixes are not silently promoted to confirmed grammar.</div>
+  <div id="homeChapters" class="hidden" aria-hidden="true"></div>
+</section>
+<section class="view" id="view-course">
+  <div class="page-heading"><div><div class="eyebrow">guided learning</div><h1 class="view-title">learning path</h1><p class="muted">a connected remix-style tree with all 78 lessons. follow the branches and unlock each lesson as you go.</p></div><div class="course-xp"><b id="courseXp">0 xp</b><span>earned xp</span></div></div>
+  <div id="courseChapterList" class="course-selector"></div><div id="chapterDetail"></div><div id="lessonDetail" class="hidden"></div>
+</section>
+<section class="view" id="view-dictionary">
+  <div class="eyebrow">lexicon</div><h1 class="view-title">dictionary</h1><p class="muted">known words and forms gathered from the sjenaru notes. roots and inflected forms are kept distinct where possible.</p>
+  <div class="toolbar"><input class="search" id="dictSearch" placeholder="search word, meaning, or type…"><select class="search" id="dictFilter" style="max-width:180px"><option value="all">all entries</option><option value="noun">nouns</option><option value="verb">verbs</option><option value="adjective">adjectives</option><option value="pronoun">pronouns</option><option value="number">numbers</option></select></div>
+  <div id="dictionaryGrid" class="word-grid"></div><div class="pager" id="dictionaryPager"></div>
+  <div class="callout warn"><strong>coverage note:</strong> the earlier working list was described as 50 nouns and 25 verbs, but the complete list is not present in the current notes available to this app. this dictionary includes the recoverable entries only; it does not invent the missing words.</div>
+</section>
+<section class="view" id="view-grammar">
+  <div class="eyebrow">reference library</div><h1 class="view-title">grammar reference</h1><p class="muted">the rules in one place, with unresolved collisions and invalid forms marked.</p>
+  <div class="toolbar"><button class="btn active-tab" data-gram="overview">overview</button><button class="btn" data-gram="alphabet">alphabet</button><button class="btn" data-gram="nouns">nouns & cases</button><button class="btn" data-gram="verbs">verbs & adjectives</button><button class="btn" data-gram="syntax">syntax</button><button class="btn" data-gram="pronouns">pronouns</button></div>
+  <div class="callout tip-callout">choose a topic above. long inventories stay inside their own panels, so the whole page does not become one giant scroll.</div><div id="grammarContent"></div>
+</section>
+<section class="view" id="view-numbers">
+  <div class="eyebrow">positional arithmetic</div><h1 class="view-title">number system</h1><p class="muted">convert Sjenaru numerals using the weighted place ladder and the conditional imaginary-number rule.</p>
+  <div class="grid2 number-converters">
+    <div class="panel"><div class="panel-kicker">01 · decode</div><h3 class="card-title">sjenaru → numeric value</h3><p class="tiny muted">first add every digit using place weights 1, 6, 24, 144…; the result becomes imaginary only when it is at least 24 and a 4 or 5 appears in a 10<sup>2n+1</sup> position.</p><div class="field"><label>positional numeral</label><input id="baseInput" value="124" spellcheck="false" autocomplete="off"></div><button class="btn primary" id="convertToDecimal" style="margin-top:10px">convert numeral</button><div class="result" id="decimalResult"><div class="big">40</div><p>1×24 + 2×6 + 4 = 40 · no imaginary trigger</p></div></div>
+    <div class="panel"><div class="panel-kicker">02 · encode</div><h3 class="card-title">numeric value → sjenaru</h3><p class="tiny muted">enter a whole real value or a pure imaginary value such as 50 or 50i. combined real-plus-imaginary values are not currently defined by this numeral rule.</p><div class="field"><label>numeric value</label><input id="decimalInput" type="text" value="50i" spellcheck="false"></div><button class="btn primary" id="convertFromDecimal" style="margin-top:10px">convert value</button><div class="result" id="baseResult"><div class="big">142</div><p>1×24 + 4×6 + 2 = 50; the 4 in the second position triggers i.</p></div></div>
+  </div>
+  <div class="details-stack">
+    <details class="reference-fold"><summary>recorded place values <span class="tag">7 positions</span></summary><div class="fold-body"><p class="tiny muted">the place weights grow by ×6, then ×4. the weights themselves are not real/imaginary axes; the written digits determine whether the final value is imaginary.</p><div class="table-wrap"><table><thead><tr><th>position from right</th><th>place weight</th><th>magnitude factor</th><th>imaginary trigger?</th></tr></thead><tbody id="placeTable"></tbody></table></div></div></details>
+    <details class="reference-fold"><summary>six digit names <span class="tag">0–5</span></summary><div class="fold-body"><p class="tiny muted">zero is spoken as “nothing”.</p><div class="grid3" id="digitCards"></div></div></details>
+    <details class="reference-fold"><summary>worked number examples <span class="tag">real + imaginary</span></summary><div class="fold-body"><div class="table-wrap"><table><thead><tr><th>written numeral</th><th>numeric value</th><th>why</th></tr></thead><tbody id="tensTable"></tbody></table></div><div class="callout warn"><strong>imaginary-number rule:</strong> calculate the full weighted sum first. it becomes imaginary only when the sum is at least 24 and a 4 or 5 appears in a <code>10<sup>2n+1</sup></code> position, meaning the 2nd, 4th, 6th, etc. digit position from the right. <code>i = √−1</code>.</div></div></details>
+    <details class="reference-fold"><summary>large-number terms</summary><div class="fold-body"><div class="grid3"><div class="word-card"><div class="word">ĥen</div><div class="meaning">hundred</div><div class="meta">written form; “chen” was only an english pronunciation guide.</div></div><div class="word-card"><div class="word">mae</div><div class="meaning">thousand</div><div class="meta">also described as the 100 base within the exponent construction.</div></div><div class="word-card"><div class="word">mae-et-n</div><div class="meaning">million and upward</div><div class="meta">et marks an exponent; n is written in sjenaru.</div></div></div></div></details>
+  </div>
+</section>
+<section class="view" id="view-builder">
+  <div class="eyebrow">experimental tools</div><h1 class="view-title">sentence lab</h1><p class="muted">assemble forms using the recorded suffix order, and preview how the sentence-order rules rearrange its parts.</p>
+  <div class="details-stack" style="margin-top:15px"><details class="reference-fold" open><summary>noun form composer <span class="tag">root + number + gender + case</span></summary><div class="fold-body"><div class="grid2"><div class="panel"><div class="form-grid"><div class="field"><label>noun root / stem</label><input id="nounRoot" value="brantpon"></div><div class="field"><label>number element</label><input id="nounNumber" placeholder="number suffix (not yet specified)"></div><div class="field"><label>gender</label><select id="nounGender"><option value="a">masculine · -a</option><option value="e">feminine · -e</option><option value="o">neuter · -o</option><option value="i">johnny · -i</option><option value="u">anti-johnny · -u</option><option value="ae">grammatically incorrect · -ae</option></select></div><div class="field"><label>case</label><select id="nounCase"></select></div></div><button class="btn primary" id="makeNoun" style="margin-top:12px">compose noun</button><div class="result" id="nounResult"><div class="big">brantpona</div><p>root + number + gender + case</p></div><div class="notice" id="nounValidity"></div></div>
+    <div class="panel"><h3 class="card-title">verb form composer</h3><div class="form-grid"><div class="field"><label>verb root</label><input id="verbRoot" value="bramptor"></div><div class="field"><label>prefix</label><select id="verbPrefix"></select></div><div class="field"><label>tense</label><select id="verbTense"></select></div><div class="field"><label>evidentiality</label><select id="verbEvidence"></select></div><div class="field"><label>mood</label><select id="verbMood"></select></div><div class="field"><label>agreement</label><select id="verbAgreement"></select></div></div><button class="btn primary" id="makeVerb" style="margin-top:12px">compose verb</button><div class="result" id="verbResult"><div class="big">bramptor</div><p>prefix + root + tense + evidentiality + mood + agreement</p></div><div class="notice" id="verbValidity"></div></div>
+  </div>
+</div></details><details class="reference-fold" open><summary>sentence order explorer <span class="tag">vso by default</span></summary><div class="fold-body"><div class="panel"><h3 class="card-title">sentence order explorer</h3><p class="tiny muted">enter short labels (for example: “john”, “sees”, “ball”). the tool rearranges labels; it does not translate them.</p><div class="form-grid three"><div class="field"><label>subject</label><input id="sentenceSubject" value="the person"></div><div class="field"><label>verb</label><input id="sentenceVerb" value="sees"></div><div class="field"><label>object</label><input id="sentenceObject" value="the ball"></div></div><div class="field" style="margin-top:10px"><label>sentence condition</label><select id="sentenceType"><option value="vso">default · vso</option><option value="sov">negative · sov</option><option value="osv">question · osv</option><option value="ovs">angry speaker · ovs</option><option value="vos">plural object · vos</option><option value="custom">custom order</option></select></div><div class="field hidden" id="customOrderField" style="margin-top:10px"><label>custom order</label><select id="customOrder"><option value="vso">vso</option><option value="sov">sov</option><option value="osv">osv</option><option value="ovs">ovs</option><option value="vos">vos</option><option value="svo">svo</option></select></div><div class="result" id="sentenceResult"><div class="big">sees the person the ball</div><p>verb – subject – object · default order</p></div><div class="callout warn">the notes also say that any order other than vso can indicate a lying speaker. therefore the condition rules can overlap; this explorer shows the selected order but does not claim to resolve that conflict.</div></div>
+</section>
+<section class="view" id="view-quiz">
+  <div class="eyebrow">retrieval practice</div><h1 class="view-title">practice quiz</h1><p class="muted">short checks drawn from the current reference. questions avoid unfinished composition rules.</p>
+  <div class="panel" style="margin-top:15px" id="quizPanel"><div class="chip-row"><span class="tag">mixed practice</span><span class="tag blue" id="quizCount">10 questions</span></div><h2 id="quizQuestion" style="font-size:21px;margin:14px 0 8px">ready to practise?</h2><div class="quiz-progress" id="quizProgress">start a new round</div><div id="quizOptions"></div><div class="result hidden" id="quizFeedback"></div><button class="btn primary" id="quizStart" style="margin-top:10px">start quiz</button><button class="btn hidden" id="quizNext" style="margin-top:10px">next question →</button></div>
+</section>
+<div class="footer">sjenaru workshop · locally stored progress · language rules remain yours to define · icons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">flaticon uicons</a></div>
+</main></div></div>
+<script>
+const alphabet=[...'bptdjmns kraeiou'.replaceAll(' ','')].concat(['ĥ','ĉ']);
+const allowed=new Set(alphabet);
+const validity=s=>{const bad=[...s].filter(c=>!allowed.has(c));return bad.length?{ok:false,bad:[...new Set(bad)]}:{ok:true,bad:[]}};
+const cases=[
+['nominative','a'],['accusative','en'],['genitive','ir'],['dative','um'],['locative','ta'],['ablative','ro'],['instrumental','ko'],['allative','pa'],['elative','pe'],['inessive','pi'],['adessive','po'],['superessive','pu'],['subessive','ka'],['perlative','ke'],['comitative','ki'],['privative','koe'],['benefactive','ku'],['malefactive','da'],['causative','de'],['purpose','di'],['resultative','do'],['possessive','du'],['partitive','fa'],['comparative','fe'],['equative','fi'],['similative','fo'],['translative','fu'],['essive','ga'],['terminative','ge'],['temporal','gi'],['durative','go'],['frequency','gu'],['distributive','ja'],['collective','je'],['reciprocal','ji'],['reflexive','jo'],['emphatic','ju'],['contrastive','ma'],['restrictive','me'],['inclusive','mi'],['exclusive','mo'],['uncertain','mu'],['hypothetical','na'],['counterfactual','ne'],['evidential','ni'],['quotative','no'],['hearsay','nu'],['inferential','ra'],['witnessed','re'],['dreamed','ri'],['legally required','ru'],['accidental','sek'],['intentional','ĉede'],['mistaken identity','ĉani'],['previous reference (exactly three sentences earlier)','jenu'],['future reference','be'],['forgotten','bo'],['unnamed','vu'],['nonexistent','nul'],['impossible existence','gra'],['unwanted existence','ĉo'],['johnny-angry','jon'],['anti-johnny','ĉen'],['paradoxical','ĉar']
+];
+const tenses=[['definite past','da'],['probable past','ti'],['future','su'],['future viewed from past','vo'],['hypothetical','re'],['almost happened','mu'],['retroactive','ra'],['should have happened','rek'],['will have happened','sai'],['will have retroactively happened','sairo']];
+const evidentials=[['witnessed','mi'],['told','tu'],['inferred','se'],['dreamed','jo'],['legally required','nu']];
+const moods=[['statement','pa'],['question','ĉe'],['command','ka'],['wish','ae'],['doubt','ri'],['sarcasm','jo']];
+const prefixes=[['causative','ka'],['passive','nu'],['repetitive','sa'],['opposite / reversal','je'],['hypothetical','ae'],['secretly','bp'],['accidentally','dt'],['deliberately','ĉs'],['ordinary object','ma'],['johnny','jo'],['anti-johnny','an'],['grammatically incorrect','gr']];
+const vocabulary=[
+{w:'brantpona',m:'ball',t:'noun',g:'masculine',note:'recorded inflected form; likely stem brantpon + -a'},
+{w:'prandkere',m:'house',t:'noun',g:'feminine',note:'recorded inflected form; likely stem prandker + -e'},
+{w:'djemptaro',m:'water',t:'noun',g:'neuter',note:'recorded inflected form; likely stem djemptar + -o'},
+{w:'krampseni',m:'person',t:'noun',g:'johnny',note:'recorded inflected form; likely stem krampsen + -i'},
+{w:'trenskonu',m:'food',t:'noun',g:'anti-johnny',note:'recorded inflected form; likely stem trensk(o)n + -u'},
+{w:'krantperae',m:'door',t:'noun',g:'grammatically incorrect',note:'recorded inflected form'},
+{w:'drempsane',m:'book',t:'noun',g:'feminine',note:'recorded inflected form'},
+{w:'ĉjantporo',m:'city',t:'noun',g:'neuter',note:'recorded inflected form'},
+{w:'kremptosu',m:'friend',t:'noun',g:'anti-johnny',note:'recorded inflected form'},
+{w:'bramptor',m:'play',t:'verb',note:'verb root'},
+{w:'pjentkor',m:'read',t:'verb',note:'verb root; appeared more than once in the earlier list'},
+{w:'djempsor',m:'eat',t:'verb',note:'verb root'},
+{w:'kremptan',m:'give',t:'verb',note:'verb root'},
+{w:'spempton',m:'go',t:'verb',note:'verb root'},
+{w:'ĉrondper',m:'see',t:'verb',note:'verb root'},
+{w:'prentkos',m:'run',t:'verb',note:'verb root'},
+{w:'skampter',m:'speak',t:'verb',note:'verb root'},
+{w:'drampkos',m:'come',t:'verb',note:'verb root'},
+{w:'kramptos',m:'write',t:'verb',note:'verb root'},
+{w:'vel',m:'big',t:'adjective',note:'adjective root; agreement forms: vela, vele, velo, veli, velu, velae'},
+{w:'mi',m:'i / me',t:'pronoun',note:'person and status distinctions are still being developed'},
+{w:'tu',m:'you (singular)',t:'pronoun',note:'person and status distinctions are still being developed'},
+{w:'sa',m:'he',t:'pronoun',note:'recorded pronoun'},
+{w:'se',m:'she',t:'pronoun',note:'recorded pronoun'},
+{w:'to',m:'it',t:'pronoun',note:'recorded pronoun; homonymous with the digit name to (2)'},
+{w:'nu',m:'we',t:'pronoun',note:'recorded pronoun'},
+{w:'si',m:'they',t:'pronoun',note:'recorded pronoun'},
+{w:'nothing',m:'zero',t:'number',note:'zero is spoken as “nothing”'},
+{w:'un',m:'one',t:'number',note:'digit name'},
+{w:'to',m:'two',t:'number',note:'digit name; homonymous with the pronoun to (“it”)'},
+{w:'tre',m:'three',t:'number',note:'digit name'},
+{w:'vet',m:'four',t:'number',note:'digit name'},
+{w:'veton',m:'five',t:'number',note:'digit name'},
+{w:'ĥen',m:'hundred',t:'number',note:'the written form is ĥen; “chen” is only an english pronunciation approximation'},
+{w:'mae',m:'thousand',t:'number',note:'also described as the 100 base in mae-et-n; the relationship between these uses needs confirmation'},
+{w:'unte',m:'base numeral 10',t:'number',note:'special form: un + tens marker, avoiding a doubled n'},
+{w:'tonte',m:'base numeral 20',t:'number',note:'known tens form'},
+{w:'trente',m:'base numeral 30',t:'number',note:'known tens form'},
+
+
+];
+const chapters=[
+{title:'sound & script',desc:'learn what sjenaru can sound like and how its writing works.',lessons:[
+['the alphabet','the complete letter inventory','vowel values','special letters ĥ and ĉ'],['pronunciation rules','j and r','the ae vowel sequence','no nasalisation, tone, or vowel length'],['letter behaviour','sj: silent s','bp: silent b','allowed and disallowed letters'],['syllable shapes','the ccvcccvc target pattern','consonant clusters','checking a word against the inventory'],['reading practice','read the known noun forms','read the known verb roots','spot invalid letters'],['spelling workshop','written ĥen vs pronunciation guide “chen”','the distinction between letters and sounds','consistent spelling'] ]},
+{title:'numbers & quantity',desc:'learn the weighted place ladder and the conditional imaginary-number rule.',lessons:[
+['the six digits','zero: nothing','un, to, tre','vet and veton'],['the place ladder','units place: 1','six-place: 6','twenty-four-place: 24'],['the imaginary-number rule','calculate the weighted sum first','the sum must be at least 24','a 4 or 5 in a 10^(2n+1) position triggers i'],['positional conversions','124 = 40','202 = 50','142 = 50i'],['large quantities','ĥen: hundred','mae: thousand','mae-et-n exponent construction'],['number workshop','convert a numeral to its numeric value','encode real and pure imaginary values','check the threshold and trigger digit'] ]},
+{title:'nouns & genders',desc:'build nouns from roots, number, gender, and case.',lessons:[
+['the six genders','masculine -a','feminine -e and neuter -o','johnny -i, anti-johnny -u, incorrect -ae'],['noun construction','root + number + gender + case','gender endings attach to the stem','known inflected noun forms'],['number on nouns','number comes before gender','exact number morphemes are not yet specified','use a blank slot in the composer'],['case basics','nominative and accusative','genitive and dative','locative, ablative, and instrumental'],['spatial and semantic cases','allative, elative, inessive','adessive, superessive, subessive','comitative, privative, benefactive'],['special noun states','johnny neutral state','active, hostile, dormant states','gender ranking in compounds'] ]},
+{title:'verbs & modifiers',desc:'assemble verb morphology and adjective agreement.',lessons:[
+['verb structure','prefix + root','tense and evidentiality','mood and agreement'],['tense forms','present is unmarked','definite and probable past','future, hypothetical, and completion forms'],['evidentiality','witnessed -mi','told -tu and inferred -se','dreamed -jo and legally required -nu'],['mood','statement -pa','question -ĉe and command -ka','wish -ae, doubt -ri, sarcasm -jo'],['agreement','the four proposed endings','first, second, third person','singular vs plural remains provisional'],['adjectives & prefixes','prefix + root + agreement','vel: big and its gender forms','comparison and definiteness prefixes'] ]},
+{title:'sentence architecture',desc:'learn the unusual word orders and how sentence intent changes them.',lessons:[
+['default order','vso: verb–subject–object','why order matters','build a simple labelled sentence'],['marked orders','sov for negative statements','osv for questions','ovs for an angry speaker'],['object and truth conditions','vos for plural objects','non-vso order and lying','overlapping order conditions'],['negation','not','definitely not and probably not','not yet and no longer'],['question design','expected answer','wanted answer','deserved answer'],['speaker and noun context','speaker status','johnny and anti-johnny rearrangement','unpredictable grammatical-incorrect order'] ]},
+{title:'meaning & conversation',desc:'bring the pieces together while keeping unresolved details visible.',lessons:[
+['pronouns','mi, tu, sa, se','to, nu, si','age, status, respect, and familiarity distinctions'],['reference and evidence','previous reference -jenu','future reference -be','remembered, forgotten, and hearsay meanings'],['politeness','the 18 politeness levels','social distance and prior meetings','forms still to be assigned'],['case nuance','purpose and resultative meanings','temporal and frequency meanings','emphasis, contrast, and restriction'],['paradoxical grammar','counterfactual and hypothetical meaning','nonexistent and impossible existence','paradoxical case meaning'],['putting it together','compose a noun and verb','choose an order and sentence intent','review open questions in the language'] ]}
+];
+const lessonNotes={
+'0-0':{body:'sjenaru currently uses 17 letters: b, p, t, d, j, m, n, s, k, r, a, e, i, o, u, ĥ, and ĉ. the ordinary alphabet list is intentionally compact; ĥ and ĉ are separate letters, not digraphs.',ex:'b p t d j m n s k r a e i o u ĥ ĉ'},
+'0-1':{body:'the vowels are a = ah, e = eh, i = ee, o = oh, u = oo. j has the sound in “jump”; r is an ordinary english r, not a tap or trill. ae is a single /æ/ sound as in “cat”. there is no nasalisation, tone, or contrastive vowel length.',ex:'a · e · i · o · u · ae'},
+'0-2':{body:'two combinations have special silent-letter behaviour: sj means the s is silent, and bp means the b is silent. these are spelling conventions; do not infer that every adjacent pair behaves this way.',ex:'sj → j-like onset · bp → p-like onset'},
+'1-0':{body:'the written digits have values 0–5. the spoken names are nothing, un, to, tre, vet, and veton. “nothing” is the spoken zero name; it is not one of the ordinary positive digit names.',ex:'0 1 2 3 4 5'},
+'1-1':{body:'the place weights begin 1, 6, 24, 144, 576, 3456, 13824 and grow by ×6 then ×4. multiply every digit by its weight and add. imaginary status is a separate conditional rule.',ex:'124 = 1×24 + 2×6 + 4 = 40'},
+'1-2':{body:'the imaginary marker is conditional, not automatic. first calculate the full weighted sum. the value becomes imaginary only if the sum is at least 24 and at least one 4 or 5 occurs in a 10^(2n+1) position: the second, fourth, sixth, and so on, counting from the right.',ex:'40 → 24i · 50 → 30i · 100 → 24 · 142 → 50i'},
+'1-3':{body:'these examples show the conversion rule. 124 gives 40 because its second digit is 2. 202 gives 50 because its second digit is 0. 142 gives 50i because its second digit is 4 and its weighted sum is at least 24.',ex:'124 = 24 + 12 + 4 = 40 · 202 = 48 + 0 + 2 = 50 · 142 = 24 + 24 + 2 = 50i'},
+'1-5':{body:'to decode a numeral, multiply each digit by its place weight, add the results, then test the imaginary condition. to encode a real value, find a representation with no 4 or 5 in the 10^(2n+1) positions. to encode a pure imaginary value, the weighted sum must be at least 24 and a 4 or 5 must appear in one of those positions. combined real-plus-imaginary values are not yet defined by this rule.',ex:'real 40 → 124 · real 50 → 202 · imaginary 50i → 142'},
+'2-0':{body:'the six gender endings are masculine -a, feminine -e, neuter -o, johnny -i, anti-johnny -u, and grammatically incorrect -ae. the labels are grammatical categories in sjenaru, not claims about a real person.',ex:'root + gender ending'},
+'2-1':{body:'the recorded noun suffix order is root + number + gender + case. the number slot is known to exist, but its suffix forms have not yet been specified. the composer leaves it as a user-editable slot.',ex:'root + [number] + -a/-e/-o/-i/-u/-ae + [case]'},
+'3-0':{body:'the recorded verb suffix order is prefix + root + tense + evidentiality + mood + agreement. the present tense is unmarked. this tool follows that order literally, but warns about forms whose spelling or suffix identity is unresolved.',ex:'prefix + root + tense + evidentiality + mood + agreement'},
+'4-0':{body:'default word order is vso: verb, subject, object. the notes define several marked orders for specific sentence conditions. word order is meaningful in this language, not merely stylistic.',ex:'verb · subject · object'},
+'4-1':{body:'negative sentence: sov. question: osv. angry speaker: ovs. plural object: vos. the notes also say that anything except vso can indicate a lying speaker, which overlaps with these marked orders; precedence is not yet defined.',ex:'negative → sov · question → osv · angry → ovs · plural object → vos'},
+'4-4':{body:'questions must additionally signal whether an answer is expected, wanted, and deserved. the exact particles or morphology for these three distinctions have not been assigned yet.',ex:'expected? · wanted? · deserved?'},
+'5-2':{body:'there are 18 politeness levels in the design, with distinctions involving age, status, familiarity, distance, previous meetings, respect, and speaker status. their exact forms have not yet been supplied.',ex:'18 levels · forms pending'}
+};
+let completed=new Set(JSON.parse(localStorage.getItem('sjenaru_completed')||'[]'));
+let activeChapter=0,activeLesson=null,quiz=[],quizIndex=0,quizScore=0,answered=false;
+function save(){localStorage.setItem('sjenaru_completed',JSON.stringify([...completed]));updateProgress()}
+function updateProgress(){const n=completed.size,p=Math.round(n/36*100),top=document.getElementById('topProgress'),stat=document.getElementById('statLessons');if(top)top.textContent=p+'%';if(stat)stat.textContent=n+' / 36'}
+function go(view){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById('view-'+view).classList.add('active');document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.view===view));window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
+function chapterProgress(i){let n=0;chapters[i].lessons.forEach((_,j)=>{if(completed.has(i+'-'+j))n++});return n}
+function chapterCard(i,compact=false){let c=chapters[i],n=chapterProgress(i);return `<article class="chapter-card" data-chapter="${i}"><div class="chapter-no">chapter ${String(i+1).padStart(2,'0')} · ${n}/6</div><h3>${c.title}</h3><p>${c.desc}</p><div class="mini-progress"><span style="width:${n/6*100}%"></span></div></article>`}
+function renderChapterCards(){document.getElementById('homeChapters').innerHTML=chapters.map((_,i)=>chapterCard(i)).join('');document.getElementById('courseChapterList').innerHTML=chapters.map((_,i)=>chapterCard(i)).join('');document.querySelectorAll('[data-chapter]').forEach(el=>el.addEventListener('click',()=>openChapter(+el.dataset.chapter)));}
+function openChapter(i){activeChapter=i;document.getElementById('chapterDetail').classList.remove('hidden');document.getElementById('lessonDetail').classList.add('hidden');document.getElementById('chapterDetail').innerHTML=`<div class="section-head"><div><div class="eyebrow">chapter ${i+1}</div><h2>${chapters[i].title}</h2><p>${chapters[i].desc}</p></div><button class="btn" id="backChapters">← all chapters</button></div><div class="lesson-list">${chapters[i].lessons.map((l,j)=>`<article class="lesson-card ${completed.has(i+'-'+j)?'done':''}" data-lesson="${j}"><div class="lesson-top"><span class="tag">lesson ${j+1}</span><span>${completed.has(i+'-'+j)?'✓':'○'}</span></div><h4>${l[0]}</h4><p>${l.slice(1).join(' · ')}</p></article>`).join('')}</div>`;
+document.getElementById('backChapters').onclick=()=>{document.getElementById('chapterDetail').classList.add('hidden');document.getElementById('lessonDetail').classList.add('hidden')};document.querySelectorAll('[data-lesson]').forEach(el=>el.onclick=()=>openLesson(i,+el.dataset.lesson));document.getElementById('chapterDetail').scrollIntoView({behavior:'smooth',block:'start'});}
+function openLesson(ci,li){activeLesson=[ci,li];const l=chapters[ci].lessons[li],key=ci+'-'+li,note=lessonNotes[key]||{body:`this lesson introduces three pieces of the sjenaru system: ${l[1]}, ${l[2]}, and ${l[3]}. the exact forms are shown in the reference sections when they have been established. where the language notes leave a gap, this course labels it as unfinished rather than making up a rule.`,ex:l.slice(1).join(' · ')};document.getElementById('lessonDetail').classList.remove('hidden');document.getElementById('lessonDetail').innerHTML=`<div class="section-head"><div><div class="eyebrow">chapter ${ci+1} / lesson ${li+1}</div><h2>${l[0]}</h2></div><button class="btn" id="backLessons">← chapter lessons</button></div><div class="lesson-body"><article class="lesson-content"><span class="tag ok">three learning points</span><h2>${l[0]}</h2><p>${note.body}</p><h3>in this lesson</h3><ol class="topic-list"><li><b>${l[1]}</b></li><li><b>${l[2]}</b></li><li><b>${l[3]}</b></li></ol><h3>reference example</h3><div class="codebox">${note.ex}</div><div class="callout warn"><strong>design note:</strong> some details in this chapter remain provisional. the app does not treat an assistant-generated suggestion as a confirmed language rule.</div></article><aside class="lesson-side"><div class="card-title">lesson progress</div><p class="tiny muted">mark this lesson complete when you are happy with it.</p><button class="btn primary" id="toggleLesson">${completed.has(key)?'✓ completed — undo':'mark as completed'}</button><hr class="divider"><div class="card-title">other tools</div><button class="btn" data-goto="grammar">grammar reference</button><button class="btn" data-goto="dictionary">dictionary</button><button class="btn" data-goto="quiz">practice quiz</button></aside></div>`;document.getElementById('backLessons').onclick=()=>{document.getElementById('lessonDetail').classList.add('hidden');document.getElementById('chapterDetail').scrollIntoView({behavior:'smooth'})};document.getElementById('toggleLesson').onclick=()=>{completed.has(key)?completed.delete(key):completed.add(key);save();renderChapterCards();openChapter(ci);openLesson(ci,li)};document.querySelectorAll('#lessonDetail [data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));document.getElementById('lessonDetail').scrollIntoView({behavior:'smooth',block:'start'});}
+// dictionary
+function renderDictionary(){let q=document.getElementById('dictSearch').value.toLowerCase(),f=document.getElementById('dictFilter').value;let rows=vocabulary.filter(x=>(f==='all'||x.t===f)&&(x.w.toLowerCase().includes(q)||x.m.toLowerCase().includes(q)||x.t.includes(q)));document.getElementById('dictionaryGrid').innerHTML=rows.map(x=>`<article class="word-card"><div class="word">${x.w}</div><div class="meaning">${x.m}</div><div class="meta">${x.t}${x.g?' · '+x.g:''}</div>${validity(x.w).ok?'':'<span class="tag bad">outside current alphabet</span>'}<div class="tiny muted" style="margin-top:6px">${x.note||''}</div></article>`).join('')||'<div class="panel muted">no matching entries.</div>';document.getElementById('statWords').textContent=vocabulary.length}
+document.getElementById('dictSearch').addEventListener('input',renderDictionary);document.getElementById('dictFilter').addEventListener('change',renderDictionary);
+// grammar reference
+const grammarSections={
+overview:`<div class="grid2"><div class="panel"><h3 class="card-title">core structure</h3><p><b>default order:</b> vso (verb–subject–object).</p><p><b>noun order:</b> root + number + gender + case.</p><p><b>verb order:</b> prefix + root + tense + evidentiality + mood + agreement.</p><p><b>adjective order:</b> prefix + root + agreement.</p></div><div class="panel"><h3 class="card-title">six genders</h3><div class="chip-row"><span class="tag">masculine -a</span><span class="tag">feminine -e</span><span class="tag">neuter -o</span><span class="tag">johnny -i</span><span class="tag">anti-johnny -u</span><span class="tag">incorrect -ae</span></div><p class="tiny muted">compound ranking: johnny &gt; anti-johnny &gt; grammatically incorrect &gt; masculine &gt; feminine &gt; neuter. grammatically incorrect compounds may ignore the ranking.</p></div></div><div class="callout warn"><strong>open issue:</strong> several suffixes collide across case, mood, and evidentiality. precedence or disambiguation rules have not been set.</div><div class="panel"><h3 class="card-title">known sentence patterns</h3><div class="table-wrap"><table><thead><tr><th>condition</th><th>order</th></tr></thead><tbody><tr><td>default</td><td class="code">vso</td></tr><tr><td>negative</td><td class="code">sov</td></tr><tr><td>question</td><td class="code">osv</td></tr><tr><td>angry speaker</td><td class="code">ovs</td></tr><tr><td>plural object</td><td class="code">vos</td></tr><tr><td>lying speaker</td><td>anything except vso (overlaps with marked orders)</td></tr></tbody></table></div></div>`,
+alphabet:`<div class="panel"><h3 class="card-title">letter inventory</h3><div class="codebox" style="font-size:20px;line-height:2">b p t d j m n s k r<br>a e i o u<br>ĥ ĉ</div><p class="muted tiny">letters not in this inventory are invalid for standard sjenaru spelling. the current inventory does not include f, g, l, v, or z.</p><div class="table-wrap"><table><thead><tr><th>item</th><th>sound / rule</th><th>status</th></tr></thead><tbody><tr><td>a e i o u</td><td>ah, eh, ee, oh, oo</td><td>established</td></tr><tr><td>ae</td><td>single /æ/ as in “cat”</td><td>established</td></tr><tr><td>j</td><td>j as in “jump”</td><td>established</td></tr><tr><td>r</td><td>ordinary english r; not tapped or rolled</td><td>established</td></tr><tr><td>ĥ</td><td>th sound</td><td>established</td></tr><tr><td>ĉ</td><td>ch sound</td><td>established</td></tr><tr><td>sj</td><td>s is silent</td><td>established</td></tr><tr><td>bp</td><td>b is silent</td><td>established</td></tr></tbody></table></div><p class="tiny muted">no nasalisation, tone, or vowel length distinction. target word shape discussed: ccvcccvc; this is a design target, not a fully enforced validator.</p></div>`,
+nouns:`<div class="panel"><h3 class="card-title">noun morphology</h3><div class="codebox">root + number + gender + case</div><p class="muted tiny">number suffix forms have not yet been specified, so the noun composer leaves a manual slot for them.</p><h3 class="card-title">gender endings</h3><div class="table-wrap"><table><thead><tr><th>gender</th><th>ending</th></tr></thead><tbody>${[['masculine','a'],['feminine','e'],['neuter','o'],['johnny','i'],['anti-johnny','u'],['grammatically incorrect','ae']].map(x=>`<tr><td>${x[0]}</td><td class="code">-${x[1]}</td></tr>`).join('')}</tbody></table></div><h3 class="card-title">johnny noun states</h3><p>neutral: default state. active: mentioned in the previous sentence. hostile: directly addressed. dormant: not mentioned for at least three sentences.</p></div><div class="section-head"><div><h2>64 recorded case meanings</h2><p>the original list is preserved; forms outside the alphabet are flagged</p></div></div><div class="table-wrap"><table><thead><tr><th>#</th><th>meaning</th><th>suffix</th><th>check</th></tr></thead><tbody>${cases.map((c,i)=>{let v=validity(c[1]);let clashes=({'a':'masculine gender ending','pa':'statement mood','mi':'witnessed evidential','jo':'sarcasm mood / dreamed evidential','nu':'legally required evidential','ri':'doubt mood'}[c[1]]||'');return `<tr><td>${i+1}</td><td>${c[0]}</td><td class="code">-${c[1]}</td><td>${!v.ok?'<span class="tag bad">invalid letters: '+v.bad.join('')+'</span>':clashes?'<span class="tag warn">also '+clashes+'</span>':'<span class="tag ok">alphabet-valid</span>'}</td></tr>`}).join('')}</tbody></table></div><div class="callout warn"><strong>case inventory status:</strong> these are recorded proposals, not all confirmed final spellings. suffixes containing f, g, or v conflict with the current alphabet. the previously listed unnamed-case suffix -vu is invalid because v is not in the alphabet. nominative -a also overlaps with masculine gender -a.</div>`,
+verbs:`<div class="panel"><h3 class="card-title">verb morphology</h3><div class="codebox">prefix + root + tense + evidentiality + mood + agreement</div><p class="tiny muted">present tense is unmarked. verb agreement endings are provisional proposals. the design mentions 29 temporal categories, but only these 10 tense forms currently have recorded suffixes.</p><h3 class="card-title">tense suffixes</h3><div class="table-wrap"><table><thead><tr><th>meaning</th><th>suffix</th><th>check</th></tr></thead><tbody>${tenses.map(x=>`<tr><td>${x[0]}</td><td class="code">-${x[1]}</td><td>${validity(x[1]).ok?'<span class="tag ok">valid letters</span>':'<span class="tag bad">invalid: v is not in the alphabet</span>'}</td></tr>`).join('')}</tbody></table></div><h3 class="card-title">evidentiality</h3><div class="chip-row">${evidentials.map(x=>`<span class="tag">${x[0]} · -${x[1]}</span>`).join('')}</div><h3 class="card-title">mood</h3><div class="chip-row">${moods.map(x=>`<span class="tag ${x[1]==='jo'?'warn':''}">${x[0]} · -${x[1]}</span>`).join('')}</div><h3 class="card-title">agreement proposals</h3><div class="chip-row"><span class="tag warn">1st singular -m</span><span class="tag warn">2nd singular -t</span><span class="tag warn">3rd singular -s</span><span class="tag warn">plural -n</span></div><p class="tiny muted">these endings were suggested in an earlier working pass but were not confirmed as final.</p></div><div class="panel" style="margin-top:12px"><h3 class="card-title">prefix proposals</h3><div class="table-wrap"><table><thead><tr><th>meaning</th><th>prefix</th><th>check</th></tr></thead><tbody>${prefixes.map(x=>`<tr><td>${x[0]}</td><td class="code">${x[1]}-</td><td>${validity(x[1]).ok?'<span class="tag ok">valid letters</span>':'<span class="tag bad">invalid letters</span>'}</td></tr>`).join('')}</tbody></table></div><p class="tiny muted">definiteness prefixes: se- definite, je- specific, ae- anti-definite.</p><h3 class="card-title">adjective morphology</h3><div class="codebox">prefix + root + agreement</div><p>vel = big. recorded agreement forms: vela, vele, velo, veli, velu, velae. comparison prefixes: pa- bigger, sa- biggest, ka- excessively big, ae- impossibly big (with a stated leap-year exception).</p></div><div class="callout warn"><strong>suffix collisions:</strong> -mi is both witnessed evidentiality and inclusive case; -jo is both sarcasm mood and reflexive case; -pa is both statement mood and allative case. disambiguation remains unresolved.</div>`,
+syntax:`<div class="panel"><h3 class="card-title">sentence order</h3><div class="table-wrap"><table><thead><tr><th>condition</th><th>sequence</th><th>status</th></tr></thead><tbody><tr><td>default</td><td class="code">vso</td><td>established</td></tr><tr><td>negative</td><td class="code">sov</td><td>established</td></tr><tr><td>question</td><td class="code">osv</td><td>established</td></tr><tr><td>angry speaker</td><td class="code">ovs</td><td>established</td></tr><tr><td>plural object</td><td class="code">vos</td><td>established</td></tr><tr><td>lying speaker</td><td>anything except vso</td><td>overlap unresolved</td></tr><tr><td>johnny noun</td><td>special johnny rearrangement</td><td>form not yet defined</td></tr><tr><td>anti-johnny noun</td><td>reverse johnny rearrangement</td><td>form not yet defined</td></tr><tr><td>grammatically incorrect noun</td><td>unpredictable order</td><td>intentionally irregular</td></tr></tbody></table></div><div class="callout warn">no precedence rule exists yet when two sentence conditions apply at the same time.</div><div class="panel" style="margin-top:12px"><h3 class="card-title">the invisible sentence feature</h3><p>one additional feature is understood intuitively by native speakers, inferred by learners, and disputed by linguists. its actual form and function have not yet been defined.</p><span class="tag warn">intentionally unresolved</span></div><h3 class="card-title">negation meanings</h3><div class="chip-row">${['not','definitely not','probably not','not yet','no longer','not in this universe','yes-but-negatively'].map(x=>`<span class="tag">${x}</span>`).join('')}</div><p class="tiny muted">the seven meanings are recorded, but their particles or affixes are not assigned.</p><h3 class="card-title">question distinctions</h3><p>questions must mark whether an answer is expected, wanted, and deserved. exact forms are not yet assigned.</p></div>`,
+pronouns:`<div class="panel"><h3 class="card-title">known pronouns</h3><div class="table-wrap"><table><thead><tr><th>form</th><th>meaning</th><th>status</th></tr></thead><tbody>${[['mi','i','valid'],['tu','you (singular)','valid'],['sa','he','valid'],['se','she','valid'],['to','it','valid'],['nu','we','valid'],['si','they','valid'],['vu','you all','invalid: v not in alphabet']].map(x=>`<tr><td class="code">${x[0]}</td><td>${x[1]}</td><td>${x[2].startsWith('invalid')?'<span class="tag bad">'+x[2]+'</span>':'<span class="tag ok">recorded</span>'}</td></tr>`).join('')}</tbody></table></div><div class="callout warn"><strong>pronoun dimensions still to design:</strong> age, status, familiarity, distance, whether speakers have met before, respect, and speaker status. the old proposed form vu for “you all” is invalid under the current alphabet and needs replacing.</div><h3 class="card-title">social registers</h3><p>the language includes 18 politeness levels. no complete set of forms has been supplied yet.</p></div>`
+};
+function showGrammar(k){document.getElementById('grammarContent').innerHTML=grammarSections[k];document.querySelectorAll('[data-gram]').forEach(b=>b.classList.toggle('primary',b.dataset.gram===k));}
+document.querySelectorAll('[data-gram]').forEach(b=>b.addEventListener('click',()=>showGrammar(b.dataset.gram)));
+// number lab
+const places=[1,6,24,144,576,3456,13824];
+function renderNumbers(){
+  const placeRows=places.map((v,i)=>{
+    const factor=i===0?'—':(i%2===1?'×6':'×4');
+    const trigger=i%2===1?'4 or 5 can trigger i':'no';
+    return `<tr><td>${i+1}</td><td class="code">${v}</td><td>${factor}</td><td>${trigger}</td></tr>`;
+  });
+  document.getElementById('placeTable').innerHTML=placeRows.join('');
+  let names=['nothing','un','to','tre','vet','veton'];
+  document.getElementById('digitCards').innerHTML=names.map((x,i)=>`<div class="word-card"><div class="word">${i}</div><div class="meaning">${x}</div><div class="meta">digit value ${i}</div></div>`).join('');
+  document.getElementById('tensTable').innerHTML=[
+    ['10','6','unte; weighted sum is below 24'],
+    ['20','12','tonte; weighted sum is below 24'],
+    ['30','18','trente; weighted sum is below 24'],
+    ['40','24i','4 is in the second position; sum is at least 24'],
+    ['50','30i','5 is in the second position; sum is at least 24'],
+    ['100','24','no 4 or 5 in a trigger position'],
+    ['124','40','1×24 + 2×6 + 4; the 2 does not trigger i'],
+    ['202','50','2×24 + 0×6 + 2; no trigger digit'],
+    ['142','50i','1×24 + 4×6 + 2; the 4 triggers i']
+  ].map(x=>`<tr><td class="code">${x[0]}</td><td class="code">${x[1]}</td><td>${x[2]}</td></tr>`).join('');
+}
+function parseDigits(input){
+  const str=input.trim();
+  if(!str)throw Error('enter a numeral first.');
+  if(!/^[0-5]+$/.test(str))throw Error('use only positional digits 0, 1, 2, 3, 4, and 5.');
+  if(str.length>places.length)throw Error('this converter currently supports up to seven digit positions.');
+  let magnitude=0,terms=[],triggerPositions=[];
+  [...str].reverse().forEach((ch,i)=>{
+    const d=Number(ch),w=places[i];
+    magnitude+=d*w;
+    if(d)terms.push(`${d}×${w}`);
+    if(i%2===1&&(d===4||d===5))triggerPositions.push({digit:d,position:i+1,weight:w});
+  });
+  const imaginary=magnitude>=24&&triggerPositions.length>0;
+  const re=imaginary?0:magnitude,im=imaginary?magnitude:0;
+  return {re,im,magnitude,imaginary,terms:terms.reverse(),triggerPositions};
+}
+function formatComplex(re,im){
+  if(im===0)return String(re);
+  if(re===0)return `${im}i`;
+  return `${re}${im<0?'':'+'}${im}i`;
+}
+document.getElementById('convertToDecimal').onclick=()=>{
+  const out=document.getElementById('decimalResult');
+  try{
+    const r=parseDigits(document.getElementById('baseInput').value);
+    const value=formatComplex(r.re,r.im);
+    const sum=`${r.terms.join(' + ')||'0'} = ${r.magnitude}`;
+    const reason=r.imaginary
+      ? `imaginary: the weighted sum is at least 24 and digit ${r.triggerPositions[0].digit} appears in position ${r.triggerPositions[0].position} from the right.`
+      : 'real: the imaginary condition is not met.';
+    out.innerHTML=`<div class="big">${value}</div><p>${sum} · ${reason}</p>`;
+  }catch(e){out.innerHTML=`<div class="big" style="color:var(--red)">cannot convert</div><p>${e.message}</p>`;}
+};
+function parseComplexInput(input){
+  let x=input.trim().replace(/\s+/g,'');
+  if(!x)throw Error('enter a value first.');
+  if(!x.endsWith('i')){
+    const re=Number(x);
+    if(!Number.isSafeInteger(re))throw Error('use a whole-number real value, or append i for a pure imaginary value.');
+    return {re,im:0};
+  }
+  x=x.slice(0,-1);
+  const im=x===''||x==='+'?1:x==='-'?-1:Number(x);
+  if(!Number.isSafeInteger(im))throw Error('use a whole-number pure imaginary value such as 50i.');
+  return {re:0,im};
+}
+function findNumeralForValue(target,imaginary){
+  if(!Number.isSafeInteger(target)||target<0)throw Error('negative or non-whole values are not supported by the current digit rules.');
+  if(imaginary&&target<24)throw Error('an imaginary value needs a weighted sum of at least 24.');
+  if(target===0){if(imaginary)throw Error('zero is not an imaginary value.');return '0';}
+  for(let length=1;length<=places.length;length++){
+    const digits=Array(length).fill(0);
+    function search(pos,remaining,hasTrigger){
+      if(pos<0)return remaining===0&&(imaginary?hasTrigger:!hasTrigger);
+      const weight=places[pos];
+      let maxDigit=Math.min(5,Math.floor(remaining/weight));
+      if(!imaginary&&pos%2===1)maxDigit=Math.min(maxDigit,3);
+      for(let d=maxDigit;d>=0;d--){
+        digits[pos]=d;
+        const trigger=hasTrigger||(pos%2===1&&(d===4||d===5));
+        if(search(pos-1,remaining-d*weight,trigger))return true;
+      }
+      return false;
+    }
+    if(search(length-1,target,false))return digits.slice().reverse().join('');
+  }
+  throw Error(imaginary
+    ? 'no matching imaginary numeral was found within the seven recorded positions.'
+    : 'no real numeral was found without a 4 or 5 in an imaginary-trigger position.');
+}
+function fromComplex(re,im){
+  if(re!==0&&im!==0)throw Error('the current numeral rule encodes a real value or a pure imaginary value, not a combined real-plus-imaginary value.');
+  if(re<0||im<0)throw Error('negative values are not represented by the current digit rules.');
+  return findNumeralForValue(im!==0?im:re,im!==0);
+}
+document.getElementById('convertFromDecimal').onclick=()=>{
+  const out=document.getElementById('baseResult');
+  try{
+    const z=parseComplexInput(document.getElementById('decimalInput').value);
+    const numeral=fromComplex(z.re,z.im);
+    const magnitude=z.im!==0?z.im:z.re;
+    const qualifier=z.im!==0?'i is triggered by a 4 or 5 in an odd-power position and the value is at least 24.':'the encoder avoids 4 and 5 in odd-power positions, so the value remains real.';
+    out.innerHTML=`<div class="big">${numeral}</div><p>${formatComplex(z.re,z.im)} → ${numeral} · weighted sum ${magnitude}; ${qualifier}</p>`;
+  }catch(e){out.innerHTML=`<div class="big" style="color:var(--red)">cannot encode</div><p>${e.message}</p>`;}
+};
+// composer selects
+function fillSelect(id,items,includeBlank=false){let el=document.getElementById(id);el.innerHTML=(includeBlank?'<option value="">none / unmarked</option>':'')+items.map(x=>`<option value="${x[1]}">${x[0]} · ${x[1]}</option>`).join('')}
+fillSelect('nounCase',cases.map((x,i)=>[`${i+1}. ${x[0]}${validity(x[1]).ok?'':' [invalid letters]'}`,x[1]]),true);
+fillSelect('verbPrefix',prefixes.map(x=>[x[0]+(validity(x[1]).ok?'':' [invalid]'),x[1]]),true);
+fillSelect('verbTense',tenses.map(x=>[x[0]+(validity(x[1]).ok?'':' [invalid]'),x[1]]),true);
+fillSelect('verbEvidence',evidentials,true);fillSelect('verbMood',moods,true);fillSelect('verbAgreement',[['1st singular (provisional)','m'],['2nd singular (provisional)','t'],['3rd singular (provisional)','s'],['plural (provisional)','n']],true);
+function showValidity(el,forms){let bad=forms.map(validity).filter(x=>!x.ok);el.textContent=bad.length?'alphabet warning: '+[...new Set(bad.flatMap(x=>x.bad))].join(', ')+' is not in the current sjenaru inventory.':'all selected letters are in the current alphabet.';el.style.color=bad.length?'var(--red)':'var(--green)'}
+document.getElementById('makeNoun').onclick=()=>{let root=document.getElementById('nounRoot').value.trim(),num=document.getElementById('nounNumber').value.trim(),g=document.getElementById('nounGender').value,c=document.getElementById('nounCase').value,word=root+num+g+c;document.querySelector('#nounResult .big').textContent=word;document.querySelector('#nounResult p').textContent=[root||'(empty root)',num||'(no number marker entered)', '-'+g,c?'-'+c:'(no case selected)'].join('  ·  ');showValidity(document.getElementById('nounValidity'),[root,num,g,c])};
+document.getElementById('makeVerb').onclick=()=>{let vals=['verbPrefix','verbRoot','verbTense','verbEvidence','verbMood','verbAgreement'].map(id=>document.getElementById(id).value.trim()),word=vals.join('');document.querySelector('#verbResult .big').textContent=word||'(empty)';document.querySelector('#verbResult p').textContent='prefix + root + tense + evidentiality + mood + agreement';showValidity(document.getElementById('verbValidity'),vals)};
+const orderMap={vso:['v','s','o'],sov:['s','o','v'],osv:['o','s','v'],ovs:['o','v','s'],vos:['v','o','s'],svo:['s','v','o']};
+function renderSentence(){let type=document.getElementById('sentenceType').value;document.getElementById('customOrderField').classList.toggle('hidden',type!=='custom');let order=type==='custom'?document.getElementById('customOrder').value:type;let values={s:document.getElementById('sentenceSubject').value||'subject',v:document.getElementById('sentenceVerb').value||'verb',o:document.getElementById('sentenceObject').value||'object'};if(!orderMap[order])order='vso';document.querySelector('#sentenceResult .big').textContent=orderMap[order].map(x=>values[x]).join(' · ');let meaning={vso:'default order',sov:'negative sentence order',osv:'question order',ovs:'angry speaker order',vos:'plural-object order',svo:'custom order'};document.querySelector('#sentenceResult p').textContent=order+' · '+(meaning[order]||'custom order')+(type==='custom'?' · manually selected':'')}
+['sentenceSubject','sentenceVerb','sentenceObject','sentenceType','customOrder'].forEach(id=>document.getElementById(id).addEventListener('input',renderSentence));document.getElementById('sentenceType').addEventListener('change',renderSentence);
+// quiz
+const questions=[
+['how many letters are in the current alphabet?', ['15','16','17','18'],'17','the inventory contains 17 letters, including ĥ and ĉ.'],
+['what sound does ĥ represent?', ['th','ch','sh','j'],'th','ĥ represents the “th” sound.'],
+['which combination makes the s silent?', ['bp','sj','ae','ĉs'],'sj','sj means the s is silent.'],
+['what is the feminine gender ending?', ['-a','-e','-o','-i'],'-e','feminine uses -e.'],
+['what is the default sentence order?', ['svo','vso','osv','sov'],'vso','the default is verb–subject–object.'],
+['which order is recorded for a negative sentence?', ['sov','vos','ovs','osv'],'sov','negative sentences use sov.'],
+['what is the digit name for 5?', ['vet','veton','tre','tonte'],'veton','5 is named veton.'],
+['what is the first place weight after units?', ['4','5','6','24'],'6','the place weights begin 1, 6, 24, 144…; imaginary status is decided by a separate digit rule.'],
+['what is the written form for hundred?', ['chen','ĥen','mae','unte'],'ĥen','ĥen is the spelling; “chen” was only a pronunciation guide.'],
+['what is the noun suffix order?', ['root + gender + number + case','root + number + gender + case','prefix + root + tense','root + case + gender + number'],'root + number + gender + case','the recorded noun order is root + number + gender + case.'],
+['what is the verb suffix order?', ['root + mood + prefix','prefix + root + tense + evidentiality + mood + agreement','root + case + gender','subject + object + verb'],'prefix + root + tense + evidentiality + mood + agreement','this is the recorded verb morphology sequence.'],
+['which item is not in the current alphabet?', ['ĥ','ĉ','v','j'],'v','v is not part of the current inventory.'],
+['what does vel mean?', ['small','big','water','run'],'big','vel is the adjective root meaning big.'],
+['what does -mi mark in the verb system?', ['witnessed evidentiality','future tense','command mood','plural agreement'],'witnessed evidentiality','-mi is the witnessed evidential suffix, and it also collides with inclusive case -mi.'],
+['what value does positional numeral 40 represent?', ['18','24i','30i','24'],'24i','the weighted sum is 4×6 = 24. because the second digit is 4 and the sum reaches 24, the value is 24i.']
+];
+function startQuiz(){quiz=[...questions].sort(()=>Math.random()-.5).slice(0,10);quizIndex=0;quizScore=0;answered=false;document.getElementById('quizStart').classList.add('hidden');document.getElementById('quizNext').classList.add('hidden');renderQuestion()}
+function renderQuestion(){let q=quiz[quizIndex];document.getElementById('quizQuestion').textContent=q[0];document.getElementById('quizProgress').textContent=`question ${quizIndex+1} of ${quiz.length} · score ${quizScore}`;document.getElementById('quizOptions').innerHTML=q[1].map(o=>`<button class="quiz-option">${o}</button>`).join('');document.getElementById('quizFeedback').classList.add('hidden');document.getElementById('quizNext').classList.add('hidden');document.querySelectorAll('.quiz-option').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;let ok=b.textContent===q[2];if(ok)quizScore++;document.querySelectorAll('.quiz-option').forEach(x=>{x.disabled=true;if(x.textContent===q[2])x.classList.add('correct')});if(!ok)b.classList.add('wrong');let f=document.getElementById('quizFeedback');f.classList.remove('hidden');f.innerHTML=`<div class="big" style="color:${ok?'var(--green)':'var(--amber)'}">${ok?'correct':'not quite'}</div><p>${q[3]}</p>`;document.getElementById('quizNext').classList.remove('hidden');document.getElementById('quizNext').textContent=quizIndex===quiz.length-1?'see results':'next question →'})}
+document.getElementById('quizStart').onclick=startQuiz;document.getElementById('quizNext').onclick=()=>{if(quizIndex<quiz.length-1){quizIndex++;answered=false;renderQuestion()}else{document.getElementById('quizQuestion').textContent=`round complete: ${quizScore} / ${quiz.length}`;document.getElementById('quizProgress').textContent=quizScore>=8?'strong work — revisit any uncertain topics.':'good practice. try another round to reinforce the basics.';document.getElementById('quizOptions').innerHTML='';document.getElementById('quizFeedback').classList.add('hidden');document.getElementById('quizNext').classList.add('hidden');document.getElementById('quizStart').classList.remove('hidden');document.getElementById('quizStart').textContent='try another round'}};
+// reset
+ document.getElementById('resetProgress').onclick=()=>{if(confirm('reset all lesson progress in this browser?')){completed.clear();save();renderChapterCards();document.getElementById('chapterDetail').classList.add('hidden');document.getElementById('lessonDetail').classList.add('hidden')}};
+renderChapterCards();renderDictionary();renderNumbers();showGrammar('overview');updateProgress();renderSentence();
+</script>
+
+<script>
+// sjenaru workshop: course-path and spaced practice layer.
+const SJ_BANK = [
+[
+{q:'how many letters are in the current sjenaru alphabet?',o:['15','16','17','18'],a:'17',e:'the current inventory has 17 letters: ten consonants, five vowel letters, ĥ, and ĉ.'},
+{q:'what sound does ĥ represent?',o:['the “th” sound','the “ch” sound','the “sh” sound','the “j” sound'],a:'the “th” sound',e:'ĥ represents the “th” sound.'},
+{q:'what sound does ĉ represent?',o:['the “th” sound','the “ch” sound','the “k” sound','the “s” sound'],a:'the “ch” sound',e:'ĉ represents the “ch” sound.'},
+{q:'what does ae represent?',o:['two separate vowels','a single /æ/ sound, as in “cat”','a silent vowel','a long e sound'],a:'a single /æ/ sound, as in “cat”',e:'ae is treated as one vowel sound, not two syllables.'},
+{q:'which combination makes the s silent?',o:['bp','sj','ae','ĉs'],a:'sj',e:'sj means the s is silent.'},
+{q:'which combination makes the b silent?',o:['sj','bp','ĥĉ','ae'],a:'bp',e:'bp means the b is silent.'},
+{q:'how is r pronounced?',o:['as a tapped r','as a rolled r','as an ordinary english r','as a silent letter'],a:'as an ordinary english r',e:'the intended r is not tapped or rolled.'},
+{q:'which statement matches the sound system?',o:['it uses nasalisation and tones','it distinguishes vowel length','it has no nasalisation, tone, or vowel-length contrast','all vowels are silent'],a:'it has no nasalisation, tone, or vowel-length contrast',e:'those three features are explicitly absent from the current design.'},
+{q:'what is ccvcccvc?',o:['a required spelling for every word','a discussed target word shape','the number base','a verb ending'],a:'a discussed target word shape',e:'it is a design target, not a fully enforced rule.'}
+],
+[
+{q:'what is the spoken name of digit 1?',o:['to','un','tre','vet'],a:'un',e:'the digit names are nothing, un, to, tre, vet, and veton.'},
+{q:'what is the spoken name of digit 5?',o:['vet','veton','unte','tonte'],a:'veton',e:'5 is veton.'},
+{q:'what are the first four place weights?',o:['1, 2, 4, 8','1, 6, 24, 144','1, 10, 100, 1000','1, 4, 16, 64'],a:'1, 6, 24, 144',e:'the place weights start 1, 6, 24, 144, 576, 3456, 13824; imaginary status is decided separately by the threshold and trigger-digit rule.'},
+{q:'what factors alternate between adjacent place weights?',o:['×2 and ×3','×6 and ×4','×5 and ×10','×3 and ×3'],a:'×6 and ×4',e:'the place weights grow by ×6, then ×4. they do not automatically alternate between real and imaginary.'},
+{q:'what is the tens marker?',o:['-nte','-ten','-etn','-teh'],a:'-nte',e:'the tens marker is -nte.'},
+{q:'what value does positional numeral 50 represent?',o:['24','24i','30i','36i'],a:'30i',e:'the weighted sum is 5×6 = 30. the digit 5 is in the second position and the sum is at least 24, so the result is 30i.'},
+{q:'what is the written form for hundred?',o:['chen','ĥen','mae','unte'],a:'ĥen',e:'ĥen is the spelling. “chen” was only an english pronunciation approximation.'},
+{q:'which numeral represents 50i under the trigger rule?',o:['124','202','142','100'],a:'142',e:'142 has weighted sum 24+24+2 = 50, and its second digit is 4, so it becomes 50i.'},
+{q:'what does et do in mae-et-n?',o:['marks an exponent','marks the plural','marks a question','marks the past tense'],a:'marks an exponent',e:'et is the exponent marker; n is written in sjenaru.'}
+],
+[
+{q:'which ending marks the johnny gender?',o:['-a','-e','-i','-u'],a:'-i',e:'the six gender endings are -a, -e, -o, -i, -u, and -ae.'},
+{q:'which ending marks anti-johnny gender?',o:['-o','-u','-i','-ae'],a:'-u',e:'anti-johnny uses -u.'},
+{q:'what is the recorded noun suffix order?',o:['root + gender + number + case','root + number + gender + case','prefix + root + tense','root + case + number + gender'],a:'root + number + gender + case',e:'the number slot comes before gender, and case comes last.'},
+{q:'which part of noun morphology is still unspecified?',o:['gender endings','case meanings','number suffix forms','the root position'],a:'number suffix forms',e:'a number element is part of the structure, but its exact suffixes are not defined.'},
+{q:'which form is a recorded feminine noun?',o:['brantpona','prandkere','djemptaro','krampseni'],a:'prandkere',e:'prandkere is the recorded feminine form for “house”.'},
+{q:'which case suffix is recorded for accusative?',o:['-en','-ir','-um','-ta'],a:'-en',e:'the accusative is recorded as -en.'},
+{q:'which case suffix overlaps with statement mood?',o:['-mi','-pa','-jo','-nu'],a:'-pa',e:'-pa is both the allative case proposal and statement mood.'},
+{q:'which case suffix is invalid under the current alphabet?',o:['-en','-ta','-vu','-jo'],a:'-vu',e:'v is not in the 17-letter alphabet, so -vu needs replacement.'},
+{q:'what is the johnny gender ranking relative to masculine?',o:['masculine outranks johnny','johnny outranks masculine','they are always equal','there is no compound ranking'],a:'johnny outranks masculine',e:'the ranking is johnny > anti-johnny > grammatically incorrect > masculine > feminine > neuter.'},
+{q:'what is the order of the four johnny noun states?',o:['neutral, active, hostile, dormant','active, neutral, dormant, hostile','hostile, active, neutral, dormant','neutral, dormant, active, hostile'],a:'neutral, active, hostile, dormant',e:'the four recorded states are neutral, active, hostile, and dormant.'}
+],
+[
+{q:'what is the recorded verb morphology order?',o:['root + prefix + mood + tense','prefix + root + tense + evidentiality + mood + agreement','subject + verb + object','root + number + gender + case'],a:'prefix + root + tense + evidentiality + mood + agreement',e:'the verb structure follows that six-part order.'},
+{q:'how is present tense marked?',o:['-da','-su','it is unmarked','-pa'],a:'it is unmarked',e:'present tense has no suffix in the current design.'},
+{q:'which suffix means witnessed evidentiality?',o:['-tu','-mi','-se','-jo'],a:'-mi',e:'-mi marks witnessed evidentiality, though it collides with inclusive case -mi.'},
+{q:'which suffix marks question mood?',o:['-ka','-ri','-ĉe','-ae'],a:'-ĉe',e:'question mood is -ĉe; the earlier invalid spelling -qe was corrected.'},
+{q:'which listed tense suffix contains a forbidden letter?',o:['-da','-su','-vo','-re'],a:'-vo',e:'v is not in the current alphabet, so this proposed form needs revision.'},
+{q:'what does the adjective root vel mean?',o:['small','big','quiet','quick'],a:'big',e:'vel means “big”.'},
+{q:'what is the recorded adjective structure?',o:['prefix + root + agreement','root + number + gender + case','root + tense + mood','subject + object + verb'],a:'prefix + root + agreement',e:'adjectives use prefix + root + agreement.'},
+{q:'which agreement endings are still provisional?',o:['-m, -t, -s, -n','-a, -e, -o, -i','-da, -ti, -su, -re','-mi, -tu, -se, -jo'],a:'-m, -t, -s, -n',e:'these were suggested for person and number, but not confirmed as final.'},
+{q:'which two meanings share -jo?',o:['reflexive case and sarcasm mood','future and past tense','passive and causative','masculine and neuter'],a:'reflexive case and sarcasm mood',e:'-jo also appears as dreamed evidentiality, so the collision needs a rule.'}
+],
+[
+{q:'what is the default sentence order?',o:['svo','vso','sov','osv'],a:'vso',e:'default order is verb–subject–object.'},
+{q:'which order is used for a negative sentence?',o:['sov','ovs','vos','osv'],a:'sov',e:'negative sentences use sov.'},
+{q:'which order is used for questions?',o:['vso','vos','osv','sov'],a:'osv',e:'questions use osv.'},
+{q:'which order indicates an angry speaker?',o:['ovs','sov','vso','vos'],a:'ovs',e:'an angry speaker uses ovs.'},
+{q:'what does any non-vso order also potentially indicate?',o:['a future event','a lying speaker','plurality only','a polite request'],a:'a lying speaker',e:'the notes say any order except vso can indicate lying, creating an unresolved overlap.'},
+{q:'how many negation meanings are recorded?',o:['3','5','7','18'],a:'7',e:'seven meanings are listed, but their particles have not been assigned.'},
+{q:'what three distinctions must a question mark?',o:['who, where, when','expected, wanted, deserved answer','past, present, future','formal, informal, rude'],a:'expected, wanted, deserved answer',e:'the design requires all three distinctions; their forms are pending.'},
+{q:'what happens to an anti-johnny noun?',o:['it uses the special johnny rearrangement','it reverses the johnny rearrangement','it always uses vso','it makes the sentence random'],a:'it reverses the johnny rearrangement',e:'anti-johnny is defined as the reverse of the johnny rearrangement.'},
+{q:'what happens when a grammatically incorrect noun affects order?',o:['the order is always sov','the order is unpredictable','the order becomes vso','the verb disappears'],a:'the order is unpredictable',e:'the grammatically incorrect category is intentionally unpredictable.'}
+],
+[
+{q:'which form means “i”?',o:['mi','tu','sa','nu'],a:'mi',e:'mi is the recorded first-person singular pronoun.'},
+{q:'which form means “we”?',o:['si','to','nu','se'],a:'nu',e:'nu is the recorded form for “we”.'},
+{q:'which proposed pronoun is invalid because it contains v?',o:['tu','vu','mi','si'],a:'vu',e:'vu was proposed for “you all”, but v is outside the current alphabet.'},
+{q:'how many politeness levels are part of the design?',o:['6','12','18','24'],a:'18',e:'the system includes 18 politeness levels; their forms are not yet specified.'},
+{q:'what does -jenu refer to?',o:['the next sentence','exactly three sentences earlier','an unnamed person','a dreamed event'],a:'exactly three sentences earlier',e:'-jenu is the previous-reference proposal for exactly three sentences earlier.'},
+{q:'what is not yet assigned for the seven negation meanings?',o:['their meanings','their particles or affixes','their number','their sentence context'],a:'their particles or affixes',e:'the meanings are known, but the actual forms are still pending.'},
+{q:'what is the extra invisible sentence feature like?',o:['everyone sees it written','native speakers intuitively know it, learners infer it, linguists debate it','it is the plural suffix','it replaces the alphabet'],a:'native speakers intuitively know it, learners infer it, linguists debate it',e:'its existence is part of the design, but its form and function remain undefined.'},
+{q:'how many case meanings are currently listed?',o:['18','29','36','64'],a:'64',e:'the current case inventory contains 64 meanings, with several forms still provisional or invalid.'}
+]
+];
+const SJ_STORAGE={xp:'sjenaru_xp_v2',streak:'sjenaru_streak_v2',last:'sjenaru_lastday_v2'};
+let SJ_xp=Math.max(0,Number(localStorage.getItem(SJ_STORAGE.xp)||0));
+let SJ_streak=Math.max(0,Number(localStorage.getItem(SJ_STORAGE.streak)||0));
+let SJ_lastDay=localStorage.getItem(SJ_STORAGE.last)||'';
+let SJ_dictPage=0;const SJ_pageSize=12;let SJ_session=null;
+function sjToday(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function sjYesterday(){const d=new Date();d.setDate(d.getDate()-1);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function sjSaveRewards(){localStorage.setItem(SJ_STORAGE.xp,String(SJ_xp));localStorage.setItem(SJ_STORAGE.streak,String(SJ_streak));localStorage.setItem(SJ_STORAGE.last,SJ_lastDay);sjUpdateRewards()}
+function sjRecordStudy(){const today=sjToday();if(SJ_lastDay!==today){SJ_streak=SJ_lastDay===sjYesterday()?SJ_streak+1:1;SJ_lastDay=today;}sjSaveRewards()}
+function sjUpdateRewards(){const xp=document.getElementById('xpTotal'),st=document.getElementById('streakTotal'),cx=document.getElementById('courseXp');if(xp)xp.textContent=SJ_xp;if(st)st.textContent=SJ_streak;if(cx)cx.textContent=SJ_xp+' xp';const n=completed.size,pct=Math.round(n/36*100);const tag=document.getElementById('homeProgressTag'),bar=document.getElementById('homeProgressBar');if(tag)tag.textContent=pct+'% complete';if(bar)bar.style.width=pct+'%';}
+window.go=function(view){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));const page=document.getElementById('view-'+view);if(page)page.classList.add('active');document.querySelectorAll('.nav-menu').forEach(x=>x.open=false);const labels={home:'overview',course:'learning path',dictionary:'dictionary',grammar:'grammar library',numbers:'number system',builder:'sentence lab',quiz:'quick practice'};const current=document.getElementById('currentSection');if(current)current.textContent=labels[view]||view;window.scrollTo(0,0);if(view==='course')window.renderChapterCards();};
+document.querySelectorAll('.menu-link').forEach(b=>b.addEventListener('click',()=>window.go(b.dataset.view)));
+function sjNextLesson(){for(let ci=0;ci<chapters.length;ci++){for(let li=0;li<chapters[ci].lessons.length;li++){if(!completed.has(ci+'-'+li))return [ci,li]}}return null}
+function sjContinueCard(){const el=document.getElementById('continueCard');if(!el)return;const next=sjNextLesson();if(!next){el.innerHTML='<div class="callout"><strong>course complete.</strong> all 78 lessons are marked complete. use mixed review to keep practising.</div><button class="btn primary" data-goto="quiz">start mixed review →</button>';el.querySelector('[data-goto]')?.addEventListener('click',()=>go('quiz'));return;}const [ci,li]=next,lesson=chapters[ci].lessons[li];el.innerHTML=`<div class="continue-row"><div><div class="eyebrow">chapter ${ci+1} · lesson ${li+1}</div><h3>${lesson[0]}</h3><p class="muted tiny">${chapters[ci].title} · three learning points · eight-question practice</p></div><button class="btn primary" id="continueNow">start lesson →</button></div>`;document.getElementById('continueNow').onclick=()=>sjStartLesson(ci,li);}
+window.renderChapterCards=function(){const host=document.getElementById('courseChapterList'),detail=document.getElementById('chapterDetail');if(!host||!detail)return;let chosen=typeof activeChapter==='number'?activeChapter:0;host.innerHTML=`<div class="course-picker-row"><label for="sjChapterPicker">chapter</label><select id="sjChapterPicker">${chapters.map((c,i)=>`<option value="${i}" ${i===chosen?'selected':''}>${String(i+1).padStart(2,'0')} · ${c.title}</option>`).join('')}</select><div class="course-meta">${chapterProgress(chosen)}/6 completed in this chapter</div></div>`;detail.innerHTML=sjPathMarkup(chosen);document.getElementById('sjChapterPicker').onchange=e=>{activeChapter=Number(e.target.value);renderChapterCards()};detail.querySelectorAll('[data-path-lesson]').forEach(btn=>btn.addEventListener('click',()=>sjStartLesson(chosen,Number(btn.dataset.pathLesson))));sjContinueCard();sjUpdateRewards();};
+function sjPathMarkup(ci){const c=chapters[ci],done=chapterProgress(ci),pct=Math.round(done/6*100);let next=-1;for(let j=0;j<6;j++){if(!completed.has(ci+'-'+j)){next=j;break;}}return `<div class="path-panel"><div class="path-head"><div><div class="eyebrow">chapter ${String(ci+1).padStart(2,'0')} · ${done}/6 lessons</div><h2>${c.title}</h2><p>${c.desc}</p></div><span class="tag ${done===6?'ok':''}">${pct}% complete</span></div><div class="bar"><span style="width:${pct}%"></span></div><div class="path-list" style="margin-top:16px">${c.lessons.map((l,j)=>{const isDone=completed.has(ci+'-'+j),unlocked=j===0||completed.has(ci+'-'+(j-1)),isCurrent=next===j;return `<button class="path-node ${isDone?'done':''} ${isCurrent?'current':''}" data-path-lesson="${j}" ${unlocked?'':'disabled'}><span class="node-circle">${isDone?'✓':unlocked?(j+1):'⌑'}</span><span><b>${l[0]}</b><small>${isDone?'completed':unlocked?'3 ideas · 8 exercises':'complete the previous lesson first'}</small></span></button>`}).join('')}</div><div class="path-foot"><span>complete a lesson to unlock the next one</span><span>${done} / 6</span></div></div>`}
+window.openChapter=function(i){activeChapter=i;window.go('course');};
+window.openLesson=function(ci,li){sjStartLesson(ci,li)};
+function sjStartLesson(ci,li){const key=ci+'-'+li,lesson=chapters[ci].lessons[li],note=lessonNotes[key]||{body:`this lesson introduces three pieces of the sjenaru system: ${lesson[1]}, ${lesson[2]}, and ${lesson[3]}. the exact forms are shown in the reference sections when established. unfinished rules remain labelled as unfinished.`,ex:lesson.slice(1).join(' · ')};const detail=document.getElementById('lessonDetail');detail.classList.remove('hidden');detail.className='lesson-overlay';SJ_session={ci,li,key,lesson,note,items:sjPickQuestions(ci),index:-1,correct:0,wrong:0,hearts:5,answered:false,earned:0};sjRenderIntro();}
+function sjPickQuestions(ci){let bank=[...SJ_BANK[ci]];for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]];}return bank.slice(0,5);}
+function sjOverlay(content){const host=document.getElementById('lessonDetail');host.innerHTML=`<div class="lesson-shell"><div class="lesson-topline"><button class="lesson-close" id="sjClose" aria-label="close lesson">×</button><div class="lesson-progress"><span style="width:${SJ_session.index<0?0:SJ_session.index/SJ_session.items.length*100}%"></span></div><div class="hearts">♥ <span id="sjHearts">${SJ_session.hearts}</span></div></div>${content}</div>`;document.getElementById('sjClose').onclick=sjCloseLesson;}
+function sjRenderIntro(){const s=SJ_session;sjOverlay(`<div class="lesson-stage"><div class="eyebrow">chapter ${s.ci+1} · lesson ${s.li+1}</div><h2>${s.lesson[0]}</h2><p>${chapters[s.ci].desc}</p><div class="learn-cards">${s.lesson.slice(1).map((x,i)=>`<div class="learn-card"><b>idea ${i+1}</b><p>${x}</p></div>`).join('')}</div><div class="callout">${s.note.body}</div><div class="callout warn"><strong>reference:</strong> ${s.note.ex}</div><div class="lesson-actions"><span class="muted tiny">8 exercises · 5 hearts · earn xp for correct answers</span><button class="btn primary" id="sjBegin">start practice →</button></div></div>`);document.getElementById('sjBegin').onclick=()=>{s.index=0;sjRenderExercise()};}
+function sjRenderExercise(){const s=SJ_session,q=s.items[s.index];s.answered=false;const pct=(s.index/s.items.length)*100;sjOverlay(`<div class="lesson-stage"><div class="eyebrow">${s.lesson[0]} · exercise ${s.index+1} of ${s.items.length}</div><div class="exercise-card"><div class="exercise-type">choose the correct answer</div><div class="exercise-prompt">${q.q}</div><div id="sjOptions">${q.o.map((x,i)=>`<button class="exercise-option" data-answer="${i}"><span class="option-letter">${String.fromCharCode(65+i)}</span>${x}</button>`).join('')}</div><div id="sjFeedback"></div><div class="lesson-actions"><span class="muted tiny">${s.correct} correct · ${s.wrong} missed</span><button class="btn primary hidden" id="sjNext">continue →</button></div></div></div>`);document.querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>sjAnswer(Number(btn.dataset.answer)));}
+function sjAnswer(index){const s=SJ_session;if(!s||s.answered)return;const q=s.items[s.index],selected=q.o[index],ok=selected===q.a;s.answered=true;if(ok){s.correct++;s.earned+=10;}else{s.wrong++;s.hearts=Math.max(0,s.hearts-1);}document.getElementById('sjHearts').textContent=s.hearts;document.querySelectorAll('[data-answer]').forEach((btn,i)=>{btn.disabled=true;if(q.o[i]===q.a)btn.classList.add('correct');else if(i===index)btn.classList.add('wrong')});const feedback=document.getElementById('sjFeedback');feedback.className='exercise-feedback '+(ok?'good':'bad');feedback.innerHTML=`<b>${ok?'correct · +10 xp':'not quite'}</b><div style="margin-top:5px">${q.e}</div>`;const next=document.getElementById('sjNext');next.classList.remove('hidden');next.textContent=s.index===s.items.length-1?'finish lesson':'continue →';next.onclick=()=>{if(s.index<s.items.length-1){s.index++;sjRenderExercise()}else sjFinishLesson()};}
+function sjFinishLesson(){const s=SJ_session,passed=s.correct>=3,wasDone=completed.has(s.key);if(passed&&!wasDone){completed.add(s.key);save();}let bonus=passed?20:0;if(passed) sjRecordStudy();SJ_xp+=s.earned+bonus;sjSaveRewards();const score=s.correct+'/'+s.items.length;const headline=passed?'lesson complete':'lesson not quite mastered';const detail=passed?'you have unlocked the next step in this chapter.': 'you need at least 3 correct answers to mark this lesson complete. review the three ideas and try again.';const content=`<div class="lesson-stage finish-card"><div class="finish-mark">${passed?'✦':'↻'}</div><div class="eyebrow">${passed?'well done':'keep practising'}</div><h2>${headline}</h2><div class="finish-score">${score}</div><p>${detail}</p><div class="learn-cards"><div class="learn-card"><b>xp earned</b><p>${s.earned+bonus} xp · ${s.correct} correct answers${bonus?' · 20 lesson bonus':''}</p></div><div class="learn-card"><b>hearts remaining</b><p>${s.hearts} / 5</p></div><div class="learn-card"><b>course progress</b><p>${completed.size} of 78 lessons completed</p></div></div><div class="lesson-actions"><button class="btn" id="sjRetry">${passed?'review lesson':'try again'}</button><button class="btn primary" id="sjDone">${passed?'back to path':'back to course'}</button></div></div>`;sjOverlay(content);document.getElementById('sjRetry').onclick=()=>sjStartLesson(s.ci,s.li);document.getElementById('sjDone').onclick=sjCloseLesson;renderChapterCards();}
+function sjCloseLesson(){const detail=document.getElementById('lessonDetail');detail.classList.add('hidden');detail.className='hidden';detail.innerHTML='';window.go('course');}
+// dictionary results are paged so large word lists never stretch the whole screen.
+window.renderDictionary=function(){const q=(document.getElementById('dictSearch')?.value||'').toLowerCase(),f=document.getElementById('dictFilter')?.value||'all';const rows=vocabulary.filter(x=>(f==='all'||x.t===f)&&(x.w.toLowerCase().includes(q)||x.m.toLowerCase().includes(q)||x.t.includes(q)));const pages=Math.max(1,Math.ceil(rows.length/SJ_pageSize));SJ_dictPage=Math.min(SJ_dictPage,pages-1);const visible=rows.slice(SJ_dictPage*SJ_pageSize,(SJ_dictPage+1)*SJ_pageSize);const grid=document.getElementById('dictionaryGrid');grid.innerHTML=visible.map(x=>`<article class="word-card"><div class="word">${x.w}</div><div class="meaning">${x.m}</div><div class="meta">${x.t}${x.g?' · '+x.g:''}</div>${validity(x.w).ok?'':'<span class="tag bad">outside current alphabet</span>'}<div class="tiny muted" style="margin-top:6px">${x.note||''}</div></article>`).join('')||'<div class="panel muted">no matching entries.</div>';const pager=document.getElementById('dictionaryPager');pager.innerHTML=`<button id="dictPrev" ${SJ_dictPage===0?'disabled':''}>← previous</button><span>page ${SJ_dictPage+1} of ${pages} · ${rows.length} entries</span><button id="dictNext" ${SJ_dictPage>=pages-1?'disabled':''}>next →</button>`;document.getElementById('dictPrev').onclick=()=>{SJ_dictPage--;renderDictionary()};document.getElementById('dictNext').onclick=()=>{SJ_dictPage++;renderDictionary()};document.getElementById('statWords').textContent=vocabulary.length;};
+document.getElementById('dictSearch').addEventListener('input',()=>{SJ_dictPage=0;renderDictionary()});document.getElementById('dictFilter').addEventListener('change',()=>{SJ_dictPage=0;renderDictionary()});
+// make chapter/course status refresh after any existing reset or completion action.
+const oldReset=document.getElementById('resetProgress').onclick;document.getElementById('resetProgress').onclick=()=>{if(confirm('reset lesson progress, xp, and streak in this browser?')){completed.clear();localStorage.removeItem('sjenaru_completed');SJ_xp=0;SJ_streak=0;SJ_lastDay='';sjSaveRewards();updateProgress();renderChapterCards();sjContinueCard();}};
+// compact the grammar inventories inside the relevant selected topic.
+const gm=document.getElementById('grammarContent');if(gm){const observer=new MutationObserver(()=>gm.querySelectorAll('.table-wrap').forEach(el=>{el.style.maxHeight='340px';el.style.overflow='auto'}));observer.observe(gm,{childList:true,subtree:true});}
+// add a category-aware mixed review button to the existing quiz controls; existing quiz remains available.
+const quizHeading=document.querySelector('#view-quiz .muted');if(quizHeading){quizHeading.textContent='a quick mixed round from the recorded language rules. lesson practice is available along the learning path.';}
+// refresh home metrics and the course path after previous page setup.
+const oldUpdate=window.updateProgress;window.updateProgress=function(){if(typeof oldUpdate==='function')oldUpdate();sjUpdateRewards();sjContinueCard();};
+renderDictionary();renderChapterCards();updateProgress();sjUpdateRewards();sjContinueCard();
+</script>
+
+<script>
+/* sjenaru workshop expansion — 13 chapters, 78 lessons, randomized practice */
+(function(){
+  const extraChapters = [
+    {title:'suffixes: tense, evidence & mood',desc:'study every recorded tense, evidentiality, and mood form, including collisions and invalid proposals.',lessons:[
+      ['the verb suffix sequence','prefix + root + tense + evidentiality + mood + agreement','suffix positions and why order matters','present tense is unmarked'],
+      ['past and future distinctions','definite past -da','probable past -ti and future -su','future viewed from past -vo (contains forbidden v)'],
+      ['hypothetical and near-event tenses','hypothetical -re','almost happened -mu','retroactive -ra'],
+      ['completed and counterfactual events','should have happened -rek','will have happened -sai','will have retroactively happened -sairo'],
+      ['the five evidential forms','witnessed -mi and told -tu','inferred -se and dreamed -jo','legally required -nu'],
+      ['the six moods','statement -pa and question -ĉe','command -ka and wish -ae','doubt -ri and sarcasm -jo']
+    ]},
+    {title:'prefixes, noun endings & adjectives',desc:'work through the recorded prefix inventory, gender endings, adjective agreement, comparison, and form collisions.',lessons:[
+      ['noun endings in order','root + number + gender + case','gender comes before case','number suffix forms remain unspecified'],
+      ['all six gender endings','masculine -a, feminine -e, neuter -o','johnny -i and anti-johnny -u','grammatically incorrect -ae'],
+      ['the prefix inventory: actions','causative ka- and passive nu-','repetitive sa- and reversal je-','hypothetical ae- and secretly bp-'],
+      ['the prefix inventory: intention & identity','accidentally dt- and deliberately ĉs-','ordinary object ma-','johnny jo-, anti-johnny an-, incorrect gr-'],
+      ['adjective agreement and comparison','prefix + root + agreement','vel: big; vela, vele, velo, veli, velu, velae','pa-, sa-, ka-, ae- comparison meanings'],
+      ['definiteness and prefix collisions','se- definite, je- specific, ae- anti-definite','shared forms across prefixes and comparisons','alphabet validity and unresolved precedence']
+    ]},
+    {title:'the 64 cases: core & spatial',desc:'learn cases 1–22: core grammatical relations, location, direction, path, company, benefit, and result.',lessons:[
+      ['core grammatical cases','1 nominative -a and 2 accusative -en','3 genitive -ir and 4 dative -um','case suffixes follow number and gender'],
+      ['location and separation','5 locative -ta and 6 ablative -ro','7 instrumental -ko and 8 allative -pa','location, source, means, and destination'],
+      ['inside, outside and position','9 elative -pe and 10 inessive -pi','11 adessive -po and 12 superessive -pu','13 subessive -ka'],
+      ['path and association','14 perlative -ke and 15 comitative -ki','16 privative -koe','path-through, accompaniment, and absence'],
+      ['benefit, harm, cause and purpose','17 benefactive -ku and 18 malefactive -da','19 causative -de and 20 purpose -di','21 resultative -do and 22 possessive -du'],
+      ['cases 1–22 review','identify the first 22 meanings','identify their recorded suffixes','spot alphabet-invalid proposals and collisions']
+    ]},
+    {title:'the 64 cases: quantity & relations',desc:'learn cases 23–44: partitive, comparison, state, time, frequency, distribution, collectives, and emphasis.',lessons:[
+      ['parts and comparison','23 partitive -fa','24 comparative -fe and 25 equative -fi','26 similative -fo'],
+      ['change and state','27 translative -fu','28 essive -ga','29 terminative -ge'],
+      ['time and duration','30 temporal -gi','31 durative -go','32 frequency -gu'],
+      ['distribution and groups','33 distributive -ja and 34 collective -je','35 reciprocal -ji','36 reflexive -jo'],
+      ['emphasis and scope','37 emphatic -ju and 38 contrastive -ma','39 restrictive -me and 40 inclusive -mi','41 exclusive -mo'],
+      ['uncertainty and counterfactuality','42 uncertain -mu','43 hypothetical -na','44 counterfactual -ne; review cases 23–44']
+    ]},
+    {title:'the 64 cases: evidence & special meanings',desc:'learn cases 45–64: evidential and reference cases, intention, memory, existence, johnny states, and paradox.',lessons:[
+      ['evidence and quotation','45 evidential -ni and 46 quotative -no','47 hearsay -nu','48 inferential -ra'],
+      ['witness and obligation','49 witnessed -re','50 dreamed -ri','51 legally required -ru'],
+      ['intentionality and identity','52 accidental -sek','53 intentional -ĉede','54 mistaken identity -ĉani'],
+      ['reference and memory','55 previous reference -jenu (exactly three sentences earlier)','56 future reference -be','57 forgotten -bo'],
+      ['names and existence','58 unnamed -vu (invalid v)','59 nonexistent -nul and 60 impossible existence -gra','61 unwanted existence -ĉo'],
+      ['johnny and paradoxical cases','62 johnny-angry -jon and 63 anti-johnny -ĉen','64 paradoxical -ĉar','review all 64 recorded case meanings']
+    ]},
+    {title:'numbers & sentence construction',desc:'reinforce the number system, build complete sentence structures, and combine syntax with morphology.',lessons:[
+      ['digits and spoken names','0 nothing, 1 un, 2 to','3 tre, 4 vet, 5 veton','distinguish digit values from their spoken names'],
+      ['place values and conversion','weights: 1, 6, 24, 144, 576, 3456, 13824','the factors grow ×6, then ×4','multiply each digit by its weight, then add'],
+      ['positional values','imaginary only when the sum is at least 24','a 4 or 5 in a 10^(2n+1) position triggers i','124 = 40; 202 = 50; 142 = 50i'],
+      ['sentence order foundations','vso is the default order','sov negative, osv question, ovs angry','vos marks a plural object'],
+      ['sentence intent and ambiguity','non-vso may also imply a lie','questions mark expected, wanted, and deserved answers','seven negation meanings and their unassigned forms'],
+      ['full sentence assembly','noun: root + number + gender + case','verb: prefix + root + tense + evidence + mood + agreement','combine syntax while flagging unresolved conflicts']
+    ]},
+    {title:'questions & vetse',desc:'learn the invariant w-question word vetse, interpret it through context, and build questions using sjenaru syntax.',lessons:[
+      ['meet vetse','vetse is the shared w-question word','it can mean what, where, why, when, who, or which','vetse never changes form'],
+      ['one word, many meanings','what → vetse','where / when / why → vetse','who / which → vetse'],
+      ['context determines the question','the surrounding sentence identifies the intended meaning','vetse does not take a different form for each English w-word','do not invent separate translations for each w-word'],
+      ['question word order','questions use osv: object–subject–verb','vetse supplies the interrogative meaning','question mood -ĉe is a recorded marker'],
+      ['build a question','place vetse in the question structure','use known noun and verb forms where possible','keep unresolved “this” and demonstrative vocabulary marked as missing'],
+      ['question practice and interpretation','translate w-questions using vetse','distinguish question meaning from question word order','remember expected, wanted, and deserved answer distinctions']
+    ]}
+  ];
+  chapters.push(...extraChapters);
+  if(!vocabulary.some(x=>x.w==='vetse')) vocabulary.push({w:'vetse',m:'what / where / when / why / who / which',t:'question word',g:'invariant',note:'one unchanged form; context determines the intended English meaning.'});
+
+  // Detailed lesson notes. These are explanations of the recorded system, not new rules.
+  const addNote=(ci,li,body,ex)=>{lessonNotes[ci+'-'+li]={body,ex};};
+  addNote(6,0,'Verbs use six ordered slots: prefix, root, tense, evidentiality, mood, and agreement. Present tense has no written tense suffix. The design mentions 29 temporal categories, but only ten tense forms (including the unmarked present) are currently recorded.','prefix + root + tense + evidentiality + mood + agreement');
+  addNote(6,1,'The past/future forms distinguish definite past (-da), probable past (-ti), future (-su), and future viewed from the past (-vo). The last form contains v, which is absent from the current alphabet; it remains a recorded but invalid proposal.','-da · -ti · -su · -vo (invalid letter v)');
+  addNote(6,2,'The hypothetical tense is -re, “almost happened” is -mu, and retroactive tense is -ra. These strings also appear elsewhere in the language, so a context rule may eventually be needed.','hypothetical -re · almost happened -mu · retroactive -ra');
+  addNote(6,3,'The remaining recorded tense forms express events that should have happened (-rek), will have happened (-sai), and will have retroactively happened (-sairo). Their exact semantic boundaries can be refined later.','-rek · -sai · -sairo');
+  addNote(6,4,'Evidentiality marks how the speaker knows or frames an event: witnessed -mi, told -tu, inferred -se, dreamed -jo, and legally required -nu. Several forms overlap with case or mood proposals.','-mi · -tu · -se · -jo · -nu');
+  addNote(6,5,'Mood marks the speaker’s stance: statement -pa, question -ĉe, command -ka, wish -ae, doubt -ri, and sarcasm -jo. The -jo form also appears in reflexive case and dreamed evidentiality.','-pa · -ĉe · -ka · -ae · -ri · -jo');
+  addNote(7,0,'Noun morphology is fixed as root + number + gender + case. The order is established, but the actual number morphemes have not yet been defined. Do not invent a number ending to fill the slot.','root + [number] + gender + case');
+  addNote(7,1,'The six endings are masculine -a, feminine -e, neuter -o, johnny -i, anti-johnny -u, and grammatically incorrect -ae. A noun’s gender category is grammatical, and it controls the form of agreement.','-a · -e · -o · -i · -u · -ae');
+  addNote(7,2,'Action and event prefixes: causative ka-, passive nu-, repetitive sa-, opposite/reversal je-, hypothetical ae-, and secretly bp-. Prefixes are written before the verb root.','ka- · nu- · sa- · je- · ae- · bp-');
+  addNote(7,3,'The remaining recorded prefixes are accidentally dt-, deliberately ĉs-, ordinary object ma-, johnny jo-, anti-johnny an-, and grammatically incorrect gr-. The g in gr- is outside the current alphabet, so it is flagged.','dt- · ĉs- · ma- · jo- · an- · gr- (invalid g)');
+  addNote(7,4,'Adjectives use prefix + root + agreement. The root vel means “big”; its six recorded agreement forms are vela, vele, velo, veli, velu, and velae. Comparison prefixes are pa- bigger, sa- biggest, ka- excessively big, and ae- impossibly big (with the stated leap-year exception).','vel → vela / vele / velo / veli / velu / velae; pa- / sa- / ka- / ae-');
+  addNote(7,5,'Definiteness prefixes are se- definite, je- specific, and ae- anti-definite. Some spellings have multiple jobs: je- is also reversal, ae- is also hypothetical, sa- is repetitive as well as “biggest”, and ka- is causative as well as “excessively big”. No precedence rule has been specified.','se- · je- · ae-; collisions: je-, ae-, sa-, ka-');
+
+  // Case lesson notes are generated directly from the complete 64-item source list.
+  const caseRanges = [{ci:8,start:0,end:22},{ci:9,start:22,end:44},{ci:10,start:44,end:64}];
+  for(const group of caseRanges){
+    const {ci,start,end}=group;
+    for(let li=0;li<6;li++){
+      const a=start+Math.floor((end-start)*li/6), b=start+Math.floor((end-start)*(li+1)/6);
+      const chunk=cases.slice(a,b);
+      const body=`This lesson covers case numbers ${a+1}–${b}. Each case is a recorded semantic role or reference category. The listed suffix is appended after the noun’s number and gender slots. The inventory is preserved as given; it is not a claim that every proposed spelling is alphabet-valid or collision-free.`;
+      const ex=chunk.map((c,i)=>`${a+i+1}. ${c[0]} = -${c[1]}${validity(c[1]).ok?'':' [contains a letter outside the alphabet]'}`).join(' · ');
+      addNote(ci,li,body,ex);
+    }
+  }
+  addNote(11,0,'The six spoken digit names are nothing (0), un (1), to (2), tre (3), vet (4), and veton (5). Keep three things separate: complex value, positional writing, and the spoken name.','0 nothing · 1 un · 2 to · 3 tre · 4 vet · 5 veton');
+  addNote(11,1,'Place weights are 1, 6, 24, 144, 576, 3456, and 13824. They grow by ×6, then ×4. Multiply each digit by its place weight and add all contributions; the place weights are not assigned alternating real and imaginary axes.','124 = 1×24 + 2×6 + 4 = 40');
+  addNote(11,2,'Calculate the weighted sum first. The value becomes imaginary only when the sum is at least 24 and one of the second, fourth, sixth, etc. digit positions from the right contains 4 or 5. These are the 10^(2n+1) positions. Otherwise the value remains real.','40 → 24i · 50 → 30i · 100 → 24 · i = √−1');
+  addNote(11,3,'The worked positional conversions are 124 = 40, 202 = 50, and 142 = 50i. 124 and 202 do not place a 4 or 5 in an imaginary-trigger position; 142 places a 4 in its second position and its weighted sum is 50.','124 = 24 + 12 + 4 = 40 · 202 = 48 + 0 + 2 = 50 · 142 = 24 + 24 + 2 = 50i');
+  addNote(11,4,'Questions must distinguish whether an answer is expected, wanted, and deserved. Seven negation meanings are recorded (not, definitely not, probably not, not yet, no longer, not in this universe, and yes-but-negatively), but their markers are still unassigned.','question distinctions: expected / wanted / deserved; negation forms pending');
+  addNote(11,5,'To decode a numeral, multiply each digit by its place weight and add, then test the imaginary condition. A real value must have no 4 or 5 in a 10^(2n+1) position. A pure imaginary value must reach at least 24 and have a 4 or 5 in one of those positions.','real: 124 → 40 · real: 202 → 50 · imaginary: 142 → 50i');
+
+  addNote(12,0,'vetse is the single invariant interrogative word for English w-questions. Depending on context, it can mean what, where, when, why, who, or which. Its form does not change.','vetse = what / where / when / why / who / which');
+  addNote(12,1,'English distinguishes several w-words, but sjenaru uses the same form for all of them. The intended meaning is recovered from the surrounding sentence and situation.','what → vetse · where → vetse · why → vetse · when → vetse · who → vetse · which → vetse');
+  addNote(12,2,'Do not add suffixes to vetse to distinguish the English meanings. Context does that work. This is an established rule, not a temporary placeholder.','vetse remains unchanged in every w-question');
+  addNote(12,3,'The recorded question order is osv (object–subject–verb). The question mood suffix -ĉe is also recorded. The exact placement of vetse relative to every possible sentence constituent has not yet been fully specified.','question order: osv · question mood: -ĉe');
+  addNote(12,4,'A previous draft for “what is this guy saying?” used vetse with the known person and speak vocabulary. However, the literal demonstrative “this” is not yet established, so that full translation remains provisional.','vetse … skampterĉe · “this” still needs a confirmed word');
+  addNote(12,5,'Practice identifying the intended w-meaning from context. The same written word vetse may be translated differently in English, but it never changes its Sjenaru spelling.','one form, six common English meanings');
+
+  // Questions are shuffled so the correct option is not tied to one letter.
+  function makeQ(prompt,correct,wrong,explain){
+    const distractors=[];
+    for(const x of wrong||[]) if(x!==correct&&!distractors.includes(x)) distractors.push(x);
+    const fallback=['not specified','a different recorded form','none of the listed alternatives','an unrelated grammatical category'];
+    for(const x of fallback) if(distractors.length<3&&x!==correct&&!distractors.includes(x)) distractors.push(x);
+    const options=[distractors[0],correct,distractors[1],distractors[2]];
+    for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}
+    return {q:prompt,o:options,a:correct,e:explain||'this is the recorded sjenaru form; where noted, it remains provisional.'};
+  }
+  const extraBank=Array.from({length:7},()=>Array.from({length:6},()=>[]));
+  const addQ=(chapter,lesson,q)=>extraBank[chapter-6][lesson].push(q);
+  const addSet=(chapter,lesson,items,kind,context)=>{
+    const forms=items.map(x=>x[1]), names=items.map(x=>x[0]);
+    items.forEach((item,i)=>{
+      const [name,form]=item, otherForms=forms.filter(x=>x!==form), otherNames=names.filter(x=>x!==name);
+      const formWrong=[...otherForms.slice(0,3)];
+      const nameWrong=[...otherNames.slice(0,3)];
+      const invalid=kind==='case'&&!validity(form.replace(/^-/, '')).ok;
+      addQ(chapter,lesson,makeQ(`which recorded ${kind} form is paired with “${name}”?`,form,formWrong,`${name} is recorded as ${form}.${invalid?' this proposal contains a letter outside the current alphabet, so it is not yet valid standard spelling.':''} ${context||''}`));
+      if(i%2===0||kind==='case') addQ(chapter,lesson,makeQ(`what meaning is paired with ${form}?`,name,nameWrong,`${form} is listed for ${name}.${invalid?' the spelling is flagged because it contains a letter outside the current alphabet.':''} ${context||''}`));
+    });
+  };
+
+  addQ(12,0,makeQ('what is the invariant Sjenaru w-question word?','vetse',['veste','vetseĉe','ĥen'],'vetse is the established shared form for w-questions.'));
+  addQ(12,0,makeQ('does vetse change form for different w-meanings?','no, it stays vetse',['yes, it changes for each meaning','only in past-tense questions','only when asking about people'],'the user established that vetse remains exactly the same.'));
+  addQ(12,1,makeQ('which Sjenaru form corresponds to “where”?','vetse',['a separate location word','-ta','-pa'],'context distinguishes “where” from the other w-question meanings.'));
+  addQ(12,1,makeQ('which English word can vetse represent?','why',['only what','only who','none of the w-words'],'vetse can mean what, where, when, why, who, or which.'));
+  addQ(12,2,makeQ('what determines whether vetse means “what” or “who”?','context',['a different suffix on vetse','the speaker’s gender','the tense of the verb only'],'the same invariant word is interpreted through context.'));
+  addQ(12,2,makeQ('should a learner invent separate forms for “when” and “where”?','no, both use vetse',['yes, one needs -ta','yes, one needs -ĉe','only in formal speech'],'the form is invariant across w-question meanings.'));
+  addQ(12,3,makeQ('what is the recorded word order for questions?','osv',['vso','sov','ovs'],'osv means object–subject–verb.'));
+  addQ(12,3,makeQ('which suffix is recorded for question mood?','-ĉe',['-ka','-pa','-ri'],'-ĉe is the question mood marker.'));
+  addQ(12,4,makeQ('what part of “this guy” is not yet confirmed as vocabulary?','the demonstrative “this”',['the word for person','the word for speak','vetse'],'the previous sample translation was provisional because a demonstrative word is missing.'));
+  addQ(12,4,makeQ('what is the safest status for the full translation “what is this guy saying?”','provisional, because “this” is not established',['fully confirmed in every detail','impossible to translate any part','a number-system example'],'the known pieces can be used, but the demonstrative remains unresolved.'));
+  addQ(12,5,makeQ('how many common English w-question meanings are covered by vetse?','six',['one','three','twelve'],'what, where, when, why, who, and which.'));
+  addQ(12,5,makeQ('which statement about vetse is correct?','one form stays unchanged; context supplies the meaning',['it has six separate spellings','it is only used for “what”','it is a tense suffix'],'this is the agreed rule.'));
+
+  // chapter 7: every tense, evidential, and mood suffix gets direct mapping practice.
+  addQ(6,0,makeQ('what is the complete recorded verb morphology order?','prefix + root + tense + evidentiality + mood + agreement',['root + number + gender + case','subject + verb + object','prefix + root + mood + tense'],'the six slots occur in the recorded order; agreement is last.'));
+  addQ(6,0,makeQ('how is present tense marked?','it is unmarked',['-da','-su','-pa'],'present tense has no dedicated suffix in the current design.'));
+  addQ(6,0,makeQ('how many temporal categories are said to exist?','29',['10','18','64'],'29 categories are mentioned, but only ten tense forms are listed so far.'));
+  addSet(6,1,[['definite past','-da'],['probable past','-ti'],['future','-su'],['future viewed from past','-vo']],'tense','-vo contains v, which is not in the current alphabet.');
+  addSet(6,2,[['hypothetical','-re'],['almost happened','-mu'],['retroactive','-ra']],'tense','these are the recorded forms; some strings also occur in the case inventory.');
+  addSet(6,3,[['should have happened','-rek'],['will have happened','-sai'],['will have retroactively happened','-sairo']],'tense','the distinction between these future-completion meanings remains open to further refinement.');
+  addSet(6,4,[['witnessed','-mi'],['told','-tu'],['inferred','-se'],['dreamed','-jo'],['legally required','-nu']],'evidentiality','these suffixes communicate the source or framing of the information.');
+  addSet(6,5,[['statement','-pa'],['question','-ĉe'],['command','-ka'],['wish','-ae'],['doubt','-ri'],['sarcasm','-jo']],'mood','-jo overlaps with reflexive case and dreamed evidentiality.');
+  addQ(6,5,makeQ('which spelling is used for question mood?','-ĉe',['-qe','-ka','-ri'],'-qe was an earlier invalid spelling; the corrected form is -ĉe.'));
+  addQ(6,5,makeQ('which mood suffix collides with the reflexive case and dreamed evidentiality?','-jo',['-ĉe','-pa','-ae'],'-jo has three recorded jobs: sarcasm mood, reflexive case, and dreamed evidentiality.'));
+
+  // chapter 8: prefixes, endings, adjective forms, and collisions.
+  addSet(7,1,[['masculine','-a'],['feminine','-e'],['neuter','-o'],['johnny','-i'],['anti-johnny','-u'],['grammatically incorrect','-ae']],'gender ending','the six categories and endings are part of the established noun system.');
+  addQ(7,0,makeQ('what is the exact noun morphology order?','root + number + gender + case',['root + gender + number + case','prefix + root + tense','root + case + number + gender'],'the number slot comes before gender, and case comes last.'));
+  addQ(7,0,makeQ('which part of noun morphology still has no defined suffix forms?','number',['gender','case','root'],'the number slot exists, but its morphemes have not been supplied.'));
+  addSet(7,2,[['causative','ka-'],['passive','nu-'],['repetitive','sa-'],['opposite / reversal','je-'],['hypothetical','ae-'],['secretly','bp-']],'prefix','prefixes precede the verb root in the recorded verb structure.');
+  addSet(7,3,[['accidentally','dt-'],['deliberately','ĉs-'],['ordinary object','ma-'],['johnny','jo-'],['anti-johnny','an-'],['grammatically incorrect','gr-']],'prefix','gr- is a recorded proposal but contains g, which is outside the current alphabet.');
+  addSet(7,5,[['definite','se-'],['specific','je-'],['anti-definite','ae-']],'definiteness prefix','these forms overlap with other prefix meanings.');
+  [['biggest','sa-'],['bigger','pa-'],['excessively big','ka-'],['impossibly big','ae-']].forEach((x,i)=>addQ(7,4,makeQ(`which adjective comparison prefix means “${x[0]}”?`,x[1],['pa-','sa-','ka-','ae-'].filter(y=>y!==x[1]),'these are recorded comparison prefixes for vel (“big”).')));
+  addSet(7,4,[['masculine agreement form of vel','vela'],['feminine agreement form of vel','vele'],['neuter agreement form of vel','velo'],['johnny agreement form of vel','veli'],['anti-johnny agreement form of vel','velu'],['grammatically incorrect agreement form of vel','velae']],'adjective form','vel means “big”; adjectives use prefix + root + agreement.');
+  addQ(7,5,makeQ('which prefix is both reversal and specific?','je-',['ae-','se-','ka-'],'je- is recorded for opposite/reversal and for specific definiteness.'));
+  addQ(7,5,makeQ('which prefix is both hypothetical and anti-definite?','ae-',['je-','se-','bp-'],'ae- has both of these recorded meanings.'));
+  addQ(7,5,makeQ('which recorded prefix proposal is outside the current alphabet?','gr-',['ka-','nu-','ĉs-'],'g is not in the 17-letter alphabet.'));
+  addQ(7,5,makeQ('what order do adjectives use?','prefix + root + agreement',['root + number + gender + case','prefix + root + tense + mood','subject + verb + object'],'this is the recorded adjective structure.'));
+
+  // cases 1–64: every item receives a forward and reverse mapping question.
+  for(const group of caseRanges){
+    const items=cases.slice(group.start,group.end).map(c=>[c[0],'-'+c[1]]);
+    const len=items.length;
+    items.forEach((item,k)=>{
+      const lesson=Math.min(5,Math.floor(k*6/len));
+      addSet(group.ci,lesson,[item,...items.filter((_,j)=>j!==k).slice(0,3)],'case','case suffixes are proposals from the 64-item inventory; check the alphabet-validity note.');
+    });
+    for(let li=0;li<6;li++){
+      const a=group.start+Math.floor((group.end-group.start)*li/6),b=group.start+Math.floor((group.end-group.start)*(li+1)/6);
+      const slice=cases.slice(a,b);
+      addQ(group.ci,li,makeQ(`how many listed case meanings are covered by this lesson (${a+1}–${b})?`,String(b-a),[String(Math.max(1,b-a-1)),String(b-a+1),'64'],'the complete inventory is split across the six lessons in this chapter.'));
+      addQ(group.ci,li,makeQ('where does a noun case suffix appear in the recorded noun structure?','after number and gender',['before the root','between root and number','before gender'],'noun order is root + number + gender + case.'));
+    }
+  }
+  // Additional case-wide concepts and collision drills.
+  addQ(8,5,makeQ('which case meaning is paired with -ko?','instrumental',['locative','allative','genitive'],'instrumental is case 7 in the recorded inventory.'));
+  addQ(9,5,makeQ('which case meaning is paired with -jo?','reflexive',['reciprocal','emphatic','inclusive'],'-jo is listed as reflexive case and also has other grammatical uses.'));
+  addQ(10,5,makeQ('which suffix is the unnamed case proposal, and why is it flagged?','-vu; it contains v',['-be; it contains b','-ĉo; it contains ĉ','-nul; it contains n'],'v is not in the current alphabet, so -vu is invalid as standard spelling.'));
+  addQ(10,5,makeQ('what does -jenu refer to?','exactly three sentences earlier',['the next sentence','the previous sentence only','an unnamed entity'],'the previous-reference case is specifically defined as three sentences earlier.'));
+
+  // chapter 12: expanded number practice.
+  addSet(11,0,[['zero','nothing'],['one','un'],['two','to'],['three','tre'],['four','vet'],['five','veton']],'digit name','zero is spoken as “nothing”; the written digit is still 0.');
+  addSet(11,1,[['units place','1'],['six-place','6'],['twenty-four-place','24'],['one-hundred-forty-four-place','144'],['five-hundred-seventy-six-place','576'],['three-thousand-four-hundred-fifty-six-place','3456'],['thirteen-thousand-eight-hundred-twenty-four-place','13824']],'place weight','the weights grow ×6, then ×4; imaginary marking is a separate rule.');
+  addQ(11,1,makeQ('what real value does numeral 124 represent?','40',['50','40i','50i'],'124 = 1×24 + 2×6 + 4 = 40. the second digit is 2, so it does not trigger i.'));
+  addQ(11,1,makeQ('what is the weight of the second position from the right?','6',['4','10','24'],'the place weights start at 1, then 6, then 24.'));
+  addQ(11,1,makeQ('what are the first four place weights?','1, 6, 24, 144',['1, 6, 24, 144i','1, 6, 12, 24','1, 10, 100, 1000'],'the weights grow ×6, then ×4.'));
+  addSet(11,2,[['40','24i'],['50','30i'],['100','24'],['124','40'],['202','50'],['142','50i']],'imaginary-number rule','calculate the weighted sum first; i requires a sum of at least 24 and a 4 or 5 in a 10^(2n+1) digit position.');
+  addQ(11,2,makeQ('what is the tens marker?','-nte',['-nteh','-ten','-et'],'-nte is appended to digit stems, with the recorded special forms.'));
+  addQ(11,2,makeQ('what does numeral 202 represent?','50',['50i','48','24'],'202 = 2×24 + 0×6 + 2 = 50; the second digit is 0, so it stays real.'));
+  addQ(11,2,makeQ('what is the written spelling for “hundred”?','ĥen',['chen','mae','unte'],'ĥen is the actual writing; “chen” was only an English pronunciation guide.'));
+  addQ(11,2,makeQ('what does et represent in mae-et-n?','an exponent marker',['a plural marker','a gender marker','a question marker'],'et marks exponentiation; n is written in sjenaru numerals.'));
+  addQ(11,2,makeQ('which numeral represents 50i?','142',['124','202','100'],'142 = 24 + 24 + 2 = 50, and the 4 in the second position triggers i.'));
+  addQ(11,3,makeQ('what is the default sentence order?','vso',['svo','sov','osv'],'default means verb–subject–object.'));
+  addSet(11,3,[['default sentence','vso'],['negative sentence','sov'],['question','osv'],['angry speaker','ovs'],['plural object','vos']],'sentence order','the letters represent verb, subject, and object positions.');
+  addQ(11,4,makeQ('what can any non-vso order also indicate?','a lying speaker',['a future tense','a plural noun only','a polite request'],'this creates an unresolved overlap with the marked orders for questions, negatives, anger, and plural objects.'));
+  addQ(11,4,makeQ('what three answer-related distinctions must a question signal?','expected, wanted, and deserved',['past, present, and future','formal, informal, and rude','true, false, and uncertain'],'the three question-answer distinctions are recorded, but their particles are not yet assigned.'));
+  addQ(11,4,makeQ('how many negation meanings are recorded?','seven',['three','five','eighteen'],'the markers for those seven meanings remain unassigned.'));
+  addQ(11,5,makeQ('what is the noun morphology order?','root + number + gender + case',['root + gender + number + case','prefix + root + tense','root + case + gender + number'],'number and gender precede the case suffix.'));
+  addQ(11,5,makeQ('what is the verb morphology order?','prefix + root + tense + evidentiality + mood + agreement',['root + number + gender + case','subject + object + verb','prefix + root + agreement + tense'],'agreement is the final slot in the recorded structure.'));
+  addQ(11,5,makeQ('what is the correct status of the sentence builder?','a structural preview, not a complete translator',['a fully validated translator','an official dictionary','a rule that resolves all collisions'],'the language still has open issues such as number suffixes and precedence among overlapping orders.'));
+
+  // Add five lesson-specific reinforcement questions to every new lesson.
+  // These ensure that even a lesson with a small specialised bank still has a full round.
+  for(let ci=6;ci<12;ci++){
+    for(let li=0;li<6;li++){
+      const lesson=chapters[ci].lessons[li], points=lesson.slice(1);
+      const outside=chapters[ci].lessons.filter((_,j)=>j!==li).flatMap(x=>x.slice(1));
+      for(let k=0;k<3;k++){
+        const correct=points[k];
+        const wrong=outside.filter(x=>x!==correct).slice(k*3,k*3+3);
+        addQ(ci,li,makeQ(`which idea is explicitly taught in “${lesson[0]}”?`,correct,wrong,`this is one of the three learning points for ${lesson[0]}.`));
+      }
+      const comboA=points[0]+' · '+points[1],comboB=points[1]+' · '+points[2];
+      const allCombos=chapters[ci].lessons.filter((_,j)=>j!==li).map(x=>x[1]+' · '+x[2]);
+      addQ(ci,li,makeQ(`which pair of topics belongs to “${lesson[0]}”?`,comboA,[comboB,...allCombos.slice(0,2)],`the lesson outline explicitly pairs these two topics.`));
+      addQ(ci,li,makeQ(`which second pair also belongs to “${lesson[0]}”?`,comboB,[comboA,...allCombos.slice(2,4)],`the lesson outline explicitly includes these two topics.`));
+      const otherTitles=chapters[ci].lessons.filter((_,j)=>j!==li).map(x=>x[0]);
+      addQ(ci,li,makeQ('which lesson title matches the current topic?',lesson[0],otherTitles.slice(0,3),'this is the lesson title shown in the chapter path.'));
+      addQ(ci,li,makeQ(`which detail is also included in “${lesson[0]}”?`,points[2],[...outside.slice(8,11)],`this is the third learning point in this lesson.`));
+    }
+  }
+
+  // Preserve the correct answer while shuffling its position for each question.
+  function normalizeObject(q){
+    const opts=[...q.o], idx=opts.indexOf(q.a);
+    if(idx<0) return q;
+    for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+    q.o=opts;
+    return q;
+  }
+  SJ_BANK.forEach(bank=>bank.forEach(normalizeObject));
+  extraBank.forEach(ch=>ch.forEach(lesson=>lesson.forEach(normalizeObject)));
+  // Re-order the original mixed-review data in place and add the new course question pool.
+  questions.forEach(q=>{
+    const opts=[...q[1]];
+    for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+    q[1]=opts;
+  });
+  extraBank.flat(2).forEach(q=>questions.push([q.q,[...q.o],q.a,q.e]));
+  const extraCount=extraBank.flat(2).length;
+
+  // Replace course question selection with lesson-specific pools for the six new chapters.
+  window.sjPickQuestions=function(ci,li){
+    const source=ci>=6?extraBank[ci-6][li]:SJ_BANK[ci];
+    const bank=[...source];
+    for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]];}
+    return bank.slice(0,8).map(normalizeObject);
+  };
+
+  // The newer course unlocks chapter-by-chapter as well as lesson-by-lesson.
+  window.sjPathMarkup=function(ci){
+    const c=chapters[ci],done=chapterProgress(ci),pct=Math.round(done/6*100);
+    const chapterUnlocked=ci===0||chapterProgress(ci-1)===6;
+    let next=-1;for(let j=0;j<6;j++){if(!completed.has(ci+'-'+j)){next=j;break;}}
+    const intro=chapterUnlocked?'':'<div class="callout warn">this chapter unlocks after all six lessons in the previous chapter are complete.</div>';
+    return `<div class="path-panel"><div class="path-head"><div><div class="eyebrow">chapter ${String(ci+1).padStart(2,'0')} · ${done}/6 lessons</div><h2>${c.title}</h2><p>${c.desc}</p></div><span class="tag ${done===6?'ok':''}">${pct}% complete</span></div><div class="bar"><span style="width:${pct}%"></span></div>${intro}<div class="path-list" style="margin-top:16px">${c.lessons.map((l,j)=>{const isDone=completed.has(ci+'-'+j),unlocked=chapterUnlocked&&(j===0||(j>0&&completed.has(ci+'-'+(j-1)))),isCurrent=next===j&&chapterUnlocked;return `<button class="path-node ${isDone?'done':''} ${isCurrent?'current':''}" data-path-lesson="${j}" ${unlocked?'':'disabled'}><span class="node-circle">${isDone?'✓':unlocked?(j+1):'⌑'}</span><span><b>${l[0]}</b><small>${isDone?'completed':unlocked?'3 learning points · 8 exercises':chapterUnlocked?'complete the previous lesson first':'chapter locked'}</small></span></button>`}).join('')}</div><div class="path-foot"><span>complete lessons in order to unlock the next step</span><span>${done} / 6</span></div></div>`;
+  };
+  const priorRender=window.renderChapterCards;
+  window.renderChapterCards=function(){
+    priorRender();
+    const picker=document.getElementById('sjChapterPicker');
+    if(picker){[...picker.options].forEach((o,i)=>{o.textContent=`${String(i+1).padStart(2,'0')} · ${chapters[i].title}${i>0&&chapterProgress(i-1)!==6?' · locked':''}`;});}
+    const list=document.getElementById('courseChapterList');
+    const count=document.getElementById('courseChapterCount');
+    if(count)count.textContent='13 chapters · 78 lessons';
+  };
+
+  // Pass the lesson index into the lesson-specific bank and preserve saved course progress.
+  window.sjStartLesson=function(ci,li){
+    const key=ci+'-'+li,lesson=chapters[ci].lessons[li],note=lessonNotes[key]||{body:`this lesson introduces three pieces of the sjenaru system: ${lesson[1]}, ${lesson[2]}, and ${lesson[3]}. unfinished rules remain labelled as unfinished.`,ex:lesson.slice(1).join(' · ')};
+    const detail=document.getElementById('lessonDetail');detail.classList.remove('hidden');detail.className='lesson-overlay';
+    SJ_session={ci,li,key,lesson,note,items:sjPickQuestions(ci,li),index:-1,correct:0,wrong:0,hearts:5,answered:false,earned:0};
+    sjRenderIntro();
+  };
+
+  // Give every lesson a clearer content-first introduction and explicit exercise count.
+  window.sjRenderIntro=function(){
+    const s=SJ_session;
+    sjOverlay(`<div class="lesson-stage"><div class="eyebrow">chapter ${s.ci+1} · lesson ${s.li+1}</div><h2>${s.lesson[0]}</h2><p>${chapters[s.ci].desc}</p><div class="learn-cards">${s.lesson.slice(1).map((x,i)=>`<div class="learn-card"><b>learning point ${i+1}</b><p>${x}</p></div>`).join('')}</div><div class="callout">${s.note.body}</div><details class="reference-fold" open><summary>lesson reference</summary><div class="fold-body"><p class="tiny muted">${s.note.ex}</p></div></details><div class="callout warn"><strong>answer positions:</strong> correct answers are shuffled across a, b, c, and d.</div><div class="lesson-actions"><span class="muted tiny">8 questions · 5 hearts · +10 xp per correct answer</span><button class="btn primary" id="sjBegin">start practice →</button></div></div>`);
+    document.getElementById('sjBegin').onclick=()=>{s.index=0;sjRenderExercise()};
+  };
+
+  // explicit a/b/c/d labels make each shuffled answer position visible.
+  window.sjRenderExercise=function(){
+    const s=SJ_session,q=s.items[s.index];s.answered=false;
+    sjOverlay(`<div class="lesson-stage"><div class="eyebrow">${s.lesson[0]} · exercise ${s.index+1} of ${s.items.length}</div><div class="exercise-card"><div class="exercise-type">choose the correct answer</div><div class="exercise-prompt">${q.q}</div><div id="sjOptions">${q.o.map((x,i)=>`<button class="exercise-option" data-answer="${i}"><span class="option-letter">${String.fromCharCode(65+i)}</span><span>${x}</span></button>`).join('')}</div><div id="sjFeedback"></div><div class="lesson-actions"><span class="muted tiny">${s.correct} correct · ${s.wrong} missed</span><button class="btn primary hidden" id="sjNext">continue →</button></div></div></div>`);
+    document.querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>sjAnswer(Number(btn.dataset.answer)));
+  };
+
+  // Eight-question lessons use a 60% mastery threshold; earlier five-question lessons keep 3/5.
+  window.sjFinishLesson=function(){
+    const s=SJ_session,threshold=Math.ceil(s.items.length*0.6),passed=s.correct>=threshold,wasDone=completed.has(s.key);
+    if(passed&&!wasDone){completed.add(s.key);save();}
+    const bonus=passed?20:0;if(passed)sjRecordStudy();SJ_xp+=s.earned+bonus;sjSaveRewards();
+    const score=s.correct+'/'+s.items.length,detail=passed?'you have unlocked the next step in this chapter.':'review the lesson and try again; you need at least '+threshold+' correct answers to pass.';
+    const content=`<div class="lesson-stage finish-card"><div class="finish-mark">${passed?'✦':'↻'}</div><div class="eyebrow">${passed?'well done':'keep practising'}</div><h2>${passed?'lesson complete':'lesson not quite mastered'}</h2><div class="finish-score">${score}</div><p>${detail}</p><div class="learn-cards"><div class="learn-card"><b>xp earned</b><p>${s.earned+bonus} xp · ${s.correct} correct answers${bonus?' · 20 lesson bonus':''}</p></div><div class="learn-card"><b>hearts remaining</b><p>${s.hearts} / 5</p></div><div class="learn-card"><b>course progress</b><p>${completed.size} of 78 lessons completed</p></div></div><div class="lesson-actions"><button class="btn" id="sjRetry">${passed?'review lesson':'try again'}</button><button class="btn primary" id="sjDone">${passed?'back to path':'back to course'}</button></div></div>`;
+    sjOverlay(content);document.getElementById('sjRetry').onclick=()=>sjStartLesson(s.ci,s.li);document.getElementById('sjDone').onclick=sjCloseLesson;renderChapterCards();
+  };
+
+  // Increase mixed review to 20 questions per round; answer positions are shuffled.
+  function renderMixedQuestion(){
+    const q=quiz[quizIndex];
+    document.getElementById('quizQuestion').textContent=q[0];
+    document.getElementById('quizProgress').textContent=`question ${quizIndex+1} of ${quiz.length} · score ${quizScore}`;
+    document.getElementById('quizOptions').innerHTML=q[1].map((o,i)=>`<button class="quiz-option"><span class="option-letter">${String.fromCharCode(65+i)}</span> ${o}</button>`).join('');
+    document.getElementById('quizFeedback').classList.add('hidden');document.getElementById('quizNext').classList.add('hidden');
+    document.querySelectorAll('.quiz-option').forEach(b=>b.onclick=()=>{
+      if(answered)return;answered=true;const ok=b.textContent.trim().slice(2).trim()===q[2];if(ok)quizScore++;
+      document.querySelectorAll('.quiz-option').forEach(x=>{x.disabled=true;if(x.textContent.trim().slice(2).trim()===q[2])x.classList.add('correct')});if(!ok)b.classList.add('wrong');
+      const f=document.getElementById('quizFeedback');f.classList.remove('hidden');f.innerHTML=`<div class="big" style="color:${ok?'var(--green)':'var(--amber)'}">${ok?'correct':'not quite'}</div><p>${q[3]}</p>`;
+      document.getElementById('quizNext').classList.remove('hidden');document.getElementById('quizNext').textContent=quizIndex===quiz.length-1?'see results':'next question →';
+    });
+  }
+  function startExpandedQuiz(){
+    quiz=[...questions].sort(()=>Math.random()-.5).slice(0,20);quizIndex=0;quizScore=0;answered=false;
+    document.getElementById('quizCount').textContent='20 questions';document.getElementById('quizStart').classList.add('hidden');document.getElementById('quizNext').classList.add('hidden');renderMixedQuestion();
+  }
+  document.getElementById('quizStart').onclick=startExpandedQuiz;
+  document.getElementById('quizNext').onclick=()=>{
+    if(quizIndex<quiz.length-1){quizIndex++;answered=false;renderMixedQuestion();}
+    else{document.getElementById('quizQuestion').textContent=`round complete: ${quizScore} / ${quiz.length}`;document.getElementById('quizProgress').textContent=quizScore>=16?'strong work — keep the suffixes and cases in rotation.':'good practice. revisit the lesson references and try another round.';document.getElementById('quizOptions').innerHTML='';document.getElementById('quizFeedback').classList.add('hidden');document.getElementById('quizNext').classList.add('hidden');document.getElementById('quizStart').classList.remove('hidden');document.getElementById('quizStart').textContent='try another round';}
+  };
+
+  // Update course totals everywhere while preserving earlier lesson completion keys.
+  const originalUpdate=window.updateProgress;
+  window.updateProgress=function(){
+    const n=completed.size,p=Math.round(n/78*100);
+    const stat=document.getElementById('statLessons');
+    if(stat)stat.textContent=n+' / 78';
+    if(typeof originalUpdate==='function'){
+      // the legacy updater is deliberately not called because it assumes 36 lessons.
+    }
+    if(typeof sjUpdateRewards==='function')sjUpdateRewards();
+  };
+  const originalRewardUpdate=window.sjUpdateRewards;
+  window.sjUpdateRewards=function(){
+    const xp=document.getElementById('xpTotal'),st=document.getElementById('streakTotal'),cx=document.getElementById('courseXp');
+    if(xp)xp.textContent=SJ_xp;if(st)st.textContent=SJ_streak;if(cx)cx.textContent=SJ_xp+' xp';
+    /* lesson completion is shown directly on the connected tree nodes. */
+  };
+  // Update the course completion copy and course overview labels.
+  const desc=document.querySelector('#view-course .page-heading .muted');if(desc)desc.textContent='a connected remix-style tree with all 78 lessons. follow the branches and unlock each lesson as you go.';
+  const homeStructure=document.querySelector('.dashboard-side .big-stat');if(homeStructure)homeStructure.textContent='13 × 6';
+  const homeDetail=document.querySelector('.dashboard-side .muted.tiny');if(homeDetail)homeDetail.textContent='chapters × lessons';
+  const stat=document.getElementById('statLessons');if(stat)stat.textContent=completed.size+' / 78';
+  const quizHeading=document.querySelector('#view-quiz .muted');if(quizHeading)quizHeading.textContent='20-question mixed review drawn from the full 78-lesson syllabus. correct answers appear in varied positions.';
+  const quizCount=document.getElementById('quizCount');if(quizCount)quizCount.textContent='20 questions';
+  // Add a course-wide summary of scope on the overview page.
+  const hero=document.querySelector('#view-home .hero');
+  if(hero&&!document.getElementById('bAnswerNotice')){
+    const note=document.createElement('div');note.id='bAnswerNotice';note.className='answer-key-notice';note.innerHTML='<b>practice rule:</b> answer positions are randomized. the course now has 13 chapters and 78 lessons.';hero.appendChild(note);
+  }
+  // Persist progress exactly as before; the new chapters use keys 6-0 through 11-5.
+  updateProgress();sjUpdateRewards();renderChapterCards();sjContinueCard();
+
+  // course-wide remix tree: every lesson is visible as a connected node.
+  window.renderChapterCards=function(){
+    const host=document.getElementById('courseChapterList');
+    const detail=document.getElementById('chapterDetail');
+    if(!host||!detail)return;
+    detail.innerHTML='';
+    const total=chapters.reduce((n,c)=>n+c.lessons.length,0);
+    const done=completed.size;
+    host.innerHTML=`<div class="remix-tree-intro"><div class="tree-root"><span class="tree-root-icon"><i class="fi fi-br-books" aria-hidden="true"></i></span><div><b>sjenaru learning tree</b><small>${done} of ${total} lesson nodes completed · 13 chapter branches</small></div></div><p>each branch is a chapter. follow the connected lesson nodes from left to right. locked nodes remain visible so you can see the whole course.</p></div><div class="remix-tree">${chapters.map((c,ci)=>{
+      const chapterUnlocked=ci===0||chapterProgress(ci-1)===c.lessons.length;
+      const chapterDone=chapterProgress(ci);
+      return `<section class="tree-chapter"><div class="tree-chapter-head"><span class="tree-branch-icon"><i class="fi fi-br-book-open-cover" aria-hidden="true"></i></span><div><span class="tree-chapter-number">branch ${String(ci+1).padStart(2,'0')} · ${chapterDone}/6</span><h2>${c.title}</h2><p>${c.desc}</p></div><span class="tree-branch-status">${chapterDone===6?'branch complete':chapterUnlocked?'active branch':'locked branch'}</span></div><div class="tree-nodes">${c.lessons.map((lesson,li)=>{
+        const key=ci+'-'+li,isDone=completed.has(key);
+        const unlocked=chapterUnlocked&&(li===0||completed.has(ci+'-'+(li-1)));
+        const current=unlocked&&!isDone&&chapterProgress(ci)===li;
+        const icon=isDone?'fi-br-check':unlocked?'fi-br-play':'fi-br-lock';
+        const state=isDone?'done':current?'current':unlocked?'available':'locked';
+        const sub=isDone?'completed':current?'next lesson':unlocked?'unlocked':'complete the previous lesson';
+        return `<button class="tree-lesson ${state}" data-tree-lesson="${ci}-${li}" ${unlocked?'':'disabled'} aria-label="chapter ${ci+1}, lesson ${li+1}: ${lesson[0]}, ${sub}"><span class="tree-node-icon"><i class="fi ${icon}" aria-hidden="true"></i></span><span class="tree-node-number">${li+1}</span><b>${lesson[0]}</b><small>${sub}</small></button>`;
+      }).join('')}</div></section>`;
+    }).join('')}</div>`;
+    host.querySelectorAll('[data-tree-lesson]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const [ci,li]=btn.dataset.treeLesson.split('-').map(Number);
+        window.sjStartLesson(ci,li);
+      });
+    });
+  };
+  renderChapterCards();
+})();
+
+</script>
+</body>
+</html>

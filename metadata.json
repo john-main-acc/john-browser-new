@@ -1,0 +1,6 @@
+{
+  "name": "john browser",
+  "description": "an online community-driven browser, educational reference, messaging, and media platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
