@@ -2,8 +2,278 @@ import type { ArticleRecord } from './knowledge';
 
 export const physicsSubsetsPart4: ArticleRecord[] = [
   // =========================================================================
-  // 13. THE STANDARD MODEL (10 articles)
+  // 13. THE STANDARD MODEL (11 articles)
   // =========================================================================
+  {
+    id: 'the-standard-model-how-it-works',
+    title: 'the standard model and how it works',
+    formula: '\\mathcal{L}_{SM}= \\mathcal{L}_{gauge} +\\mathcal{L}_{fermion} +\\mathcal{L}_{Higgs} +\\mathcal{L}_{Yukawa}',
+    category: ['physics'],
+    keywords: [
+      'the standard model and how it works',
+      'the standard model of particle physics',
+      'the standard model',
+      'standard model lagrangian',
+      'gauge sector',
+      'fermion sector',
+      'higgs sector',
+      'yukawa sector',
+      'su3 su2 u1',
+    ],
+    short: 'the standard model of particle physics is a mathematical framework that describes the fundamental particles and three of the four known fundamental interactions.',
+    answer: 'the standard model of particle physics is a mathematical framework built from a lagrangian density $\\mathcal{L}_{SM}=\\mathcal{L}_{gauge}+\\mathcal{L}_{fermion}+\\mathcal{L}_{Higgs}+\\mathcal{L}_{Yukawa}$ that describes the fundamental particles, how matter behaves, how particles interact, and how certain particles acquire mass.',
+    body: String.raw`<h2>the standard model of particle physics</h2>
+<p>the standard model of particle physics is a mathematical framework that describes the fundamental particles and three of the four known fundamental interactions. it explains how matter behaves, how particles interact, and how certain particles acquire mass.</p>
+<p>the equation is made from a lagrangian density, written as big cursive l.</p>
+<p>it describes the physics that happens at each point in spacetime, which consists of our three spatial dimensions and one time dimension.</p>
+<p>you have</p>
+<div class="formula">\[
+S=\int \mathcal{L}\,d^4x
+\]</div>
+<p>where \(S\) is the action,</p>
+<p>\(\mathcal{L}\) is the lagrangian density,</p>
+<p>and \(d^4x\) is the integration over our three spatial dimensions and one time dimension.</p>
+<p>the equations of motion can then be derived using the principle of least action, more precisely, stationary action.</p>
+<p>this is represented by</p>
+<div class="formula">\[
+\delta S=0
+\]</div>
+<p>where \(\delta\) represents a variation, or a small change in the possible path or configuration of a system. this means that the action is stationary with respect to the allowed variations. stationary does not necessarily mean that the action is at its minimum, as it can also be at a maximum or a saddle point.</p>
+<p>the standard model lagrangian can be separated into four major sections.</p>
+<div class="formula">\[
+\mathcal{L}_{SM}=
+\mathcal{L}_{gauge}
++\mathcal{L}_{fermion}
++\mathcal{L}_{Higgs}
++\mathcal{L}_{Yukawa}
+\]</div>
+<p>where the gauge sector describes the force-carrying fields and their interactions,</p>
+<p>the fermion sector describes the matter particles and how they behave,</p>
+<p>the higgs sector describes the higgs field and its potential,</p>
+<p>and the yukawa sector describes how the higgs field interacts with fermions and produces their mass terms.</p>
+<p>the gauge sector describes the three fundamental interactions included in the standard model. these are the strong nuclear force, weak nuclear force, and electromagnetic force.</p>
+<p>they are represented mathematically by three symmetry groups.</p>
+<div class="formula">\[
+SU(3)_C\times SU(2)_L\times U(1)_Y
+\]</div>
+<p>where \(SU(3)_C\) describes the strong interaction,</p>
+<p>\(SU(2)_L\) describes the weak interaction,</p>
+<p>and \(U(1)_Y\) describes weak hypercharge, which combines with weak isospin to produce the electromagnetic and weak interactions after electroweak symmetry breaking.</p>
+<p>the strong interaction is responsible for binding quarks together inside particles such as protons and neutrons. it is mediated by gluons, of which there are eight different types.</p>
+<div class="formula">\[
+G_\mu^1,G_\mu^2,\ldots,G_\mu^8
+\]</div>
+<p>quarks possess a property called color charge, which comes in three varieties: red, green, and blue. these are mathematical labels and do not represent actual visible colors.</p>
+<p>the gluons carry color-related charges themselves, allowing them to interact with other gluons. this happens because the strong interaction is non-abelian, meaning its mathematical symmetry group allows the gauge fields to interact with themselves.</p>
+<p>the weak interaction is responsible for processes such as beta decay. it is mediated by three gauge fields, which eventually produce the physical \(W^+\), \(W^-\), and \(Z^0\) bosons.</p>
+<p>the \(W^+\) boson carries a positive electric charge of \(+1\), while the \(W^-\) boson carries a negative electric charge of \(-1\). the \(Z^0\) boson has no electric charge.</p>
+<p>the two w bosons are responsible for charged-current weak interactions, meaning that they can change the electric charge of interacting particles while conserving total electric charge.</p>
+<p>the z boson is responsible for neutral-current weak interactions, meaning that it mediates interactions without changing the electric charge of the particles involved.</p>
+<p>the electromagnetic interaction is responsible for interactions between electrically charged particles. it is mediated by the photon, represented by</p>
+<div class="formula">\[
+\gamma
+\]</div>
+<p>the photon is massless, whereas the w and z bosons have considerable mass. this is one of the reasons why the electromagnetic interaction has an infinite theoretical range while the weak interaction has an extremely short range.</p>
+<p>the physical w and z bosons are formed from the original electroweak gauge fields after electroweak symmetry breaking.</p>
+<p>the two charged w bosons are combinations of the first and second weak gauge fields.</p>
+<div class="formula">\[
+W_\mu^\pm=
+\frac{W_\mu^1\mp iW_\mu^2}{\sqrt{2}}
+\]</div>
+<p>the photon and z boson are formed from combinations of the third weak gauge field and the hypercharge gauge field.</p>
+<div class="formula">\[
+A_\mu=\sin\theta_W W_\mu^3+\cos\theta_W B_\mu
+\]</div>
+<div class="formula">\[
+Z_\mu=\cos\theta_W W_\mu^3-\sin\theta_W B_\mu
+\]</div>
+<p>where \(\theta_W\) is the weak mixing angle, \(A_\mu\) is the electromagnetic photon field, and \(B_\mu\) is the hypercharge gauge field.</p>
+<p>the gauge sector contains terms resembling</p>
+<div class="formula">\[
+-\frac14 G_{\mu\nu}^aG_a^{\mu\nu}
+\]</div>
+<p>these are called kinetic terms, and they describe how the gauge fields behave and propagate through spacetime.</p>
+<p>the letters and indices represent different components of the fields.</p>
+<p>for example, \(G_{\mu\nu}^a\) represents the gluon field strength.</p>
+<p>the indices \(\mu\) and \(\nu\) represent spacetime components, and \(a\) represents a color-related index.</p>
+<p>the field-strength tensors can contain additional terms representing interactions between gauge fields. for example, the gluon field strength is</p>
+<div class="formula">\[
+G_{\mu\nu}^a=
+\partial_\mu G_\nu^a-
+\partial_\nu G_\mu^a+
+g_s f^{abc}G_\mu^bG_\nu^c
+\]</div>
+<p>where \(g_s\) is the strong coupling constant and \(f^{abc}\) represents the structure constants of the color symmetry group.</p>
+<p>the additional terms allow gluons to interact with other gluons. these interactions contribute to three-gluon and four-gluon vertices in quantum field theory.</p>
+<p>the fermion sector describes the matter particles, which are divided into quarks and leptons. there are six types of quarks and six types of leptons, organized into three generations.</p>
+<p>the quarks are up, down, charm, strange, top, and bottom.</p>
+<p>the leptons are the electron, muon, tau, electron neutrino, muon neutrino, and tau neutrino.</p>
+<p>the fermion sector contains terms resembling</p>
+<div class="formula">\[
+\bar{\psi}i\gamma^\mu D_\mu\psi
+\]</div>
+<p>where \(\psi\) represents a fermion field,</p>
+<p>\(\bar{\psi}\) is its dirac adjoint,</p>
+<p>\(i\) is the imaginary unit,</p>
+<p>\(\gamma^\mu\) represents the dirac gamma matrices,</p>
+<p>and \(D_\mu\) is the covariant derivative.</p>
+<p>the dirac gamma matrices are four mathematical matrices used to describe relativistic fermions. they connect quantum mechanics with special relativity and satisfy the following anticommutation relation.</p>
+<div class="formula">\[
+\{\gamma^\mu,\gamma^\nu\}
+=
+2g^{\mu\nu}I
+\]</div>
+<p>where \(g^{\mu\nu}\) is the spacetime metric and \(I\) is the identity matrix.</p>
+<p>the covariant derivative is particularly important because it introduces the interactions between matter fields and gauge fields.</p>
+<p>you have</p>
+<div class="formula">\[
+D_\mu=
+\partial_\mu
+-ig_sT^aG_\mu^a
+-igT^iW_\mu^i
+-ig'YB_\mu
+\]</div>
+<p>where \(\partial_\mu\) is the ordinary partial derivative,</p>
+<p>\(g_s\) is the strong coupling constant,</p>
+<p>\(g\) is the weak coupling constant,</p>
+<p>\(g'\) is the hypercharge coupling constant,</p>
+<p>\(T^a\) and \(T^i\) are mathematical generators of the symmetry groups,</p>
+<p>\(G_\mu^a\), \(W_\mu^i\), and \(B_\mu\) are gauge fields,</p>
+<p>and \(Y\) is weak hypercharge.</p>
+<p>the exact matrices and generators depend on which particle field the derivative is acting upon. the important part is that the covariant derivative combines ordinary differentiation with the gauge fields, introducing the interactions between particles and the fundamental forces.</p>
+<p>fermions also have a property called chirality, which distinguishes left-handed and right-handed components of their fields.</p>
+<p>the weak interaction treats these components differently, as only the left-handed fermion fields participate in the ordinary weak charged-current interaction.</p>
+<p>for example, the first-generation quark doublet is</p>
+<div class="formula">\[
+Q_L=
+\begin{pmatrix}
+u_L\\
+d_L
+\end{pmatrix}
+\]</div>
+<p>and the first-generation lepton doublet is</p>
+<div class="formula">\[
+L_L=
+\begin{pmatrix}
+\nu_{eL}\\
+e_L
+\end{pmatrix}
+\]</div>
+<p>where \(u_L\) and \(d_L\) represent the left-handed up and down quark fields, while \(\nu_{eL}\) and \(e_L\) represent the left-handed electron neutrino and electron fields.</p>
+<p>the higgs sector describes the higgs field and its interactions. the higgs field exists throughout spacetime, and its particle excitation is called the higgs boson.</p>
+<p>its lagrangian contains</p>
+<div class="formula">\[
+\mathcal{L}_{Higgs}
+=
+(D_\mu\phi)^\dagger(D^\mu\phi)-V(\phi)
+\]</div>
+<p>where \(\phi\) represents the higgs field and \(\dagger\) means complex conjugate transpose.</p>
+<p>the first part describes the movement and interactions of the higgs field, while the second part describes its potential energy.</p>
+<p>the higgs potential is written as</p>
+<div class="formula">\[
+V(\phi)=
+-\mu^2\phi^\dagger\phi
++\lambda(\phi^\dagger\phi)^2
+\]</div>
+<p>where \(\mu\) controls the scale of the potential and \(\lambda\) controls its shape.</p>
+<p>the potential has a shape commonly called the mexican hat potential.</p>
+<p>its minimum-energy state occurs when the higgs field has a nonzero vacuum expectation value.</p>
+<div class="formula">\[
+v\approx246\text{ GeV}
+\]</div>
+<p>this is known as spontaneous symmetry breaking.</p>
+<p>it allows the w and z bosons to acquire mass while the photon remains massless.</p>
+<p>the higgs field is a complex doublet containing four real degrees of freedom. after electroweak symmetry breaking, three of these degrees of freedom become the longitudinal polarization modes of the \(W^+\), \(W^-\), and \(Z^0\) bosons. the remaining degree of freedom becomes the physical higgs boson.</p>
+<p>the mass of the w boson is related to the weak coupling constant and the higgs vacuum expectation value.</p>
+<div class="formula">\[
+m_W=\frac{gv}{2}
+\]</div>
+<p>the mass of the z boson is related to both the weak and hypercharge coupling constants.</p>
+<div class="formula">\[
+m_Z=\frac{v}{2}\sqrt{g^2+g'^2}
+\]</div>
+<p>the photon remains massless because the electromagnetic symmetry remains unbroken.</p>
+<p>the yukawa sector describes the interactions between the higgs field and fermions.</p>
+<p>you have</p>
+<div class="formula">\[
+\begin{aligned}
+\mathcal{L}_{Yukawa}={}&
+-y_d\bar Q_L\phi d_R\\
+&-y_u\bar Q_L\tilde\phi u_R\\
+&-y_e\bar L_L\phi e_R
++\text{h.c.}
+\end{aligned}
+\]</div>
+<p>where \(y_d\) is the down-type quark yukawa coupling,</p>
+<p>\(y_u\) is the up-type quark yukawa coupling,</p>
+<p>\(y_e\) is the charged lepton yukawa coupling,</p>
+<p>\(Q_L\) is the left-handed quark doublet,</p>
+<p>\(L_L\) is the left-handed lepton doublet,</p>
+<p>\(u_R\) is the right-handed up-type quark,</p>
+<p>\(d_R\) is the right-handed down-type quark,</p>
+<p>\(e_R\) is the right-handed charged lepton,</p>
+<p>\(\tilde\phi\) is the conjugated higgs doublet,</p>
+<p>and h.c. means hermitian conjugate.</p>
+<p>the full standard model includes these interactions for all three generations, with yukawa coupling matrices that describe how the different generations interact.</p>
+<p>after the higgs field acquires its vacuum expectation value, the yukawa interactions produce fermion mass terms.</p>
+<p>for a simplified single fermion, its mass is</p>
+<div class="formula">\[
+m_f=\frac{y_fv}{\sqrt2}
+\]</div>
+<p>where \(m_f\) is the fermion mass, \(y_f\) is its yukawa coupling, and \(v\) is the higgs vacuum expectation value.</p>
+<p>this means different fermions have different masses because their yukawa couplings differ.</p>
+<p>the minimal standard model does not include right-handed neutrinos or neutrino mass terms, even though experiments have established that neutrinos have mass. this means the minimal standard model needs to be extended to explain neutrino masses and oscillations.</p>
+<p>the w bosons are particularly important because they are responsible for charged-current weak interactions, including beta decay.</p>
+<p>during beta-minus decay, a down quark inside a neutron changes into an up quark.</p>
+<div class="formula">\[
+d\rightarrow u+W^-
+\]</div>
+<p>the \(W^-\) then produces an electron and an electron antineutrino.</p>
+<div class="formula">\[
+W^-\rightarrow e^-+\bar{\nu}_e
+\]</div>
+<p>the complete nuclear reaction is</p>
+<div class="formula">\[
+n\rightarrow p+e^-+\bar{\nu}_e
+\]</div>
+<p>where \(n\) is a neutron, \(p\) is a proton, \(e^-\) is an electron, and \(\bar{\nu}_e\) is an electron antineutrino.</p>
+<p>this transforms a neutron into a proton because the neutron contains one up quark and two down quarks, while the proton contains two up quarks and one down quark.</p>
+<p>the w boson in ordinary beta decay is virtual, meaning that it is an intermediate particle in the interaction rather than a freely emitted w boson. its high mass is why this distinction matters.</p>
+<p>the z boson also mediates weak interactions, but these are called neutral-current interactions because the interacting particles do not change their electric charge.</p>
+<p>for example, a neutrino can interact with an electron through the exchange of a z boson without either particle changing into a different type of particle.</p>
+<p>the expanded standard model equation can also contain ghost fields, which are mathematical auxiliary fields introduced during the quantization of gauge theories.</p>
+<p>they are not actual particles that can be detected. their purpose is to account for redundancies in the mathematical description when performing certain quantum field calculations.</p>
+<p>another set of terms that may appear involves goldstone fields. these are associated with spontaneous symmetry breaking. three degrees of freedom from the higgs doublet become the longitudinal polarization modes of the w and z bosons.</p>
+<p>the standard model lagrangian can therefore be written in a more detailed structural form as</p>
+<div class="formula">\[
+\begin{aligned}
+\mathcal{L}_{SM}={}&
+-\frac14G_{\mu\nu}^aG_a^{\mu\nu}
+-\frac14W_{\mu\nu}^iW_i^{\mu\nu}
+-\frac14B_{\mu\nu}B^{\mu\nu}\\
+&+\sum_{\text{fermions}}
+\bar\psi i\gamma^\mu D_\mu\psi\\
+&+(D_\mu\phi)^\dagger(D^\mu\phi)
+-V(\phi)\\
+&+\mathcal{L}_{Yukawa}
+\end{aligned}
+\]</div>
+<p>where the three negative one-quarter terms describe the gauge-field kinetic energies, the fermion terms describe the matter fields, the higgs terms describe the higgs field and its potential, and the yukawa terms describe the interactions between fermions and the higgs field.</p>
+<p>this is a structural version of the lagrangian rather than the fully expanded expression. the complete quantum-field formulation can contain additional gauge-fixing and ghost terms depending on the chosen gauge.</p>
+<p>the standard model is incredibly successful, but it does not explain everything.</p>
+<p>for example, it does not include a quantum theory of gravity.</p>
+<p>it does not identify the particle responsible for dark matter.</p>
+<p>it does not explain dark energy.</p>
+<p>it does not explain why there are exactly three generations of fermions.</p>
+<p>and it does not explain why the different fermions have the particular masses they do.</p>
+<p>it is also important to understand that the higgs field does not account for all the mass of composite particles. most of the mass of a proton or neutron comes from the energy of the strong interaction and the motion and binding of its constituent quarks and gluons.</p>
+<p>the most important thing to understand is that the standard model lagrangian is not simply a list of particles.</p>
+<p>it is a mathematical framework describing how fields behave, interact, and evolve throughout spacetime.</p>
+<p>and all of this is built around a relatively small number of fundamental mathematical principles.</p>`,
+    learn: ['The Standard Model gauge symmetry', 'Electroweak unification', 'The Mexican-hat potential and vacuum value'],
+    categoryLabels: ['physics', 'the standard model'],
+    isOfficial: true,
+  },
   {
     id: 'sm-gauge-symmetry',
     title: 'The Standard Model gauge symmetry',

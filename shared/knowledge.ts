@@ -1,4 +1,5 @@
 // Preserved knowledge library and icons from john browser prototype
+import { calculusArticles } from './calculusArticles';
 import { physicsSubsetArticles } from './physicsSubsets';
 
 export interface SubjectMeta {
@@ -191,6 +192,10 @@ export const subjectInfo: Record<string, SubjectMeta> = {
       [
         "johnny measurements",
         "johns, jewtons, johnules, and conversions"
+      ],
+      [
+        "integrals and derivatives",
+        "limits, differentiation rules, Riemann sums, Fundamental Theorem, substitution, and improper integrals"
       ]
     ]
   },
@@ -1629,7 +1634,8 @@ export const baseArticles: ArticleRecord[] = [
       "The Leibniz formula for π"
     ],
     "categoryLabels": [
-      "math"
+      "math",
+      "integrals and derivatives"
     ],
     "isOfficial": true
   },
@@ -1774,7 +1780,8 @@ export const baseArticles: ArticleRecord[] = [
     ],
     "isOfficial": true
   },
-  ...physicsSubsetArticles
+  ...physicsSubsetArticles,
+  ...calculusArticles
 ];
 
 export const periodicElements: PeriodicElement[] = [

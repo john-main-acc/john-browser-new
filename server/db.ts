@@ -245,7 +245,9 @@ export function seedInitialData(): void {
     ...periodicElements.map((el) => ({ ...buildElementArticle(el), isElementFlag: 1 })),
   ];
 
-  const selectPageStmt = db.prepare('SELECT short, formula, answer, body FROM pages WHERE id = ?');
+  const selectPageStmt = db.prepare(
+    'SELECT title, category_json, keywords_json, short, formula, answer, body, learn_json, category_labels_json FROM pages WHERE id = ?'
+  );
   const hasRevisionStmt = db.prepare('SELECT 1 FROM revisions WHERE page_id = ? LIMIT 1');
   const insertPage = db.prepare(
     `INSERT INTO pages (
@@ -264,31 +266,51 @@ export function seedInitialData(): void {
   try {
     for (const art of allBaselinePages) {
       const existing = selectPageStmt.get(art.id) as
-        | { short: string; formula: string | null; answer: string; body: string }
+        | {
+            title: string;
+            category_json: string;
+            keywords_json: string;
+            short: string;
+            formula: string | null;
+            answer: string;
+            body: string;
+            learn_json: string;
+            category_labels_json: string;
+          }
         | undefined;
+
+      const nextCategoryJson = JSON.stringify(art.category);
+      const nextKeywordsJson = JSON.stringify(art.keywords);
+      const nextLearnJson = JSON.stringify(art.learn ?? []);
+      const nextCategoryLabelsJson = JSON.stringify(art.categoryLabels ?? art.category);
 
       if (!existing) {
         insertPage.run(
           art.id,
           art.title,
-          JSON.stringify(art.category),
-          JSON.stringify(art.keywords),
+          nextCategoryJson,
+          nextKeywordsJson,
           art.short,
           art.formula ?? null,
           art.answer,
           art.body,
-          JSON.stringify(art.learn ?? []),
-          JSON.stringify(art.categoryLabels ?? art.category),
+          nextLearnJson,
+          nextCategoryLabelsJson,
           art.isElementFlag,
           now
         );
       } else {
         const hasRevision = Boolean(hasRevisionStmt.get(art.id));
         const changed =
+          existing.title !== art.title ||
+          existing.category_json !== nextCategoryJson ||
+          existing.keywords_json !== nextKeywordsJson ||
           existing.short !== art.short ||
           (existing.formula ?? null) !== (art.formula ?? null) ||
           existing.answer !== art.answer ||
-          existing.body !== art.body;
+          existing.body !== art.body ||
+          existing.learn_json !== nextLearnJson ||
+          existing.category_labels_json !== nextCategoryLabelsJson;
 
         if (!hasRevision && changed) {
           updateBaselinePage.run(

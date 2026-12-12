@@ -550,7 +550,7 @@ export default function App() {
       case 'section':
         return <SectionView encoded={currentTab.query} pages={pages} onNavigate={navigate} />;
       case 'math':
-        return <MathView onNavigate={navigate} />;
+        return <MathView pages={pages} onNavigate={navigate} />;
       case 'encyclopedia':
         return (
           <EncyclopediaView

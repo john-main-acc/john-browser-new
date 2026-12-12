@@ -31,10 +31,10 @@ export function LatexMath({
   return <span ref={ref} className={className} />;
 }
 
-const LATEX_TOKEN_RE = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g;
+const LATEX_TOKEN_RE = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$)/g;
 
 export function LatexText({ text }: { text: string }) {
-  if (!text || !text.includes('$')) {
+  if (!text || (!text.includes('$') && !text.includes('\\[') && !text.includes('\\('))) {
     return <>{text}</>;
   }
 
@@ -43,11 +43,24 @@ export function LatexText({ text }: { text: string }) {
     <>
       {parts.map((part, idx) => {
         if (!part) return null;
-        if (part.startsWith('$$') && part.endsWith('$$') && part.length > 4) {
+        if (
+          (part.startsWith('$$') && part.endsWith('$$') && part.length > 4) ||
+          (part.startsWith('\\[') && part.endsWith('\\]') && part.length > 4)
+        ) {
           return (
             <span key={idx} className="latex-block">
               <LatexMath tex={part.slice(2, -2)} displayMode />
             </span>
+          );
+        }
+        if (part.startsWith('\\(') && part.endsWith('\\)') && part.length > 4) {
+          return (
+            <LatexMath
+              key={idx}
+              tex={part.slice(2, -2)}
+              displayMode={false}
+              className="latex-inline"
+            />
           );
         }
         if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {

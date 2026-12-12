@@ -449,10 +449,26 @@ export function SectionView({
 }
 
 export function MathView({
+  pages,
   onNavigate,
 }: {
+  pages: PageRecord[];
   onNavigate: (page: string, title: string, query?: string) => void;
 }) {
+  const [articleFilter, setArticleFilter] = useState('');
+  const mathArticles = pages.filter((a) => a.category.includes('math') && !a.id.startsWith('element-'));
+  const calculusCount = mathArticles.filter((a) =>
+    (a.categoryLabels ?? []).some((lbl) => lbl.toLowerCase() === 'integrals and derivatives')
+  ).length;
+  const normalizedFilter = articleFilter.trim().toLowerCase();
+  const visibleArticles = normalizedFilter
+    ? mathArticles.filter((a) =>
+        `${a.title} ${a.short} ${a.keywords.join(' ')} ${(a.categoryLabels || []).join(' ')}`
+          .toLowerCase()
+          .includes(normalizedFilter)
+      )
+    : mathArticles;
+
   return (
     <section className="page-wrap">
       <div className="page-heading">
@@ -464,13 +480,41 @@ export function MathView({
             <p className="eyebrow">subject library</p>
             <h1 className="page-title">math</h1>
             <p className="page-subtitle">
-              a collection of number systems, geometry, infinite series, and calculation notes.
+              a collection of number systems, geometry, calculus, infinite series, and calculation notes.
             </p>
           </div>
         </div>
       </div>
 
       <div className="content-grid">
+        <div className="topic-card">
+          <h3>integrals and derivatives</h3>
+          <p>
+            <LatexText text="limits, tangent slopes, chain & product rules, Riemann sums, the Fundamental Theorem, u-substitution, integration by parts, and improper integrals." />
+          </p>
+          <button
+            type="button"
+            className="topic-link"
+            onClick={() => onNavigate('section', 'integrals and derivatives', 'math::integrals and derivatives')}
+          >
+            explore subset ({calculusCount} articles) →
+          </button>
+          <button
+            type="button"
+            className="topic-link"
+            onClick={() => onNavigate('article', 'How derivatives function: limits and tangent slope', 'derivatives-difference-quotient')}
+          >
+            how derivatives function →
+          </button>
+          <button
+            type="button"
+            className="topic-link"
+            onClick={() => onNavigate('article', 'How integrals function: Riemann sums and signed area', 'riemann-sums-definite-integrals')}
+          >
+            how integrals function →
+          </button>
+        </div>
+
         <div className="topic-card">
           <h3>number systems</h3>
           <p>
@@ -512,7 +556,7 @@ export function MathView({
             logarithms →
           </button>
           <button type="button" className="topic-link" onClick={() => onNavigate('article', 'derivatives and integrals', 'calculus-derivatives-integrals')}>
-            calculus →
+            calculus overview →
           </button>
           <button type="button" className="topic-link" onClick={() => onNavigate('article', 'vectors and dot products', 'vectors-matrices')}>
             vectors →
@@ -567,6 +611,40 @@ export function MathView({
           </button>
         </div>
       </div>
+
+      {mathArticles.length > 0 && (
+        <div style={{ marginTop: 28 }}>
+          <h3 style={{ margin: '0 0 12px', fontSize: 18 }}>
+            articles in math ({visibleArticles.length})
+          </h3>
+          {mathArticles.length > 10 && (
+            <div className="inline-search" style={{ marginBottom: 14 }}>
+              <input
+                value={articleFilter}
+                onChange={(e) => setArticleFilter(e.target.value)}
+                placeholder="filter math articles..."
+                aria-label="filter math articles"
+              />
+            </div>
+          )}
+          <div className="article-list">
+            {visibleArticles.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                className="article-card"
+                onClick={() => onNavigate('article', a.title, a.id)}
+              >
+                <div className="card-meta">
+                  {(a.categoryLabels?.length ? a.categoryLabels : a.category).join(' · ')}
+                </div>
+                <h3>{a.title}</h3>
+                <p><LatexText text={a.short} /></p>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

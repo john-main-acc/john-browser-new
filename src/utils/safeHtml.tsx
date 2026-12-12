@@ -3,7 +3,11 @@ import { LatexMath, LatexText } from '../components/Latex';
 
 function stripMathDelimiters(raw: string): string {
   const trimmed = raw.trim();
-  if (trimmed.startsWith('$$') && trimmed.endsWith('$$') && trimmed.length > 4) {
+  if (
+    (trimmed.startsWith('$$') && trimmed.endsWith('$$') && trimmed.length > 4) ||
+    (trimmed.startsWith('\\[') && trimmed.endsWith('\\]') && trimmed.length > 4) ||
+    (trimmed.startsWith('\\(') && trimmed.endsWith('\\)') && trimmed.length > 4)
+  ) {
     return trimmed.slice(2, -2).trim();
   }
   if (trimmed.startsWith('$') && trimmed.endsWith('$') && trimmed.length > 2) {
@@ -49,6 +53,8 @@ function renderNode(node: ChildNode, key: number): React.ReactNode {
       const raw = (el.textContent || '').trim();
       const looksLatex =
         (raw.startsWith('$') && raw.endsWith('$')) ||
+        (raw.startsWith('\\[') && raw.endsWith('\\]')) ||
+        (raw.startsWith('\\(') && raw.endsWith('\\)')) ||
         raw.startsWith('\\');
       if (looksLatex) {
         return (
