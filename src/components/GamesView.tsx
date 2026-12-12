@@ -10,6 +10,7 @@ type BreakerStateMode = 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'STAGE_CLEAR' | 'G
 const BEST_TETRIS_KEY = 'john_games_best_tetris';
 const BEST_BREAKER_KEY = 'john_games_best_breaker';
 const SFX_MUTED_KEY = 'john_games_sfx_muted';
+const CALM_BGM_SRC = '/assets/aistudio/sub_clair-calm-music-637771_76d048c5.mp3';
 
 function readBestScore(key: string): number {
   try {
@@ -30,95 +31,160 @@ function saveBestScore(key: string, score: number) {
 
 function createSfxPlayer(mutedRef: { current: boolean }) {
   let ctx: AudioContext | null = null;
+  let masterOut: AudioNode | null = null;
 
   const ensureCtx = () => {
     if (mutedRef.current) return null;
     if (typeof window === 'undefined') return null;
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
-    if (!ctx) ctx = new AudioCtx();
+    if (!ctx) {
+      ctx = new AudioCtx();
+      try {
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-12, ctx.currentTime);
+        compressor.knee.setValueAtTime(14, ctx.currentTime);
+        compressor.ratio.setValueAtTime(8, ctx.currentTime);
+        compressor.attack.setValueAtTime(0.002, ctx.currentTime);
+        compressor.release.setValueAtTime(0.12, ctx.currentTime);
+
+        const makeup = ctx.createGain();
+        makeup.gain.setValueAtTime(1.35, ctx.currentTime);
+
+        compressor.connect(makeup);
+        makeup.connect(ctx.destination);
+        masterOut = compressor;
+      } catch {
+        masterOut = ctx.destination;
+      }
+    }
     if (ctx.state === 'suspended') {
       void ctx.resume().catch(() => {});
     }
     return ctx;
   };
 
-  const beep = (freq: number, duration = 0.06, type: OscillatorType = 'triangle', gainPeak = 0.06) => {
+  const beep = (
+    freq: number,
+    duration = 0.08,
+    type: OscillatorType = 'triangle',
+    gainPeak = 0.42,
+    endFreq?: number,
+    harmonicGain = 0
+  ) => {
     const audio = ensureCtx();
-    if (!audio) return;
+    if (!audio || !masterOut) return;
     try {
       const now = audio.currentTime;
       const osc = audio.createOscillator();
       const gain = audio.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.setValueAtTime(Math.max(40, freq), now);
+      if (endFreq !== undefined && endFreq > 20) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      }
+
+      const attack = Math.min(0.005, duration * 0.15);
+      const holdPoint = now + Math.max(attack + 0.006, duration * 0.45);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.008);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + attack);
+      gain.gain.linearRampToValueAtTime(gainPeak * 0.72, holdPoint);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
       osc.connect(gain);
-      gain.connect(audio.destination);
+      gain.connect(masterOut);
       osc.start(now);
-      osc.stop(now + duration + 0.01);
+      osc.stop(now + duration + 0.015);
+
+      if (harmonicGain > 0) {
+        const harm = audio.createOscillator();
+        const hGain = audio.createGain();
+        harm.type = 'sine';
+        harm.frequency.setValueAtTime(Math.max(80, freq * 2), now);
+        if (endFreq !== undefined && endFreq > 20) {
+          harm.frequency.exponentialRampToValueAtTime(endFreq * 2, now + duration);
+        }
+        hGain.gain.setValueAtTime(0.0001, now);
+        hGain.gain.linearRampToValueAtTime(gainPeak * harmonicGain, now + attack);
+        hGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.85);
+        harm.connect(hGain);
+        hGain.connect(masterOut);
+        harm.start(now);
+        harm.stop(now + duration + 0.015);
+      }
     } catch {
       // ignore audio context errors
     }
   };
 
   return {
-    move: () => beep(280, 0.035, 'triangle', 0.035),
-    rotate: () => beep(420, 0.045, 'sine', 0.045),
-    drop: () => beep(165, 0.075, 'triangle', 0.07),
+    unlock: () => {
+      void ensureCtx();
+    },
+    move: () => beep(310, 0.055, 'triangle', 0.3, 350),
+    rotate: () => beep(460, 0.075, 'triangle', 0.36, 590, 0.25),
+    drop: () => beep(210, 0.12, 'triangle', 0.56, 85, 0.3),
     line: (count: number) => {
-      const base = count >= 4 ? 520 : 390;
-      beep(base, 0.09, 'sine', 0.07);
-      window.setTimeout(() => beep(base * 1.25, 0.11, 'sine', 0.07), 55);
+      const base = count >= 4 ? 540 : 410;
+      beep(base, 0.12, 'triangle', 0.5, base * 1.08, 0.35);
+      window.setTimeout(() => beep(base * 1.25, 0.14, 'triangle', 0.52, base * 1.32, 0.35), 55);
       if (count >= 4) {
-        window.setTimeout(() => beep(base * 1.5, 0.14, 'sine', 0.075), 115);
+        window.setTimeout(() => beep(base * 1.5, 0.18, 'triangle', 0.58, base * 1.6, 0.4), 115);
       }
     },
-    paddle: () => beep(330, 0.045, 'triangle', 0.055),
-    brick: (broken: boolean) => beep(broken ? 540 : 380, broken ? 0.06 : 0.04, 'sine', 0.055),
+    paddle: () => beep(360, 0.08, 'triangle', 0.48, 460, 0.3),
+    brick: (broken: boolean) =>
+      beep(
+        broken ? 620 : 410,
+        broken ? 0.1 : 0.065,
+        'triangle',
+        broken ? 0.52 : 0.4,
+        broken ? 840 : 340,
+        broken ? 0.4 : 0.2
+      ),
     powerup: () => {
-      beep(500, 0.07, 'sine', 0.06);
-      window.setTimeout(() => beep(720, 0.09, 'sine', 0.06), 60);
+      beep(520, 0.09, 'triangle', 0.48, 640, 0.35);
+      window.setTimeout(() => beep(760, 0.13, 'triangle', 0.54, 920, 0.4), 60);
     },
     loseLife: () => {
-      beep(240, 0.12, 'sawtooth', 0.05);
-      window.setTimeout(() => beep(170, 0.18, 'sawtooth', 0.05), 95);
+      beep(260, 0.14, 'sawtooth', 0.36, 190);
+      window.setTimeout(() => beep(180, 0.22, 'sawtooth', 0.38, 110), 95);
     },
     stageClear: () => {
-      beep(440, 0.09, 'sine', 0.065);
-      window.setTimeout(() => beep(554, 0.09, 'sine', 0.065), 80);
-      window.setTimeout(() => beep(659, 0.15, 'sine', 0.07), 160);
+      beep(440, 0.11, 'triangle', 0.5, undefined, 0.35);
+      window.setTimeout(() => beep(554, 0.11, 'triangle', 0.52, undefined, 0.35), 80);
+      window.setTimeout(() => beep(659, 0.2, 'triangle', 0.58, undefined, 0.4), 160);
     },
     gameOver: () => {
-      beep(310, 0.12, 'triangle', 0.06);
-      window.setTimeout(() => beep(240, 0.14, 'triangle', 0.06), 110);
-      window.setTimeout(() => beep(180, 0.22, 'triangle', 0.06), 220);
+      beep(320, 0.14, 'triangle', 0.48, 280);
+      window.setTimeout(() => beep(245, 0.16, 'triangle', 0.48, 210), 110);
+      window.setTimeout(() => beep(180, 0.26, 'triangle', 0.52, 130), 220);
     },
     golfPutt: (power01: number) => {
-      beep(140 + power01 * 110, 0.055, 'triangle', 0.055);
+      beep(220 + power01 * 140, 0.095, 'triangle', 0.54 + power01 * 0.14, 95, 0.45);
+      beep(520 + power01 * 180, 0.035, 'sine', 0.36 + power01 * 0.12, 240);
     },
-    golfWall: () => beep(230, 0.035, 'triangle', 0.045),
+    golfWall: () => beep(290, 0.065, 'triangle', 0.46, 165, 0.35),
     golfBumper: () => {
-      beep(520, 0.055, 'sine', 0.06);
-      window.setTimeout(() => beep(690, 0.06, 'sine', 0.05), 35);
+      beep(540, 0.08, 'triangle', 0.5, 760, 0.35);
+      window.setTimeout(() => beep(740, 0.09, 'triangle', 0.48, 940, 0.35), 40);
     },
     golfSplash: () => {
-      beep(210, 0.09, 'sawtooth', 0.045);
-      window.setTimeout(() => beep(140, 0.14, 'sine', 0.05), 65);
+      beep(270, 0.12, 'sawtooth', 0.36, 95);
+      window.setTimeout(() => beep(420, 0.14, 'sine', 0.46, 680, 0.25), 55);
     },
     golfCup: (underPar: boolean) => {
-      beep(523, 0.08, 'sine', 0.065);
-      window.setTimeout(() => beep(659, 0.09, 'sine', 0.065), 75);
+      beep(523, 0.11, 'triangle', 0.54, undefined, 0.35);
+      window.setTimeout(() => beep(659, 0.12, 'triangle', 0.56, undefined, 0.4), 75);
       if (underPar) {
-        window.setTimeout(() => beep(784, 0.15, 'sine', 0.07), 150);
+        window.setTimeout(() => beep(784, 0.2, 'triangle', 0.62, undefined, 0.45), 150);
       }
     },
     dispose: () => {
       if (ctx) {
         void ctx.close().catch(() => {});
         ctx = null;
+        masterOut = null;
       }
     },
   };
@@ -1753,6 +1819,9 @@ export function GamesView({ initialGame }: { initialGame?: string }) {
   });
   const mutedRef = useRef(sfxMuted);
   mutedRef.current = sfxMuted;
+  const activeGameRef = useRef<GameId>(activeGame);
+  activeGameRef.current = activeGame;
+  const bgmRef = useRef<HTMLAudioElement | null>(null);
 
   const sfxRef = useRef<ReturnType<typeof createSfxPlayer> | null>(null);
   if (!sfxRef.current) {
@@ -1783,15 +1852,121 @@ export function GamesView({ initialGame }: { initialGame?: string }) {
   }, [initialGame]);
 
   useEffect(() => {
+    const audio = new Audio(CALM_BGM_SRC);
+    audio.loop = true;
+    audio.volume = 0.18;
+    audio.preload = 'auto';
+    bgmRef.current = audio;
+
+    const unlockSfx = () => {
+      if (!mutedRef.current) {
+        sfxRef.current?.unlock();
+      }
+    };
+    window.addEventListener('pointerdown', unlockSfx, { capture: true, passive: true });
+    window.addEventListener('keydown', unlockSfx, { capture: true, passive: true });
+
     return () => {
+      window.removeEventListener('pointerdown', unlockSfx, true);
+      window.removeEventListener('keydown', unlockSfx, true);
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      bgmRef.current = null;
       sfxRef.current?.dispose();
     };
   }, []);
+
+  useEffect(() => {
+    const audio = bgmRef.current;
+    if (!audio) return;
+
+    let unlockListenerAttached = false;
+    const shouldPlay = !sfxMuted && (activeGame === 'golf' || activeGame === 'arcade-breaker');
+
+    function removeUnlockListeners() {
+      if (!unlockListenerAttached) return;
+      unlockListenerAttached = false;
+      window.removeEventListener('pointerdown', handleGestureUnlock, true);
+      window.removeEventListener('keydown', handleGestureUnlock, true);
+    }
+
+    function handleGestureUnlock() {
+      removeUnlockListeners();
+      const target = bgmRef.current;
+      const current = activeGameRef.current;
+      if (target && !mutedRef.current && (current === 'golf' || current === 'arcade-breaker')) {
+        void target.play().catch(() => {});
+      }
+    }
+
+    if (shouldPlay) {
+      audio.muted = false;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (!unlockListenerAttached) {
+            unlockListenerAttached = true;
+            window.addEventListener('pointerdown', handleGestureUnlock, true);
+            window.addEventListener('keydown', handleGestureUnlock, true);
+          }
+        });
+      }
+    } else {
+      audio.pause();
+      if (activeGame === 'tetris') {
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // ignore seek error before metadata loads
+        }
+      }
+    }
+
+    return () => {
+      removeUnlockListeners();
+    };
+  }, [activeGame, sfxMuted]);
+
+  const selectGame = (nextGame: GameId) => {
+    activeGameRef.current = nextGame;
+    setActiveGame(nextGame);
+    if (!mutedRef.current) {
+      sfxRef.current?.unlock();
+    }
+    const audio = bgmRef.current;
+    if (!audio) return;
+    if (!mutedRef.current && (nextGame === 'golf' || nextGame === 'arcade-breaker')) {
+      audio.muted = false;
+      void audio.play().catch(() => {});
+    } else {
+      audio.pause();
+      if (nextGame === 'tetris') {
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // ignore seek error before metadata loads
+        }
+      }
+    }
+  };
 
   const toggleMute = () => {
     const next = !sfxMuted;
     setSfxMuted(next);
     mutedRef.current = next;
+    if (!next) {
+      sfxRef.current?.unlock();
+    }
+    const audio = bgmRef.current;
+    if (audio) {
+      if (next) {
+        audio.pause();
+      } else if (activeGameRef.current === 'golf' || activeGameRef.current === 'arcade-breaker') {
+        audio.muted = false;
+        void audio.play().catch(() => {});
+      }
+    }
     try {
       window.localStorage.setItem(SFX_MUTED_KEY, next ? '1' : '0');
     } catch {
@@ -1822,7 +1997,7 @@ export function GamesView({ initialGame }: { initialGame?: string }) {
               role="tab"
               aria-selected={activeGame === 'tetris'}
               className={`secondary-button ${activeGame === 'tetris' ? 'active-lime' : ''}`}
-              onClick={() => setActiveGame('tetris')}
+              onClick={() => selectGame('tetris')}
             >
               tetris
             </button>
@@ -1831,7 +2006,7 @@ export function GamesView({ initialGame }: { initialGame?: string }) {
               role="tab"
               aria-selected={activeGame === 'arcade-breaker'}
               className={`secondary-button ${activeGame === 'arcade-breaker' ? 'active-lime' : ''}`}
-              onClick={() => setActiveGame('arcade-breaker')}
+              onClick={() => selectGame('arcade-breaker')}
             >
               arcade breaker
             </button>
@@ -1840,7 +2015,7 @@ export function GamesView({ initialGame }: { initialGame?: string }) {
               role="tab"
               aria-selected={activeGame === 'golf'}
               className={`secondary-button ${activeGame === 'golf' ? 'active-lime' : ''}`}
-              onClick={() => setActiveGame('golf')}
+              onClick={() => selectGame('golf')}
             >
               3d golf
             </button>
