@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { JohnIcon } from './Icons';
+import { Golf3DGame } from './golf/Golf3DGame';
 
-export type GameId = 'tetris' | 'arcade-breaker';
+export type GameId = 'tetris' | 'arcade-breaker' | 'golf';
 
 type TetrisStateMode = 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'GAME_OVER';
 type BreakerStateMode = 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'STAGE_CLEAR' | 'GAME_OVER';
@@ -94,6 +95,25 @@ function createSfxPlayer(mutedRef: { current: boolean }) {
       beep(310, 0.12, 'triangle', 0.06);
       window.setTimeout(() => beep(240, 0.14, 'triangle', 0.06), 110);
       window.setTimeout(() => beep(180, 0.22, 'triangle', 0.06), 220);
+    },
+    golfPutt: (power01: number) => {
+      beep(140 + power01 * 110, 0.055, 'triangle', 0.055);
+    },
+    golfWall: () => beep(230, 0.035, 'triangle', 0.045),
+    golfBumper: () => {
+      beep(520, 0.055, 'sine', 0.06);
+      window.setTimeout(() => beep(690, 0.06, 'sine', 0.05), 35);
+    },
+    golfSplash: () => {
+      beep(210, 0.09, 'sawtooth', 0.045);
+      window.setTimeout(() => beep(140, 0.14, 'sine', 0.05), 65);
+    },
+    golfCup: (underPar: boolean) => {
+      beep(523, 0.08, 'sine', 0.065);
+      window.setTimeout(() => beep(659, 0.09, 'sine', 0.065), 75);
+      if (underPar) {
+        window.setTimeout(() => beep(784, 0.15, 'sine', 0.07), 150);
+      }
     },
     dispose: () => {
       if (ctx) {
@@ -1716,10 +1736,14 @@ function ArcadeBreakerGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> })
 // MAIN GAMES APP SHELL
 // ============================================================
 
+function resolveInitialGame(raw?: string): GameId {
+  if (raw === 'arcade-breaker') return 'arcade-breaker';
+  if (raw === 'golf' || raw === 'putt-party' || raw === '3d-golf') return 'golf';
+  return 'tetris';
+}
+
 export function GamesView({ initialGame }: { initialGame?: string }) {
-  const [activeGame, setActiveGame] = useState<GameId>(
-    initialGame === 'arcade-breaker' ? 'arcade-breaker' : 'tetris'
-  );
+  const [activeGame, setActiveGame] = useState<GameId>(() => resolveInitialGame(initialGame));
   const [sfxMuted, setSfxMuted] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(SFX_MUTED_KEY) === '1';
@@ -1735,9 +1759,26 @@ export function GamesView({ initialGame }: { initialGame?: string }) {
     sfxRef.current = createSfxPlayer(mutedRef);
   }
 
+  const golfSfx = useMemo(
+    () => ({
+      putt: (power01: number) => sfxRef.current?.golfPutt(power01),
+      wall: () => sfxRef.current?.golfWall(),
+      bumper: () => sfxRef.current?.golfBumper(),
+      splash: () => sfxRef.current?.golfSplash(),
+      cup: (underPar: boolean) => sfxRef.current?.golfCup(underPar),
+    }),
+    []
+  );
+
   useEffect(() => {
-    if (initialGame === 'tetris' || initialGame === 'arcade-breaker') {
-      setActiveGame(initialGame);
+    if (
+      initialGame === 'tetris' ||
+      initialGame === 'arcade-breaker' ||
+      initialGame === 'golf' ||
+      initialGame === 'putt-party' ||
+      initialGame === '3d-golf'
+    ) {
+      setActiveGame(resolveInitialGame(initialGame));
     }
   }, [initialGame]);
 
@@ -1769,7 +1810,7 @@ export function GamesView({ initialGame }: { initialGame?: string }) {
             <p className="eyebrow">arcade</p>
             <h1 className="page-title">games</h1>
             <p className="page-subtitle">
-              tetris and arcade breaker with local high-score tracking.
+              tetris, arcade breaker, and infinite 3d putt-party mini golf with 10-hole tracks.
             </p>
           </div>
         </div>
@@ -1794,6 +1835,15 @@ export function GamesView({ initialGame }: { initialGame?: string }) {
             >
               arcade breaker
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeGame === 'golf'}
+              className={`secondary-button ${activeGame === 'golf' ? 'active-lime' : ''}`}
+              onClick={() => setActiveGame('golf')}
+            >
+              3d golf
+            </button>
           </div>
           <button type="button" className="secondary-button" onClick={toggleMute}>
             sound: {sfxMuted ? 'off' : 'on'}
@@ -1803,8 +1853,10 @@ export function GamesView({ initialGame }: { initialGame?: string }) {
 
       {activeGame === 'tetris' ? (
         <TetrisGame key="tetris" sfx={sfxRef.current} />
-      ) : (
+      ) : activeGame === 'arcade-breaker' ? (
         <ArcadeBreakerGame key="arcade-breaker" sfx={sfxRef.current} />
+      ) : (
+        <Golf3DGame key="golf" sfx={golfSfx} />
       )}
     </section>
   );

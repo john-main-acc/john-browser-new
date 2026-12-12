@@ -248,7 +248,7 @@ function detectAppShortcut(query: string): InstantAppShortcut | null {
       page: 'games',
       title: 'games',
       label: 'open games',
-      description: 'play tetris and arcade breaker inside john browser.',
+      description: 'play tetris, arcade breaker, and infinite 3d golf inside john browser.',
     },
     tetris: {
       page: 'games',
@@ -263,6 +263,27 @@ function detectAppShortcut(query: string): InstantAppShortcut | null {
       label: 'play arcade breaker',
       description: 'brick-breaking paddle arcade with multi-ball and multi-stage walls.',
       query: 'arcade-breaker',
+    },
+    '3d golf': {
+      page: 'games',
+      title: 'games',
+      label: 'play 3d golf',
+      description: 'infinite 3d putt-party mini golf with 10-hole tracks, ramps, sand, water, and trees.',
+      query: 'golf',
+    },
+    golf: {
+      page: 'games',
+      title: 'games',
+      label: 'play 3d golf',
+      description: 'infinite 3d putt-party mini golf with 10-hole tracks, ramps, sand, water, and trees.',
+      query: 'golf',
+    },
+    'putt party': {
+      page: 'games',
+      title: 'games',
+      label: 'play 3d golf',
+      description: 'infinite 3d putt-party mini golf with 10-hole tracks, ramps, sand, water, and trees.',
+      query: 'golf',
     },
   };
 

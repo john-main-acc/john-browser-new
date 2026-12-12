@@ -108,7 +108,7 @@ export function HomeView({
               <JohnIcon name="games" size={32} />
               <span className="shortcut-label">games</span>
             </span>
-            <span className="shortcut-strip-meta">tetris · arcade breaker</span>
+            <span className="shortcut-strip-meta">tetris · arcade breaker · 3d golf</span>
           </button>
         </div>
 

@@ -1,5 +1,6 @@
 // Preserved knowledge library and icons from john browser prototype
 import { calculusArticles } from './calculusArticles';
+import { engineeringArticles } from './engineeringArticles';
 import { physicsSubsetArticles } from './physicsSubsets';
 
 export interface SubjectMeta {
@@ -142,6 +143,30 @@ export const subjectInfo: Record<string, SubjectMeta> = {
       [
         "nuclear binding energy",
         "mass defect, iron-56 peak, semi-empirical mass formula, magic shells, and the valley of stability"
+      ],
+      [
+        "maxwell's equations & electromagnetism",
+        "Gauss, Faraday, Ampère–Maxwell, displacement current, and electromagnetic wave propagation"
+      ],
+      [
+        "electrical engineering",
+        "Ohm, Kirchhoff, RLC impedance, three-phase transformers, op-amps, and Shannon–Nyquist"
+      ],
+      [
+        "mechanical & structural engineering",
+        "Hooke stress-strain, Mohr's circle, Euler–Bernoulli beams, torsion, buckling, and vibrations"
+      ],
+      [
+        "fluid dynamics & aerospace engineering",
+        "Continuity, Bernoulli, Navier–Stokes, Reynolds, Darcy–Weisbach, drag/lift, and Tsiolkovsky rockets"
+      ],
+      [
+        "thermodynamics & chemical engineering",
+        "thermodynamic laws, Carnot limits, Fourier heat conduction, Gibbs free energy, and Fick diffusion"
+      ],
+      [
+        "control systems & signal engineering",
+        "PID feedback loops, Laplace transfer functions, state-space LQR, Fourier spectra, and dB SNR"
       ]
     ]
   },
@@ -1781,7 +1806,8 @@ export const baseArticles: ArticleRecord[] = [
     "isOfficial": true
   },
   ...physicsSubsetArticles,
-  ...calculusArticles
+  ...calculusArticles,
+  ...engineeringArticles
 ];
 
 export const periodicElements: PeriodicElement[] = [
