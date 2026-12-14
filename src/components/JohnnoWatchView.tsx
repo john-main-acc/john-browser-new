@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { UserPublic, VideoComment, VideoItem } from '../../shared/types';
 import { apiFetch } from '../utils/api';
+import { toJohnDate } from '../utils/johnCalendar';
 import { JohnIcon } from './Icons';
 
 export function JohnnoWatchView({
@@ -383,7 +384,7 @@ export function JohnnoWatchView({
                     <small className="mono-num"> · {vid.subscriberCount} subs</small>
                   </span>
                   <span className="mono-num watch-card-date">
-                    {new Date(vid.createdAt).toLocaleDateString()}
+                    {toJohnDate(new Date(vid.createdAt)).formatted}
                   </span>
                 </div>
 
@@ -482,7 +483,7 @@ export function JohnnoWatchView({
                 <div className="watch-fs-title-row">
                   <h1>{activeVideo.title}</h1>
                   <span className="mono-num watch-fs-date">
-                    {new Date(activeVideo.createdAt).toLocaleDateString()}
+                    {toJohnDate(new Date(activeVideo.createdAt)).formatted}
                   </span>
                 </div>
 
@@ -600,7 +601,7 @@ export function JohnnoWatchView({
                       <div className="watch-comment-item-head">
                         <strong>{c.authorUsername}</strong>
                         <span className="mono-num">
-                          {new Date(c.createdAt).toLocaleDateString()}
+                          {toJohnDate(new Date(c.createdAt)).formatted}
                         </span>
                         {user && (user.id === c.authorId || user.role === 'admin') && (
                           <button
@@ -631,7 +632,7 @@ export function JohnnoWatchView({
             if (e.target === e.currentTarget) setShowUploadModal(false);
           }}
         >
-          <div className="modal">
+          <div className="modal watch-modal">
             <button
               type="button"
               className="close-modal"
@@ -670,7 +671,7 @@ export function JohnnoWatchView({
               </div>
             ) : user.banned ? (
               <div>
-                <p style={{ color: '#822b23' }}>
+                <p style={{ color: '#f3a198' }}>
                   this account is banned and cannot upload videos.
                 </p>
                 <div className="modal-actions">
@@ -752,7 +753,7 @@ export function JohnnoWatchView({
             if (e.target === e.currentTarget) setReportingVideo(null);
           }}
         >
-          <div className="modal">
+          <div className="modal watch-modal">
             <button
               type="button"
               className="close-modal"

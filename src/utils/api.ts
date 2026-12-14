@@ -14,12 +14,16 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }
+  if (!headers.has('X-Requested-With')) {
+    headers.set('X-Requested-With', 'fetch');
+  }
   if (!(options.body instanceof FormData) && options.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
   const res = await fetch(url, {
     ...options,
+    credentials: 'include',
     headers,
   });
 

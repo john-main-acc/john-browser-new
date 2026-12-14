@@ -80,6 +80,53 @@ const upload = multer({
 interface AuthedRequest extends Request {
   user?: UserPublic;
   sessionTokenHash?: string;
+  authViaCookie?: boolean;
+}
+
+const SESSION_COOKIE_NAME = 'john_session';
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
+const SESSION_TTL_SECONDS = Math.floor(SESSION_TTL_MS / 1000);
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+function isHttpsRequest(req: Request): boolean {
+  if (req.secure) return true;
+  const forwarded = typeof req.headers['x-forwarded-proto'] === 'string'
+    ? req.headers['x-forwarded-proto'].split(',')[0].trim().toLowerCase()
+    : '';
+  return forwarded === 'https';
+}
+
+function parseCookies(cookieHeader: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!cookieHeader) return out;
+  for (const part of cookieHeader.split(';')) {
+    const eq = part.indexOf('=');
+    if (eq <= 0) continue;
+    const key = part.slice(0, eq).trim();
+    const rawVal = part.slice(eq + 1).trim();
+    if (!key) continue;
+    try {
+      out[key] = decodeURIComponent(rawVal);
+    } catch {
+      out[key] = rawVal;
+    }
+  }
+  return out;
+}
+
+function setSessionCookie(req: Request, res: Response, token: string): void {
+  const encoded = encodeURIComponent(token);
+  const attrs = isHttpsRequest(req)
+    ? `Path=/; Max-Age=${SESSION_TTL_SECONDS}; HttpOnly; Secure; SameSite=None; Partitioned`
+    : `Path=/; Max-Age=${SESSION_TTL_SECONDS}; HttpOnly; SameSite=Lax`;
+  res.append('Set-Cookie', `${SESSION_COOKIE_NAME}=${encoded}; ${attrs}`);
+}
+
+function clearSessionCookie(req: Request, res: Response): void {
+  const attrs = isHttpsRequest(req)
+    ? 'Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=None; Partitioned'
+    : 'Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax';
+  res.append('Set-Cookie', `${SESSION_COOKIE_NAME}=; ${attrs}`);
 }
 
 // Lightweight sliding-window rate limiter for spam prevention
@@ -97,17 +144,25 @@ function checkRateLimit(key: string, maxRequests: number, windowMs: number): boo
   return true;
 }
 
-function attachUser(req: AuthedRequest, _res: Response, next: NextFunction): void {
+function attachUser(req: AuthedRequest, res: Response, next: NextFunction): void {
   const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) {
-    next();
-    return;
+  let rawToken = header && header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  let fromCookie = false;
+
+  if (!rawToken) {
+    const cookies = parseCookies(req.headers.cookie);
+    const cookieToken = cookies[SESSION_COOKIE_NAME];
+    if (cookieToken) {
+      rawToken = cookieToken.trim();
+      fromCookie = true;
+    }
   }
-  const rawToken = header.slice(7).trim();
+
   if (!rawToken) {
     next();
     return;
   }
+
   const tokenHash = hashToken(rawToken);
   const row = db
     .prepare(
@@ -118,17 +173,70 @@ function attachUser(req: AuthedRequest, _res: Response, next: NextFunction): voi
     )
     .get(tokenHash) as (Record<string, unknown> & { expires_at: number }) | undefined;
 
-  if (!row || Number(row.expires_at) < Date.now()) {
+  const now = Date.now();
+  if (!row || Number(row.expires_at) < now) {
     if (row) {
       db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
+    }
+    if (fromCookie) {
+      clearSessionCookie(req, res);
     }
     next();
     return;
   }
 
+  // Sliding renewal so active users stay signed in when rejoining
+  if (Number(row.expires_at) - now < SESSION_TTL_MS / 2) {
+    const nextExpiry = now + SESSION_TTL_MS;
+    db.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?').run(nextExpiry, tokenHash);
+    if (fromCookie) {
+      setSessionCookie(req, res, rawToken);
+    }
+  }
+
   req.user = rowToUserPublic(row);
   req.sessionTokenHash = tokenHash;
+  req.authViaCookie = fromCookie;
   next();
+}
+
+function verifyCookieMutationCsrf(req: AuthedRequest, res: Response, next: NextFunction): void {
+  if (!MUTATING_METHODS.has(req.method.toUpperCase()) || !req.authViaCookie) {
+    next();
+    return;
+  }
+
+  const originHeader = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
+  const forwardedHost =
+    typeof req.headers['x-forwarded-host'] === 'string'
+      ? req.headers['x-forwarded-host'].split(',')[0].trim().toLowerCase()
+      : '';
+  const hostHeader = typeof req.headers.host === 'string' ? req.headers.host.trim().toLowerCase() : '';
+  const expectedHost = forwardedHost || hostHeader;
+
+  if (originHeader) {
+    try {
+      const originHost = new URL(originHeader).host.toLowerCase();
+      if (!expectedHost || originHost !== expectedHost) {
+        res.status(403).json({ error: 'invalid request origin.' });
+        return;
+      }
+      next();
+      return;
+    } catch {
+      res.status(403).json({ error: 'invalid request origin.' });
+      return;
+    }
+  }
+
+  const customHeader =
+    typeof req.headers['x-requested-with'] === 'string' ? req.headers['x-requested-with'].trim() : '';
+  if (customHeader) {
+    next();
+    return;
+  }
+
+  res.status(403).json({ error: 'cross-site request blocked.' });
 }
 
 function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): void {
@@ -172,7 +280,7 @@ function createSessionForUser(userId: string): string {
   const token = generateSessionToken();
   const tokenHash = hashToken(token);
   const now = Date.now();
-  const expiresAt = now + 1000 * 60 * 60 * 24 * 14; // 14 days
+  const expiresAt = now + SESSION_TTL_MS;
   db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now);
   db.prepare(
     'INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)'
@@ -181,9 +289,11 @@ function createSessionForUser(userId: string): string {
 }
 
 const app = express();
+app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
 app.use(attachUser);
+app.use('/api', verifyCookieMutationCsrf);
 
 // -------------------- AUTH ROUTES --------------------
 
@@ -235,6 +345,8 @@ app.post('/api/auth/register', (req: AuthedRequest, res: Response) => {
     targetQuery: '',
   });
 
+  setSessionCookie(req, res, token);
+  res.setHeader('Cache-Control', 'no-store');
   res.status(201).json({ token, user, bookmarks: [] });
 });
 
@@ -265,6 +377,8 @@ app.post('/api/auth/login', (req: AuthedRequest, res: Response) => {
   const user = rowToUserPublic(row);
   const token = createSessionForUser(user.id);
   const bookmarks = listUserBookmarks(user.id);
+  setSessionCookie(req, res, token);
+  res.setHeader('Cache-Control', 'no-store');
   res.json({ token, user, bookmarks });
 });
 
@@ -337,6 +451,8 @@ app.post('/api/auth/admin-setup', (req: AuthedRequest, res: Response) => {
     targetQuery: '',
   });
 
+  setSessionCookie(req, res, token);
+  res.setHeader('Cache-Control', 'no-store');
   res.status(201).json({ token, user, bookmarks: [], needsAdminSetup: false });
 });
 
@@ -344,10 +460,13 @@ app.post('/api/auth/logout', (req: AuthedRequest, res: Response) => {
   if (req.sessionTokenHash) {
     db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(req.sessionTokenHash);
   }
+  clearSessionCookie(req, res);
+  res.setHeader('Cache-Control', 'no-store');
   res.json({ ok: true });
 });
 
 app.get('/api/auth/me', (req: AuthedRequest, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
   const needsAdminSetup = !hasAdminUser() && !isAdminEnvConfigured();
   if (!req.user) {
     res.json({ user: null, bookmarks: [], needsAdminSetup });

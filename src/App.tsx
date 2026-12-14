@@ -741,7 +741,9 @@ export default function App() {
 
       <main
         ref={mainRef}
-        className={`main ${currentTab.page === 'sjenaru-notebook' ? 'notebook-host' : ''}`}
+        className={`main ${currentTab.page === 'sjenaru-notebook' ? 'notebook-host' : ''} ${
+          currentTab.page === 'johnnowatch' ? 'watch-host' : ''
+        }`}
         tabIndex={-1}
       >
         {renderPageContent()}
