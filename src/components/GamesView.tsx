@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLanguage } from '../utils/i18n';
 import { JohnIcon } from './Icons';
 import { Golf3DGame } from './golf/Golf3DGame';
 
@@ -1809,6 +1810,7 @@ function resolveInitialGame(raw?: string): GameId {
 }
 
 export function GamesView({ initialGame }: { initialGame?: string }) {
+  const { t } = useLanguage();
   const [activeGame, setActiveGame] = useState<GameId>(() => resolveInitialGame(initialGame));
   const [sfxMuted, setSfxMuted] = useState<boolean>(() => {
     try {
@@ -1983,7 +1985,7 @@ export function GamesView({ initialGame }: { initialGame?: string }) {
           </div>
           <div>
             <p className="eyebrow">arcade</p>
-            <h1 className="page-title">games</h1>
+            <h1 className="page-title">{t('app.games')}</h1>
             <p className="page-subtitle">
               tetris, arcade breaker, and infinite 3d putt-party mini golf with 10-hole tracks.
             </p>

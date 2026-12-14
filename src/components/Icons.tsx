@@ -30,6 +30,7 @@ import {
   Tv,
   User,
   X,
+  Zap,
 } from 'lucide-react';
 import { USER_ICON_IMAGES } from '../../shared/knowledge';
 
@@ -67,7 +68,8 @@ export type JohnIconName =
   | 'trash'
   | 'music'
   | 'notebook'
-  | 'games';
+  | 'games'
+  | 'zap';
 
 export function JohnIcon({
   name,
@@ -150,6 +152,8 @@ export function JohnIcon({
       return <NotebookPen {...props} />;
     case 'games':
       return <Gamepad2 {...props} />;
+    case 'zap':
+      return <Zap {...props} />;
     default:
       return <ArrowRight {...props} />;
   }

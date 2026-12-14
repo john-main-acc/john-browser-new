@@ -1,15 +1,34 @@
 import { useState } from 'react';
 import { logicLectureGroups } from '../../shared/knowledge';
+import type { PageRecord } from '../../shared/types';
 import { translateLogic } from '../utils/logicTranslator';
+import { useLanguage } from '../utils/i18n';
 import { JohnIcon } from './Icons';
+import { LatexText } from './Latex';
 
-export function LogicView() {
+export function LogicView({
+  pages,
+  onNavigate,
+}: {
+  pages: PageRecord[];
+  onNavigate: (page: string, title: string, query?: string) => void;
+}) {
+  const { t } = useLanguage();
   const [input, setInput] = useState('∀x∈ℝ, ∃y∈ℝ : x < y');
   const [mode, setMode] = useState<'auto' | 'english' | 'symbols'>('auto');
   const [output, setOutput] = useState(
     () => translateLogic('∀x∈ℝ, ∃y∈ℝ : x < y', 'auto')
   );
   const [symbolFilter, setSymbolFilter] = useState('');
+  const [articleFilter, setArticleFilter] = useState('');
+
+  const logicArticles = pages.filter((a) => a.category.includes('logic') && !a.id.startsWith('element-'));
+  const aq = articleFilter.trim().toLowerCase();
+  const visibleLogicArticles = aq
+    ? logicArticles.filter((a) =>
+        `${a.title} ${a.short} ${a.keywords.join(' ')} ${(a.categoryLabels || []).join(' ')}`.toLowerCase().includes(aq)
+      )
+    : logicArticles;
 
   const runTranslate = (nextInput = input, nextMode = mode) => {
     setOutput(translateLogic(nextInput, nextMode));
@@ -34,8 +53,8 @@ export function LogicView() {
             <JohnIcon name="logic" size={22} />
           </div>
           <div>
-            <p className="eyebrow">symbol library</p>
-            <h1 className="page-title">logic</h1>
+            <p className="eyebrow">{t('subject.eyebrow')}</p>
+            <h1 className="page-title">{t('app.logic')}</h1>
             <p className="page-subtitle">
               symbol-by-symbol lectures, first-order statements, set theory, and a two-way translator.
             </p>
@@ -187,6 +206,38 @@ export function LogicView() {
             </div>
           </section>
         ))
+      )}
+
+      {logicArticles.length > 0 && (
+        <div style={{ marginTop: 34 }}>
+          <h2 style={{ margin: '0 0 10px', fontSize: 22 }}>
+            {t('subject.articlesIn', { title: t('app.logic'), count: visibleLogicArticles.length })}
+          </h2>
+          <div className="inline-search" style={{ marginBottom: 14 }}>
+            <input
+              value={articleFilter}
+              onChange={(e) => setArticleFilter(e.target.value)}
+              placeholder={t('subject.filterPlaceholder', { title: t('app.logic') })}
+              aria-label={t('subject.filterPlaceholder', { title: t('app.logic') })}
+            />
+          </div>
+          <div className="article-list">
+            {visibleLogicArticles.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                className="article-card"
+                onClick={() => onNavigate('article', a.title, a.id)}
+              >
+                <div className="card-meta">
+                  {(a.categoryLabels?.length ? a.categoryLabels : a.category).join(' · ')}
+                </div>
+                <h3>{a.title}</h3>
+                <p><LatexText text={a.short} /></p>
+              </button>
+            ))}
+          </div>
+        </div>
       )}
     </section>
   );

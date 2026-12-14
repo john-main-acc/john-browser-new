@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { BrowserTab, NotificationCategory, NotificationRecord, UserPublic } from '../../shared/types';
-import { toJohnDate } from '../utils/johnCalendar';
+import { useLanguage, type TranslationKey } from '../utils/i18n';
+import { formatJohnDateTime, toJohnDate } from '../utils/johnCalendar';
 import { JohnIcon } from './Icons';
 
 interface BrowserHeaderProps {
@@ -40,6 +41,7 @@ export function BrowserHeader({
   onToggleNotifications,
   onToggleMenu,
 }: BrowserHeaderProps) {
+  const { t, translateTabTitle } = useLanguage();
   const [johnDate, setJohnDate] = useState(() => toJohnDate());
 
   useEffect(() => {
@@ -57,8 +59,8 @@ export function BrowserHeader({
             className="nav-button"
             disabled={!canGoBack}
             onClick={onBack}
-            aria-label="go back"
-            title="back"
+            aria-label={t('nav.back')}
+            title={t('nav.back')}
           >
             <JohnIcon name="back" size={21} />
           </button>
@@ -67,53 +69,56 @@ export function BrowserHeader({
             className="nav-button"
             disabled={!canGoForward}
             onClick={onForward}
-            aria-label="go forward"
-            title="forward"
+            aria-label={t('nav.forward')}
+            title={t('nav.forward')}
           >
             <JohnIcon name="forward" size={21} />
           </button>
         </div>
 
         <div className="tab-list" role="tablist">
-          {tabs.map((tab, i) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={i === activeIndex}
-              className={`tab ${i === activeIndex ? 'active' : ''}`}
-              onClick={() => onSwitchTab(i)}
-              title={tab.title}
-            >
-              <span className="tab-label">{tab.title}</span>
-              {tabs.length > 1 && (
-                <span
-                  className="tab-close"
-                  role="button"
-                  aria-label="close tab"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onCloseTab(tab.id);
-                  }}
-                >
-                  ×
-                </span>
-              )}
-            </button>
-          ))}
+          {tabs.map((tab, i) => {
+            const tabLabel = translateTabTitle(tab.title);
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={i === activeIndex}
+                className={`tab ${i === activeIndex ? 'active' : ''}`}
+                onClick={() => onSwitchTab(i)}
+                title={tabLabel}
+              >
+                <span className="tab-label">{tabLabel}</span>
+                {tabs.length > 1 && (
+                  <span
+                    className="tab-close"
+                    role="button"
+                    aria-label={t('nav.closeTab')}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onCloseTab(tab.id);
+                    }}
+                  >
+                    ×
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* Strict top-right order: john date, 1. new tab (+), 2. bookmark (star), 3. notification, 4. settings menu */}
         <div className="tabs-actions">
-          <div className="header-john-date" title="john date" aria-label="john date">
+          <div className="header-john-date" title={t('header.johnDate')} aria-label={t('header.johnDate')}>
             {johnDate.formatted}
           </div>
           <button
             type="button"
             className="new-tab"
             onClick={onNewTab}
-            aria-label="new tab"
-            title="new tab"
+            aria-label={t('nav.newTab')}
+            title={t('nav.newTab')}
           >
             <JohnIcon name="plus" size={22} />
           </button>
@@ -122,8 +127,8 @@ export function BrowserHeader({
             className="header-action"
             style={{ color: isBookmarked ? 'var(--lime)' : '#b8c5a6' }}
             onClick={onToggleBookmark}
-            aria-label="bookmark this page"
-            title="bookmark this page"
+            aria-label={t('nav.bookmark')}
+            title={t('nav.bookmark')}
           >
             <JohnIcon name="star" size={20} filled={isBookmarked} />
           </button>
@@ -132,8 +137,8 @@ export function BrowserHeader({
             className={`header-action ${notifOpen ? 'is-active' : ''}`}
             style={{ color: unreadNotifications > 0 || notifOpen ? 'var(--lime)' : '#d5dfca' }}
             onClick={onToggleNotifications}
-            aria-label="notifications"
-            title="notifications"
+            aria-label={t('nav.notifications')}
+            title={t('nav.notifications')}
           >
             <JohnIcon name="bell" size={20} />
             {unreadNotifications > 0 && (
@@ -144,8 +149,8 @@ export function BrowserHeader({
             type="button"
             className={`header-action menu-action ${menuOpen ? 'is-active' : ''}`}
             onClick={onToggleMenu}
-            aria-label="open menu"
-            title="menu"
+            aria-label={t('nav.menu')}
+            title={t('nav.menu')}
           >
             <JohnIcon name="menu" size={21} />
           </button>
@@ -157,7 +162,6 @@ export function BrowserHeader({
 
 interface MenuPopoverProps {
   user: UserPublic | null;
-  unreadMail: number;
   onNavigate: (page: string, title: string, query?: string) => void;
   onOpenProposePage: () => void;
   onOpenAuth: () => void;
@@ -166,12 +170,12 @@ interface MenuPopoverProps {
 
 export function MenuPopover({
   user,
-  unreadMail,
   onNavigate,
   onOpenProposePage,
   onOpenAuth,
   onClose,
 }: MenuPopoverProps) {
+  const { t, toggleLang } = useLanguage();
   const go = (page: string, title: string, query = '') => {
     onClose();
     onNavigate(page, title, query);
@@ -189,44 +193,18 @@ export function MenuPopover({
       >
         <JohnIcon name="user" size={17} />
         <span>
-          {user ? `account: ${user.username}` : 'sign in / create account'}
+          {user ? t('menu.accountUser', { user: user.username }) : t('menu.signInCreate')}
         </span>
       </button>
 
       <button type="button" onClick={() => go('bookmarks', 'bookmarks')}>
         <JohnIcon name="bookmark" size={17} />
-        <span>bookmarks</span>
+        <span>{t('menu.bookmarks')}</span>
       </button>
 
       <button type="button" onClick={() => go('history', 'history')}>
         <JohnIcon name="history" size={17} />
-        <span>history</span>
-      </button>
-
-      <div className="menu-divider" />
-      <div className="menu-section-label">other apps</div>
-
-      {/* Exact order: johnnowatch -> johnno mail -> sjenaru notebook */}
-      <button type="button" onClick={() => go('johnnowatch', 'johnnowatch')}>
-        <JohnIcon name="tv" size={17} />
-        <span>johnnowatch</span>
-      </button>
-
-      <button type="button" onClick={() => go('johnno-mail', 'johnno mail')}>
-        <JohnIcon name="mail" size={17} />
-        <span>
-          johnno mail{unreadMail > 0 ? ` (${unreadMail})` : ''}
-        </span>
-      </button>
-
-      <button type="button" onClick={() => go('sjenaru-notebook', 'sjenaru notebook')}>
-        <JohnIcon name="notebook" size={17} />
-        <span>sjenaru notebook</span>
-      </button>
-
-      <button type="button" onClick={() => go('games', 'games')}>
-        <JohnIcon name="games" size={17} />
-        <span>games</span>
+        <span>{t('menu.history')}</span>
       </button>
 
       <div className="menu-divider" />
@@ -239,7 +217,7 @@ export function MenuPopover({
         }}
       >
         <JohnIcon name="edit" size={17} />
-        <span>propose new page</span>
+        <span>{t('menu.proposePage')}</span>
       </button>
 
       {user?.role === 'admin' && (
@@ -249,20 +227,30 @@ export function MenuPopover({
           onClick={() => go('admin', 'admin dashboard')}
         >
           <JohnIcon name="shield" size={17} />
-          <span>admin dashboard</span>
+          <span>{t('menu.adminDashboard')}</span>
         </button>
       )}
 
       <div className="menu-divider" />
 
+      <button
+        type="button"
+        onClick={() => {
+          toggleLang();
+        }}
+      >
+        <JohnIcon name="globe" size={17} />
+        <span>{t('menu.language')}</span>
+      </button>
+
       <button type="button" onClick={() => go('settings', 'settings')}>
         <JohnIcon name="settings" size={17} />
-        <span>settings</span>
+        <span>{t('menu.settings')}</span>
       </button>
 
       <button type="button" onClick={() => go('about', 'about')}>
         <JohnIcon name="globe" size={17} />
-        <span>about</span>
+        <span>{t('menu.about')}</span>
       </button>
     </div>
   );
@@ -287,13 +275,14 @@ export function NotificationPopover({
   onOpenAuth,
   onClose,
 }: NotificationPopoverProps) {
+  const { t } = useLanguage();
   const [filter, setFilter] = useState<'all' | NotificationCategory>('all');
 
   if (!user) {
     return (
-      <div className="notif-pop" role="dialog" aria-label="notifications">
+      <div className="notif-pop" role="dialog" aria-label={t('nav.notifications')}>
         <div className="notif-pop-head">
-          <strong style={{ fontSize: 14 }}>notification centre</strong>
+          <strong style={{ fontSize: 14 }}>{t('notif.title')}</strong>
           <button
             type="button"
             onClick={onClose}
@@ -305,7 +294,7 @@ export function NotificationPopover({
         </div>
         <div style={{ padding: 18 }}>
           <p style={{ margin: '0 0 12px', color: '#5b664f', fontSize: 13, lineHeight: 1.5 }}>
-            sign in to receive johnno mail alerts, suggestion status updates, and personal account notifications.
+            {t('notif.signInPrompt')}
           </p>
           <button
             type="button"
@@ -315,7 +304,7 @@ export function NotificationPopover({
               onOpenAuth();
             }}
           >
-            sign in or create account
+            {t('notif.signInBtn')}
           </button>
         </div>
       </div>
@@ -334,14 +323,15 @@ export function NotificationPopover({
   });
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const catKey = (c: 'all' | NotificationCategory): TranslationKey => `notif.cat.${c}`;
 
   return (
-    <div className="notif-pop" role="dialog" aria-label="notification centre">
+    <div className="notif-pop" role="dialog" aria-label={t('notif.title')}>
       <div className="notif-pop-head">
         <div>
-          <strong style={{ fontSize: 14 }}>notification centre</strong>
+          <strong style={{ fontSize: 14 }}>{t('notif.title')}</strong>
           <span style={{ marginLeft: 8, fontSize: 11, color: '#b8c89f' }}>
-            {unreadCount} unread
+            {t('notif.unreadCount', { count: unreadCount })}
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -360,7 +350,7 @@ export function NotificationPopover({
                 cursor: 'pointer',
               }}
             >
-              mark all read
+              {t('notif.markAllRead')}
             </button>
           )}
           <button
@@ -392,7 +382,7 @@ export function NotificationPopover({
             style={{ padding: '4px 9px', fontSize: 11 }}
             onClick={() => setFilter(cat)}
           >
-            {cat}
+            {t(catKey(cat))}
           </button>
         ))}
       </div>
@@ -400,7 +390,7 @@ export function NotificationPopover({
       <div className="notif-pop-body">
         {filtered.length === 0 ? (
           <div style={{ padding: 18, textAlign: 'center', color: '#6b775d', fontSize: 13 }}>
-            no notifications in this category yet.
+            {t('notif.empty')}
           </div>
         ) : (
           filtered.map((n) => (
@@ -416,11 +406,11 @@ export function NotificationPopover({
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 3 }}>
                 <span style={{ fontSize: 11, fontWeight: 800, color: '#587122' }}>
-                  {n.category}
-                  {!n.isRead ? ' · unread' : ''}
+                  {t(catKey(n.category))}
+                  {!n.isRead ? t('notif.unreadTag') : ''}
                 </span>
                 <span className="mono-num" style={{ fontSize: 10, color: '#788469' }}>
-                  {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {formatJohnDateTime(n.createdAt)}
                 </span>
               </div>
               <div style={{ fontSize: 13, fontWeight: 750, color: '#20271d', marginBottom: 2 }}>

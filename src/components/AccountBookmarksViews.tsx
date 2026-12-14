@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import type { BookmarkItem, SuggestionRecord, UserPublic } from '../../shared/types';
 import { apiFetch } from '../utils/api';
+import { BG_MUSIC_TRACKS, getBgMusicTrack, type BgMusicTrackId } from '../utils/bgMusic';
+import { useLanguage, type BrowserLanguage } from '../utils/i18n';
+import { formatJohnDateTime } from '../utils/johnCalendar';
 import { JohnIcon } from './Icons';
 
 export function AuthModal({
@@ -321,6 +324,7 @@ export function AccountView({
   onNavigate: (page: string, title: string, query?: string) => void;
   onToast: (msg: string) => void;
 }) {
+  const { t } = useLanguage();
   const [mySuggestions, setMySuggestions] = useState<SuggestionRecord[]>([]);
 
   useEffect(() => {
@@ -341,10 +345,10 @@ export function AccountView({
             <JohnIcon name="user" size={22} />
           </div>
           <div>
-            <p className="eyebrow">profile</p>
-            <h1 className="page-title">account</h1>
+            <p className="eyebrow">{t('account.eyebrow')}</p>
+            <h1 className="page-title">{t('account.title')}</h1>
             <p className="page-subtitle">
-              manage your john browser account, saved items, and submitted community suggestions.
+              {t('account.subtitle')}
             </p>
           </div>
         </div>
@@ -374,7 +378,7 @@ export function AccountView({
 
       <div className="content-grid">
         <div className="panel">
-          <h3>current account</h3>
+          <h3>{t('account.current')}</h3>
           {user ? (
             <>
               <p>
@@ -390,27 +394,27 @@ export function AccountView({
                     className="primary-button"
                     onClick={() => onNavigate('admin', 'admin dashboard')}
                   >
-                    open admin dashboard
+                    {t('home.adminBtn')}
                   </button>
                 )}
                 <button type="button" className="secondary-button" onClick={onLogout}>
-                  sign out
+                  {t('account.signOut')}
                 </button>
               </div>
             </>
           ) : (
             <>
               <p>
-                <strong>visitor</strong>
+                <strong>{t('account.visitor')}</strong>
                 <br />
-                browsing public pages without signing in.
+                {t('account.visitorDesc')}
               </p>
               <div className="tools-row">
                 <button type="button" className="primary-button" onClick={() => onOpenAuth('login')}>
-                  sign in
+                  {t('account.signIn')}
                 </button>
                 <button type="button" className="secondary-button" onClick={() => onOpenAuth('register')}>
-                  create account
+                  {t('account.create')}
                 </button>
               </div>
             </>
@@ -418,16 +422,16 @@ export function AccountView({
         </div>
 
         <div className="panel">
-          <h3>saved data</h3>
+          <h3>{t('account.savedData')}</h3>
           <p>
             {bookmarksCount} saved bookmarks · {historyCount} tab history entries
           </p>
           <div className="tools-row">
             <button type="button" className="secondary-button" onClick={() => onNavigate('bookmarks', 'bookmarks')}>
-              open bookmarks
+              {t('account.openBookmarks')}
             </button>
             <button type="button" className="secondary-button" onClick={() => onNavigate('johnno-mail', 'johnno mail')}>
-              open johnno mail
+              {t('account.openMail')}
             </button>
           </div>
         </div>
@@ -435,7 +439,7 @@ export function AccountView({
 
       {user && (
         <div style={{ marginTop: 26 }}>
-          <h3 style={{ margin: '0 0 12px', fontSize: 19 }}>my submitted suggestions</h3>
+          <h3 style={{ margin: '0 0 12px', fontSize: 19 }}>{t('account.mySuggestions')}</h3>
           {mySuggestions.length === 0 ? (
             <div className="no-result">
               you have not submitted any suggestions yet. use "suggest a change" on any article to contribute.
@@ -452,7 +456,7 @@ export function AccountView({
                       </strong>
                     </div>
                     <span className="mono-num" style={{ fontSize: 11, color: '#758266' }}>
-                      {new Date(s.createdAt).toLocaleString()}
+                      {formatJohnDateTime(s.createdAt)}
                     </span>
                   </div>
                   <p style={{ marginTop: 8, fontSize: 13 }}>{s.proposedContent}</p>
@@ -482,6 +486,7 @@ export function BookmarksView({
   onNavigate: (page: string, title: string, query?: string) => void;
   onOpenAuth: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <section className="page-wrap">
       <div className="page-heading">
@@ -490,8 +495,8 @@ export function BookmarksView({
             <JohnIcon name="bookmark" size={22} />
           </div>
           <div>
-            <p className="eyebrow">saved pages</p>
-            <h1 className="page-title">bookmarks</h1>
+            <p className="eyebrow">{t('bookmarks.eyebrow')}</p>
+            <h1 className="page-title">{t('bookmarks.title')}</h1>
             <p className="page-subtitle">
               {user ? `pages saved to ${user.username}'s account.` : 'pages saved in this browser session.'}
             </p>
@@ -503,14 +508,14 @@ export function BookmarksView({
         <div className="panel" style={{ marginBottom: 16 }}>
           <p style={{ marginBottom: 10 }}>sign in to sync your personal bookmarks across sessions and devices.</p>
           <button type="button" className="primary-button" onClick={onOpenAuth}>
-            sign in
+            {t('account.signIn')}
           </button>
         </div>
       )}
 
       {bookmarks.length === 0 ? (
         <div className="no-result">
-          no bookmarks saved yet. use the star icon in the top-right header to save a page.
+          {t('bookmarks.empty')}
         </div>
       ) : (
         <div className="article-list">
@@ -521,9 +526,9 @@ export function BookmarksView({
               className="article-card"
               onClick={() => onNavigate(b.page, b.title, b.query)}
             >
-              <div className="card-meta">saved page</div>
+              <div className="card-meta">{t('bookmarks.eyebrow')}</div>
               <h3>{b.title}</h3>
-              <p>open saved page</p>
+              <p>{t('search.openFull')}</p>
             </button>
           ))}
         </div>
@@ -541,6 +546,7 @@ export function HistoryView({
   onClear: () => void;
   onNavigate: (page: string, title: string, query?: string) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <section className="page-wrap">
       <div className="page-heading">
@@ -549,22 +555,22 @@ export function HistoryView({
             <JohnIcon name="history" size={22} />
           </div>
           <div>
-            <p className="eyebrow">recent activity</p>
-            <h1 className="page-title">history</h1>
-            <p className="page-subtitle">recent pages visited in this browser session.</p>
+            <p className="eyebrow">{t('history.eyebrow')}</p>
+            <h1 className="page-title">{t('history.title')}</h1>
+            <p className="page-subtitle">{t('history.subtitle')}</p>
           </div>
         </div>
         {history.length > 0 && (
           <div className="page-heading-actions">
             <button type="button" className="secondary-button" onClick={onClear}>
-              clear history
+              {t('history.clear')}
             </button>
           </div>
         )}
       </div>
 
       {history.length === 0 ? (
-        <div className="no-result">there is no browsing history yet.</div>
+        <div className="no-result">{t('history.empty')}</div>
       ) : (
         <div className="article-list">
           {history.slice(0, 40).map((item, idx) => (
@@ -574,9 +580,9 @@ export function HistoryView({
               className="article-card"
               onClick={() => onNavigate(item.page, item.title, item.query)}
             >
-              <div className="card-meta mono-num">{new Date(item.date).toLocaleString()}</div>
+              <div className="card-meta mono-num">{formatJohnDateTime(item.date)}</div>
               <h3>{item.title}</h3>
-              <p>reopen page</p>
+              <p>{t('search.openFull')}</p>
             </button>
           ))}
         </div>
@@ -590,8 +596,10 @@ export function SettingsView({
   bgMusicPlaying,
   bgMusicBlocked,
   bgMusicVolume,
+  bgMusicTrack,
   onToggleBgMusic,
   onChangeBgMusicVolume,
+  onSelectBgMusicTrack,
   onClearHistory,
   onOpenProposePage,
 }: {
@@ -599,18 +607,24 @@ export function SettingsView({
   bgMusicPlaying: boolean;
   bgMusicBlocked: boolean;
   bgMusicVolume: number;
+  bgMusicTrack: BgMusicTrackId;
   onToggleBgMusic: () => void;
   onChangeBgMusicVolume: (volume: number) => void;
+  onSelectBgMusicTrack: (track: BgMusicTrackId) => void;
   onClearHistory: () => void;
   onOpenProposePage: () => void;
 }) {
+  const { lang, setLang, toggleLang, t } = useLanguage();
+  const activeTrack = getBgMusicTrack(bgMusicTrack);
   const statusLabel = !bgMusicEnabled
     ? 'off'
     : bgMusicPlaying
-      ? 'playing on continuous loop'
+      ? `playing ${activeTrack.label} on continuous loop`
       : bgMusicBlocked
         ? 'paused by browser autoplay policy (click anywhere to resume)'
-        : 'connecting to external player...';
+        : activeTrack.kind === 'jukebox'
+          ? 'connecting to external player...'
+          : 'loading audio track...';
 
   return (
     <section className="page-wrap">
@@ -620,29 +634,71 @@ export function SettingsView({
             <JohnIcon name="settings" size={22} />
           </div>
           <div>
-            <p className="eyebrow">preferences</p>
-            <h1 className="page-title">settings</h1>
-            <p className="page-subtitle">manage browser preferences, background music, and local history.</p>
+            <p className="eyebrow">{t('settings.eyebrow')}</p>
+            <h1 className="page-title">{t('settings.title')}</h1>
+            <p className="page-subtitle">{t('settings.subtitle')}</p>
           </div>
         </div>
       </div>
 
       <div className="content-grid">
         <div className="panel">
-          <h3>appearance</h3>
-          <p>
-            the john browser palette preserves chartreuse, lime, charcoal, and light cream surfaces across every built-in app.
-          </p>
+          <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <JohnIcon name="globe" size={18} />
+            <span>{t('settings.languageTitle')}</span>
+          </h3>
+          <p>{t('settings.languageDesc')}</p>
+          <div className="field" style={{ marginTop: 12, marginBottom: 12 }}>
+            <label className="field-label" htmlFor="browserLanguageSelect">
+              {t('settings.languageLabel')}
+            </label>
+            <select
+              id="browserLanguageSelect"
+              className="tool-select"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as BrowserLanguage)}
+            >
+              <option value="en">{t('settings.langEnglish')}</option>
+              <option value="sj">{t('settings.langSjenaru')}</option>
+            </select>
+          </div>
+          <div className="tools-row">
+            <button type="button" className="primary-button" onClick={toggleLang}>
+              {lang === 'en' ? t('settings.switchToSjenaru') : t('settings.switchToEnglish')}
+            </button>
+          </div>
+        </div>
+
+        <div className="panel">
+          <h3>{t('settings.appearanceTitle')}</h3>
+          <p>{t('settings.appearanceDesc')}</p>
         </div>
 
         <div className="panel">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <JohnIcon name="music" size={18} />
-            <span>background music</span>
+            <span>{t('settings.musicTitle')}</span>
           </h3>
           <p>
-            plays the outsourced jukebox track continuously across tabs until turned off. status: <strong>{statusLabel}</strong>.
+            plays the selected track continuously across tabs until turned off. status: <strong>{statusLabel}</strong>.
           </p>
+          <div className="field" style={{ marginTop: 12, marginBottom: 12 }}>
+            <label className="field-label" htmlFor="bgMusicTrackSelect">
+              {t('settings.musicTrackLabel')}
+            </label>
+            <select
+              id="bgMusicTrackSelect"
+              className="tool-select"
+              value={bgMusicTrack}
+              onChange={(e) => onSelectBgMusicTrack(e.target.value as BgMusicTrackId)}
+            >
+              {BG_MUSIC_TRACKS.map((track) => (
+                <option key={track.id} value={track.id}>
+                  {track.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="tools-row" style={{ alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <button
               type="button"
@@ -650,10 +706,10 @@ export function SettingsView({
               onClick={onToggleBgMusic}
               aria-pressed={bgMusicEnabled}
             >
-              {bgMusicEnabled ? 'background music: on' : 'background music: off'}
+              {bgMusicEnabled ? t('settings.musicOn') : t('settings.musicOff')}
             </button>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#465b22', fontWeight: 700 }}>
-              <span>volume</span>
+              <span>{t('settings.volume')}</span>
               <input
                 type="range"
                 min={0}
@@ -668,29 +724,33 @@ export function SettingsView({
             </label>
           </div>
           <p style={{ marginTop: 10, fontSize: 12, color: '#6b775f' }}>
-            source:{' '}
-            <a
-              href="https://tinyurl.com/2al8vo3q"
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: '#465b22', textDecoration: 'underline' }}
-            >
-              https://tinyurl.com/2al8vo3q
-            </a>
+            track: <strong>{activeTrack.title}</strong>
+            {activeTrack.sourceUrl ? (
+              <>
+                {' · '}
+                source:{' '}
+                <a
+                  href={activeTrack.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ color: '#465b22', textDecoration: 'underline' }}
+                >
+                  {activeTrack.sourceUrl}
+                </a>
+              </>
+            ) : null}
           </p>
         </div>
 
         <div className="panel">
-          <h3>history and contributions</h3>
-          <p>
-            your account, bookmarks, messages, and suggestions are synced on the server. local browsing history can be cleared anytime.
-          </p>
+          <h3>{t('settings.historyTitle')}</h3>
+          <p>{t('settings.historyDesc')}</p>
           <div className="tools-row">
             <button type="button" className="secondary-button" onClick={onClearHistory}>
-              clear browsing history
+              {t('settings.clearHistory')}
             </button>
             <button type="button" className="secondary-button" onClick={onOpenProposePage}>
-              propose a new page
+              {t('home.proposeBtn')}
             </button>
           </div>
         </div>
@@ -700,6 +760,7 @@ export function SettingsView({
 }
 
 export function AboutView() {
+  const { t } = useLanguage();
   return (
     <section className="page-wrap">
       <div className="page-heading">
@@ -708,9 +769,9 @@ export function AboutView() {
             <JohnIcon name="globe" size={22} />
           </div>
           <div>
-            <p className="eyebrow">about</p>
-            <h1 className="page-title">john browser</h1>
-            <p className="page-subtitle">ask it anything!</p>
+            <p className="eyebrow">{t('about.eyebrow')}</p>
+            <h1 className="page-title">{t('about.title')}</h1>
+            <p className="page-subtitle">{t('home.tagline')}</p>
           </div>
         </div>
       </div>

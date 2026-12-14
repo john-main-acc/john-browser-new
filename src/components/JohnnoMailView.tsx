@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import type { ConversationSummary, MailMessage, UserPublic } from '../../shared/types';
 import { apiFetch } from '../utils/api';
+import { useLanguage } from '../utils/i18n';
+import { formatJohnDateTime } from '../utils/johnCalendar';
 import { JohnIcon } from './Icons';
 
 interface LookupUser {
@@ -21,6 +23,7 @@ export function JohnnoMailView({
   onUnreadChange: () => void;
   onToast: (msg: string) => void;
 }) {
+  const { t } = useLanguage();
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string>(initialConversationId || '');
   const [messages, setMessages] = useState<MailMessage[]>([]);
@@ -235,8 +238,8 @@ export function JohnnoMailView({
             <JohnIcon name="mail" size={22} />
           </div>
           <div>
-            <p className="eyebrow">other apps · messaging</p>
-            <h1 className="page-title">johnno mail</h1>
+            <p className="eyebrow">{t('app.johnnoMail')}</p>
+            <h1 className="page-title">{t('app.johnnoMail')}</h1>
             <p className="page-subtitle">
               private conversations between registered john browser users.
             </p>
@@ -354,7 +357,7 @@ export function JohnnoMailView({
                       {c.lastMessageBody || 'no messages yet'}
                     </div>
                     <div className="mono-num" style={{ fontSize: 10, color: '#7f8b70', marginTop: 3 }}>
-                      {new Date(c.lastMessageAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      {formatJohnDateTime(c.lastMessageAt)}
                       {c.isBlockedByMe ? ' · blocked' : ''}
                     </div>
                   </button>
@@ -417,7 +420,7 @@ export function JohnnoMailView({
                             {m.senderUsername} → {m.recipientUsername}
                           </span>
                           <span className="mono-num" style={{ fontSize: 10, color: '#788469' }}>
-                            {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {formatJohnDateTime(m.createdAt)}
                             {mine && m.readByRecipient ? ' · read' : ''}
                           </span>
                         </div>

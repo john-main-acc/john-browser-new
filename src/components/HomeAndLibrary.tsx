@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { subjectInfo } from '../../shared/knowledge';
 import type { PageRecord, UserPublic } from '../../shared/types';
+import { useLanguage } from '../utils/i18n';
+import { formatJohnDate } from '../utils/johnCalendar';
 import { SafeArticleBody } from '../utils/safeHtml';
 import { JohnIcon, type JohnIconName } from './Icons';
 import { LatexMath, LatexText } from './Latex';
@@ -42,21 +44,22 @@ export function HomeView({
   onNavigate: (page: string, title: string, query?: string) => void;
   onOpenProposePage: () => void;
 }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
 
   // Exact app navigation order preserved:
   // core subjects + tools, followed by other apps in strict order:
   // johnnowatch -> johnno mail -> sjenaru notebook
   const shortcuts: { label: string; icon: JohnIconName; page: string; title: string }[] = [
-    { label: 'physics', icon: 'atom', page: 'physics', title: 'physics' },
-    { label: 'chemistry', icon: 'flask', page: 'chemistry', title: 'chemistry' },
-    { label: 'mathematics', icon: 'math', page: 'math', title: 'math' },
-    { label: 'logic', icon: 'logic', page: 'logic', title: 'logic' },
-    { label: 'calculator', icon: 'calculator', page: 'calculator', title: 'calculator' },
-    { label: 'encyclopedia', icon: 'book', page: 'encyclopedia', title: 'encyclopedia' },
-    { label: 'johnnowatch', icon: 'tv', page: 'johnnowatch', title: 'johnnowatch' },
-    { label: 'johnno mail', icon: 'mail', page: 'johnno-mail', title: 'johnno mail' },
-    { label: 'sjenaru notebook', icon: 'notebook', page: 'sjenaru-notebook', title: 'sjenaru notebook' },
+    { label: t('shortcut.physics'), icon: 'atom', page: 'physics', title: 'physics' },
+    { label: t('shortcut.chemistry'), icon: 'flask', page: 'chemistry', title: 'chemistry' },
+    { label: t('shortcut.mathematics'), icon: 'math', page: 'math', title: 'math' },
+    { label: t('shortcut.logic'), icon: 'logic', page: 'logic', title: 'logic' },
+    { label: t('shortcut.calculator'), icon: 'calculator', page: 'calculator', title: 'calculator' },
+    { label: t('shortcut.encyclopedia'), icon: 'book', page: 'encyclopedia', title: 'encyclopedia' },
+    { label: t('shortcut.johnnowatch'), icon: 'tv', page: 'johnnowatch', title: 'johnnowatch' },
+    { label: t('shortcut.johnnoMail'), icon: 'mail', page: 'johnno-mail', title: 'johnno mail' },
+    { label: t('shortcut.sjenaruNotebook'), icon: 'notebook', page: 'sjenaru-notebook', title: 'sjenaru notebook' },
   ];
 
   return (
@@ -65,7 +68,7 @@ export function HomeView({
         <h1 className="home-brand">
           john<span className="dot">.</span>
         </h1>
-        <p className="tagline">ask it anything!</p>
+        <p className="tagline">{t('home.tagline')}</p>
 
         <form
           className="home-search"
@@ -80,8 +83,8 @@ export function HomeView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
-            placeholder="search john's library..."
-            aria-label="search john's library"
+            placeholder={t('home.searchPlaceholder')}
+            aria-label={t('home.searchPlaceholder')}
           />
         </form>
 
@@ -98,27 +101,41 @@ export function HomeView({
               <span className="shortcut-label">{s.label}</span>
             </button>
           ))}
-          <button
-            type="button"
-            className="shortcut shortcut-strip"
-            data-category="games"
-            onClick={() => onNavigate('games', 'games')}
-          >
-            <span className="shortcut-strip-main">
-              <JohnIcon name="games" size={32} />
-              <span className="shortcut-label">games</span>
-            </span>
-            <span className="shortcut-strip-meta">tetris · arcade breaker · 3d golf</span>
-          </button>
+          <div className="shortcut-pair">
+            <button
+              type="button"
+              className="shortcut shortcut-strip"
+              data-category="electrics"
+              onClick={() => onNavigate('electrics', 'electrics')}
+            >
+              <span className="shortcut-strip-main">
+                <JohnIcon name="zap" size={30} />
+                <span className="shortcut-label">{t('shortcut.electrics')}</span>
+              </span>
+              <span className="shortcut-strip-meta">{t('shortcut.electricsMeta')}</span>
+            </button>
+            <button
+              type="button"
+              className="shortcut shortcut-strip"
+              data-category="games"
+              onClick={() => onNavigate('games', 'games')}
+            >
+              <span className="shortcut-strip-main">
+                <JohnIcon name="games" size={30} />
+                <span className="shortcut-label">{t('shortcut.games')}</span>
+              </span>
+              <span className="shortcut-strip-meta">{t('shortcut.gamesMeta')}</span>
+            </button>
+          </div>
         </div>
 
         <div className="home-apps-bar">
           <span style={{ fontSize: 13, color: '#6b775f' }}>
-            community suggestions are reviewed by main john before publishing.
+            {t('home.footerNote')}
           </span>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" className="secondary-button" onClick={onOpenProposePage}>
-              propose a new page
+              {t('home.proposeBtn')}
             </button>
             <button
               type="button"
@@ -131,7 +148,7 @@ export function HomeView({
                 )
               }
             >
-              suggest website change
+              {t('home.suggestSiteBtn')}
             </button>
             {user?.role === 'admin' && (
               <button
@@ -139,7 +156,7 @@ export function HomeView({
                 className="primary-button"
                 onClick={() => onNavigate('admin', 'admin dashboard')}
               >
-                admin dashboard
+                {t('home.adminBtn')}
               </button>
             )}
           </div>
@@ -160,6 +177,7 @@ export function SearchResultsView({
   onNavigate: (page: string, title: string, query?: string) => void;
   onSuggestNewPage: (prefillTitle?: string) => void;
 }) {
+  const { t, translateTabTitle } = useLanguage();
   const matches = searchArticlesList(pages, query);
   const top = matches[0];
 
@@ -167,19 +185,19 @@ export function SearchResultsView({
     return (
       <section className="page-wrap">
         <div className="search-result">
-          <p className="query-label">search</p>
+          <p className="query-label">{t('search.label')}</p>
           <div className="no-result">
-            no direct entry found for "{query}" yet. explore a subject below or propose a new page for john to review.
+            {t('search.none', { query })}
           </div>
           <div className="tools-row">
-            {['physics', 'chemistry', 'math', 'logic', 'calculator', 'encyclopedia'].map((cat) => (
+            {['physics', 'chemistry', 'math', 'logic', 'electrics', 'calculator', 'encyclopedia'].map((cat) => (
               <button
                 key={cat}
                 type="button"
                 className="secondary-button"
                 onClick={() => onNavigate(cat, cat)}
               >
-                {cat}
+                {translateTabTitle(cat)}
               </button>
             ))}
             <button
@@ -187,7 +205,7 @@ export function SearchResultsView({
               className="primary-button"
               onClick={() => onSuggestNewPage(query)}
             >
-              propose page for "{query}"
+              {t('search.proposeFor', { query })}
             </button>
           </div>
         </div>
@@ -198,12 +216,12 @@ export function SearchResultsView({
   return (
     <section className="page-wrap">
       <div className="search-result">
-        <p className="query-label">answer</p>
+        <p className="query-label">{t('search.answer')}</p>
         <h1 className="page-title" style={{ marginBottom: 18 }}>
           {top.title}
         </h1>
         <div className="answer-card">
-          <h2>summary</h2>
+          <h2>{t('search.summary')}</h2>
           <p className="answer-text"><LatexText text={top.answer} /></p>
           {top.formula && (
             <div className="formula" style={{ marginTop: 14 }}>
@@ -217,11 +235,11 @@ export function SearchResultsView({
               style={{ height: 42 }}
               onClick={() => onNavigate('article', top.title, top.id)}
             >
-              open full notes
+              {t('search.openFull')}
             </button>
           </div>
           <div className="learn-more">
-            <strong>learn more</strong>
+            <strong>{t('search.learnMore')}</strong>
             <div className="learn-links">
               {top.learn.map((item) => (
                 <button
@@ -243,7 +261,7 @@ export function SearchResultsView({
 
         {matches.length > 1 && (
           <div className="related">
-            <strong>related pages</strong>
+            <strong>{t('search.related')}</strong>
             <div className="article-list">
               {matches.slice(1, 5).map((x) => (
                 <button
@@ -274,10 +292,12 @@ export function SubjectView({
   pages: PageRecord[];
   onNavigate: (page: string, title: string, query?: string) => void;
 }) {
+  const { t, translateTabTitle } = useLanguage();
   const [articleFilter, setArticleFilter] = useState('');
   const s = subjectInfo[subjectKey];
   if (!s) return null;
 
+  const subjectTitle = translateTabTitle(s.title);
   const subjectArticles = pages.filter(
     (a) => a.category.includes(subjectKey) && !a.id.startsWith('element-')
   );
@@ -299,8 +319,8 @@ export function SubjectView({
             <JohnIcon name={s.icon as JohnIconName} size={22} />
           </div>
           <div>
-            <p className="eyebrow">subject library</p>
-            <h1 className="page-title">{s.title}</h1>
+            <p className="eyebrow">{t('subject.eyebrow')}</p>
+            <h1 className="page-title">{subjectTitle}</h1>
             <p className="page-subtitle">{s.subtitle}</p>
           </div>
         </div>
@@ -331,7 +351,7 @@ export function SubjectView({
                   }
                 }}
               >
-                {exactCount > 0 ? `explore subset (${exactCount} articles) →` : 'explore section →'}
+                {exactCount > 0 ? t('subject.exploreSubset', { count: exactCount }) : t('subject.exploreSection')}
               </button>
             </div>
           );
@@ -341,15 +361,15 @@ export function SubjectView({
       {subjectArticles.length > 0 && (
         <div style={{ marginTop: 28 }}>
           <h3 style={{ margin: '0 0 12px', fontSize: 18 }}>
-            articles in {s.title} ({visibleArticles.length})
+            {t('subject.articlesIn', { title: subjectTitle, count: visibleArticles.length })}
           </h3>
           {subjectArticles.length > 15 && (
             <div className="inline-search" style={{ marginBottom: 14 }}>
               <input
                 value={articleFilter}
                 onChange={(e) => setArticleFilter(e.target.value)}
-                placeholder={`filter ${s.title} articles...`}
-                aria-label={`filter ${s.title} articles`}
+                placeholder={t('subject.filterPlaceholder', { title: subjectTitle })}
+                aria-label={t('subject.filterPlaceholder', { title: subjectTitle })}
               />
             </div>
           )}
@@ -455,10 +475,17 @@ export function MathView({
   pages: PageRecord[];
   onNavigate: (page: string, title: string, query?: string) => void;
 }) {
+  const { t } = useLanguage();
   const [articleFilter, setArticleFilter] = useState('');
   const mathArticles = pages.filter((a) => a.category.includes('math') && !a.id.startsWith('element-'));
   const calculusCount = mathArticles.filter((a) =>
     (a.categoryLabels ?? []).some((lbl) => lbl.toLowerCase() === 'integrals and derivatives')
+  ).length;
+  const zetaCount = mathArticles.filter((a) =>
+    (a.categoryLabels ?? []).some((lbl) => lbl.toLowerCase() === 'riemann zeta & analytic number theory')
+  ).length;
+  const modernCount = mathArticles.filter((a) =>
+    (a.categoryLabels ?? []).some((lbl) => lbl.toLowerCase() === 'topology, chaos & modern math')
   ).length;
   const normalizedFilter = articleFilter.trim().toLowerCase();
   const visibleArticles = normalizedFilter
@@ -477,8 +504,8 @@ export function MathView({
             <JohnIcon name="math" size={22} />
           </div>
           <div>
-            <p className="eyebrow">subject library</p>
-            <h1 className="page-title">math</h1>
+            <p className="eyebrow">{t('subject.eyebrow')}</p>
+            <h1 className="page-title">{t('app.math')}</h1>
             <p className="page-subtitle">
               a collection of number systems, geometry, calculus, infinite series, and calculation notes.
             </p>
@@ -604,6 +631,91 @@ export function MathView({
         </div>
 
         <div className="topic-card">
+          <h3>riemann zeta &amp; analytic number theory</h3>
+          <p>
+            <LatexText text="Euler products, analytic continuation, the Riemann Hypothesis, prime music, zeta regularization ($\\det_{\\text{reg}} A = e^{-\\zeta'(0)}$), and Voronin universality." />
+          </p>
+          <button
+            type="button"
+            className="topic-link"
+            onClick={() =>
+              onNavigate('section', 'riemann zeta & analytic number theory', 'math::riemann zeta & analytic number theory')
+            }
+          >
+            explore subset ({zetaCount} articles) →
+          </button>
+          <button
+            type="button"
+            className="topic-link"
+            onClick={() =>
+              onNavigate('article', 'The Riemann zeta function ζ(s) and how it works', 'math-riemann-zeta-function')
+            }
+          >
+            how the zeta function works →
+          </button>
+          <button
+            type="button"
+            className="topic-link"
+            onClick={() =>
+              onNavigate(
+                'article',
+                'Zeta function regularization, operator determinants, and Hawking’s path integrals',
+                'math-zeta-function-regularization'
+              )
+            }
+          >
+            zeta function regularization →
+          </button>
+          <button
+            type="button"
+            className="topic-link"
+            onClick={() =>
+              onNavigate(
+                'article',
+                'Zeta-function universality: Voronin’s theorem inside the critical strip',
+                'math-zeta-function-universality'
+              )
+            }
+          >
+            zeta-function universality →
+          </button>
+        </div>
+
+        <div className="topic-card">
+          <h3>topology, chaos &amp; modern math</h3>
+          <p>
+            <LatexText text="Euler characteristic $V - E + F$, Poincaré conjecture, Lorenz strange attractors, Mandelbrot fractals, Riemannian curvature, Nash equilibria, and Shannon entropy." />
+          </p>
+          <button
+            type="button"
+            className="topic-link"
+            onClick={() =>
+              onNavigate('section', 'topology, chaos & modern math', 'math::topology, chaos & modern math')
+            }
+          >
+            explore subset ({modernCount} articles) →
+          </button>
+          <button
+            type="button"
+            className="topic-link"
+            onClick={() =>
+              onNavigate('article', 'Chaos theory, Lorenz attractors, and the butterfly effect', 'math-chaos-lorenz-butterflies')
+            }
+          >
+            chaos theory →
+          </button>
+          <button
+            type="button"
+            className="topic-link"
+            onClick={() =>
+              onNavigate('article', 'Information theory, Shannon entropy, and compression limits', 'math-information-theory-entropy')
+            }
+          >
+            shannon entropy →
+          </button>
+        </div>
+
+        <div className="topic-card">
           <h3>calculator and conversions</h3>
           <p>use the scientific calculator for complex math, polynomials, arguments, and multi-base conversions.</p>
           <button type="button" className="topic-link" onClick={() => onNavigate('calculator', 'calculator')}>
@@ -615,15 +727,15 @@ export function MathView({
       {mathArticles.length > 0 && (
         <div style={{ marginTop: 28 }}>
           <h3 style={{ margin: '0 0 12px', fontSize: 18 }}>
-            articles in math ({visibleArticles.length})
+            {t('subject.articlesIn', { title: t('app.math'), count: visibleArticles.length })}
           </h3>
           {mathArticles.length > 10 && (
             <div className="inline-search" style={{ marginBottom: 14 }}>
               <input
                 value={articleFilter}
                 onChange={(e) => setArticleFilter(e.target.value)}
-                placeholder="filter math articles..."
-                aria-label="filter math articles"
+                placeholder={t('subject.filterPlaceholder', { title: t('app.math') })}
+                aria-label={t('subject.filterPlaceholder', { title: t('app.math') })}
               />
             </div>
           )}
@@ -658,6 +770,7 @@ export function EncyclopediaView({
   onNavigate: (page: string, title: string, query?: string) => void;
   onSuggestNewPage: () => void;
 }) {
+  const { t } = useLanguage();
   const [filter, setFilter] = useState('');
   const q = filter.trim().toLowerCase();
   const visible = pages
@@ -672,16 +785,16 @@ export function EncyclopediaView({
             <JohnIcon name="book" size={22} />
           </div>
           <div>
-            <p className="eyebrow">reference collection</p>
-            <h1 className="page-title">encyclopedia</h1>
+            <p className="eyebrow">{t('encyc.eyebrow')}</p>
+            <h1 className="page-title">{t('encyc.title')}</h1>
             <p className="page-subtitle">
-              browse official topics, questions, and community-approved pages.
+              {t('encyc.subtitle')}
             </p>
           </div>
         </div>
         <div className="page-heading-actions">
           <button type="button" className="primary-button" onClick={onSuggestNewPage}>
-            propose new page
+            {t('menu.proposePage')}
           </button>
         </div>
       </div>
@@ -690,13 +803,13 @@ export function EncyclopediaView({
         <input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          placeholder="find an article..."
-          aria-label="find an article"
+          placeholder={t('encyc.findPlaceholder')}
+          aria-label={t('encyc.findPlaceholder')}
         />
       </div>
 
       {visible.length === 0 ? (
-        <div className="no-result">no matching entries yet.</div>
+        <div className="no-result">{t('encyc.none')}</div>
       ) : (
         <div className="article-list">
           {visible.map((a) => (
@@ -730,12 +843,13 @@ export function ArticleView({
   onSuggestEdit: (page: PageRecord) => void;
   onSuggestNewPage: () => void;
 }) {
+  const { t } = useLanguage();
   const article = pages.find((a) => a.id === articleId);
   if (!article) {
     return (
       <section className="page-wrap">
         <div className="no-result">
-          this page could not be found. it may have been archived by an administrator.
+          {t('article.notFound')}
         </div>
       </section>
     );
@@ -752,11 +866,7 @@ export function ArticleView({
             <p className="eyebrow">
               {article.category.join(' · ')}
               {article.updatedAt
-                ? ` · updated ${new Date(article.updatedAt).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  }).toLowerCase()}`
+                ? ` · updated ${formatJohnDate(article.updatedAt)}`
                 : ''}
             </p>
             <h1 className="page-title">{article.title}</h1>
@@ -769,14 +879,14 @@ export function ArticleView({
             className="secondary-button"
             onClick={() => onSuggestEdit(article)}
           >
-            suggest a change
+            {t('article.suggestChange')}
           </button>
           <button
             type="button"
             className="secondary-button"
             onClick={onSuggestNewPage}
           >
-            propose new page
+            {t('menu.proposePage')}
           </button>
         </div>
       </div>
@@ -784,7 +894,7 @@ export function ArticleView({
       <SafeArticleBody html={article.body} />
 
       <div className="learn-more">
-        <strong>learn more</strong>
+        <strong>{t('search.learnMore')}</strong>
         <div className="learn-links">
           {article.learn.map((item) => (
             <button

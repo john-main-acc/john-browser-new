@@ -10,6 +10,8 @@ import {
   type UserPublic,
 } from '../../shared/types';
 import { apiFetch } from '../utils/api';
+import { useLanguage } from '../utils/i18n';
+import { formatJohnDateTime } from '../utils/johnCalendar';
 import { FirstRunAdminSetupPanel } from './AccountBookmarksViews';
 import { JohnIcon } from './Icons';
 import { LatexText } from './Latex';
@@ -277,6 +279,7 @@ export function AdminDashboardView({
   onNavigate: (page: string, title: string, query?: string) => void;
   onToast: (msg: string) => void;
 }) {
+  const { t } = useLanguage();
   const [tab, setTab] = useState<'suggestions' | 'revisions' | 'reports'>(
     initialTab === 'revisions' ? 'revisions' : initialTab === 'reports' ? 'reports' : 'suggestions'
   );
@@ -435,8 +438,8 @@ export function AdminDashboardView({
             <JohnIcon name="shield" size={22} />
           </div>
           <div>
-            <p className="eyebrow">main john controls</p>
-            <h1 className="page-title">admin dashboard</h1>
+            <p className="eyebrow">{t('app.adminDashboard')}</p>
+            <h1 className="page-title">{t('app.adminDashboard')}</h1>
             <p className="page-subtitle">
               review pending suggestions, inspect and restore page revisions, and moderate reported accounts.
             </p>
@@ -503,7 +506,7 @@ export function AdminDashboardView({
                       </strong>
                     </div>
                     <span className="mono-num" style={{ fontSize: 12, color: '#738064' }}>
-                      by {s.contributorUsername} · {new Date(s.createdAt).toLocaleString()}
+                      by {s.contributorUsername} · {formatJohnDateTime(s.createdAt)}
                     </span>
                   </div>
 
@@ -550,7 +553,7 @@ export function AdminDashboardView({
                   ) : (
                     <div style={{ fontSize: 12, color: '#6b775d' }}>
                       reviewed by {s.reviewedByUsername || 'admin'}
-                      {s.reviewedAt ? ` on ${new Date(s.reviewedAt).toLocaleString()}` : ''}
+                      {s.reviewedAt ? ` on ${formatJohnDateTime(s.reviewedAt)}` : ''}
                       {s.reviewNote ? ` · note: ${s.reviewNote}` : ''}
                     </div>
                   )}
@@ -575,7 +578,7 @@ export function AdminDashboardView({
                       <strong style={{ marginLeft: 10, fontSize: 16 }}>{rev.pageTitle}</strong>
                     </div>
                     <span className="mono-num" style={{ fontSize: 12, color: '#738064' }}>
-                      {new Date(rev.createdAt).toLocaleString()}
+                      {formatJohnDateTime(rev.createdAt)}
                     </span>
                   </div>
                   <p style={{ fontSize: 13, marginTop: 8 }}>
@@ -654,7 +657,7 @@ export function AdminDashboardView({
                         )}
                       </div>
                       <span className="mono-num" style={{ fontSize: 12, color: '#738064' }}>
-                        reported by {rep.reporterUsername} · {new Date(rep.createdAt).toLocaleString()}
+                        reported by {rep.reporterUsername} · {formatJohnDateTime(rep.createdAt)}
                       </span>
                     </div>
                     <div style={{ marginTop: 8, padding: 10, borderRadius: 10, background: '#f5f6f0', fontSize: 13 }}>

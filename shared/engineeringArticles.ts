@@ -126,7 +126,7 @@ export const engineeringArticles: ArticleRecord[] = [
     id: 'ee-circuits-ohms-kirchhoff',
     title: 'Fundamental circuit laws: Ohm, KVL, KCL, and power',
     formula: 'V=IR,\\qquad \\sum I_{\\text{node}}=0,\\qquad \\sum V_{\\text{loop}}=0,\\qquad P=IV=I^2R',
-    category: ['physics'],
+    category: ['electrics', 'physics'],
     keywords: ['electrical engineering', 'ohms law', 'kirchhoff', 'kvl', 'kcl', 'joule power', 'thevenin'],
     short: 'Lumped-element voltage, current, charge conservation, and resistive power laws underlying analog and digital circuits.',
     answer: 'lumped circuit analysis rests on ohm’s law ($V=IR$), kirchhoff’s current law ($\\sum I = 0$ from charge conservation), kirchhoff’s voltage law ($\\sum V = 0$ in quasi-static loops), and electrical power $P = IV$.',
@@ -145,7 +145,7 @@ export const engineeringArticles: ArticleRecord[] = [
     id: 'ee-capacitors-inductors-rlc',
     title: 'Reactive components, impedance, and RLC resonance',
     formula: 'i=C\\frac{dv}{dt},\\quad v=L\\frac{di}{dt},\\quad Z(\\omega)=R+j\\left(\\omega L-\\frac{1}{\\omega C}\\right),\\quad \\omega_0=\\frac{1}{\\sqrt{LC}}',
-    category: ['physics'],
+    category: ['electrics', 'physics'],
     keywords: ['electrical engineering', 'capacitor', 'inductor', 'impedance', 'rlc resonance', 'time constant'],
     short: 'Time-domain differential relations, phasor impedance $Z = R + jX$, energy storage, and resonant tuning.',
     answer: 'capacitors store electric energy ($\\frac{1}{2}CV^2$) with current $i=C\\,dv/dt$, inductors store magnetic energy ($\\frac{1}{2}LI^2$) with voltage $v=L\\,di/dt$, and together with resistance they resonate sharply at $\\omega_0 = 1/\\sqrt{LC}$.',
@@ -164,7 +164,7 @@ export const engineeringArticles: ArticleRecord[] = [
     id: 'ee-three-phase-transformers',
     title: 'AC three-phase power, transformers, and transmission lines',
     formula: 'P_{3\\phi}=\\sqrt{3}\\,V_L I_L\\cos\\varphi,\\qquad \\frac{V_1}{V_2}=\\frac{N_1}{N_2},\\qquad Z_0=\\sqrt{\\frac{L\'}{C\'}}',
-    category: ['physics'],
+    category: ['electrics', 'physics'],
     keywords: ['electrical engineering', 'three phase power', 'transformer', 'power factor', 'transmission line', 'telegrapher'],
     short: 'Real/reactive AC power, ideal transformer turns ratios, power factor correction, and high-frequency line impedance.',
     answer: 'balanced three-phase grids deliver steady real power $P = \\sqrt{3}V_L I_L\\cos\\varphi$, transformers step voltages by coil turns ratio $N_1/N_2$ to slash $I^2R$ line losses, and distributed transmission lines propagate waves along characteristic impedance $Z_0$.',
@@ -182,7 +182,7 @@ export const engineeringArticles: ArticleRecord[] = [
     id: 'ee-signals-shannon-nyquist',
     title: 'Op-amp gain, Shannon–Hartley capacity, and Nyquist sampling',
     formula: 'G_{\\text{inv}}=-\\frac{R_f}{R_{\\text{in}}},\\qquad f_s \\ge 2f_{\\max},\\qquad C = B\\log_2\\left(1 + \\frac{S}{N}\\right)',
-    category: ['physics', 'math'],
+    category: ['electrics', 'physics', 'math'],
     keywords: ['electrical engineering', 'op amp', 'nyquist sampling', 'shannon hartley', 'channel capacity', 'signal processing'],
     short: 'Negative-feedback amplifier rules alongside the fundamental sampling rate and noisy communication channel limits.',
     answer: 'ideal op-amps use negative feedback to lock input terminals to a virtual short, analog-to-digital converters avoid aliasing when sampling above $2f_{\\max}$, and shannon–hartley caps reliable channel bit rate at $B\\log_2(1 + S/N)$.',
@@ -194,6 +194,122 @@ export const engineeringArticles: ArticleRecord[] = [
 <div class="formula">f_s \gt 2f_{\max}, \qquad C = B \log_2\!\left(1 + \frac{S}{N}\right)\;\text{bits/s}</div>
 <p>together these three equations govern audio converters, sensors, Wi-Fi modulation, and deep-space telemetry.</p>`,
     learn: ['Fourier transform, convolution, and decibel SNR', 'PID feedback controller and closed-loop stability', 'Fundamental circuit laws: Ohm, KVL, KCL, and power'],
+    categoryLabels: ['physics', 'electrical engineering'],
+    isOfficial: true,
+  },
+  {
+    id: 'ee-transformers-emf-losses',
+    title: 'Single-phase transformers: EMF equation, losses, and efficiency',
+    formula: 'E = 4.44\\,f\\,N\\,\\Phi_m,\\qquad \\eta = \\frac{x S\\cos\\varphi}{x S\\cos\\varphi + P_i + x^2 P_{cu,\\text{fl}}}',
+    category: ['electrics', 'physics'],
+    keywords: [
+      'electrical engineering',
+      'single phase transformer',
+      'emf equation',
+      'hysteresis loss',
+      'eddy current loss',
+      'copper loss',
+      'efficiency',
+      'voltage regulation',
+      'electrics',
+    ],
+    short: 'Induced transformer EMF $4.44 f N \\Phi_m$, equivalent circuit turns ratios, core versus copper losses, maximum efficiency condition, and voltage regulation.',
+    answer:
+      'a single-phase transformer transfers AC energy magnetically via mutual induction at constant frequency $f$, inducing sinusoidal RMS winding voltages $E_1 = 4.44 f N_1 \\Phi_m$ and $E_2 = 4.44 f N_2 \\Phi_m$; efficiency peaks when variable copper loss $x^2 P_{cu,\\text{fl}}$ equals constant core iron loss $P_i$.',
+    body: String.raw`<h2>emf equation and turns transformation ratio</h2>
+<p>when sinusoidal alternating voltage drives primary winding $N_1$ around a laminated silicon-steel core, core magnetic flux alternates as $\phi(t) = \Phi_m \sin(\omega t)$ ($\omega = 2\pi f$). by Faraday's law, instantaneous induced EMF $e = -N\,\frac{d\phi}{dt} = \omega N\Phi_m\sin(\omega t - \pi/2)$ reaches peak $\omega N\Phi_m$, giving RMS voltage via $\frac{1}{\sqrt{2}}(2\pi) \approx 4.4429$:</p>
+<div class="formula">E_1 = 4.44\,f\,N_1\,\Phi_m, \qquad E_2 = 4.44\,f\,N_2\,\Phi_m, \qquad K = \frac{V_2}{V_1} = \frac{N_2}{N_1} = \frac{I_1}{I_2}</div>
+<h2>core iron losses, copper losses, and efficiency</h2>
+<p>real transformers suffer two distinct loss mechanisms measured cleanly by open-circuit (OC) and short-circuit (SC) tests:</p>
+<ul>
+<li><b>iron (core) loss $P_i = P_h + P_e$:</b> virtually independent of load current at fixed voltage and frequency, splitting into hysteresis loss ($P_h \propto f B_m^{1.6}$) and eddy-current loss ($P_e \propto f^2 B_m^2 t^2$, minimized by stacking thin varnished laminations).</li>
+<li><b>copper ($I^2R$) loss $P_{cu} = x^2 P_{cu,\text{fl}}$:</b> scales with the square of fractional load $x = I_2/I_{2,\text{fl}}$ across primary and secondary winding resistances.</li>
+</ul>
+<div class="formula">\eta(x) = \frac{x\,S\cos\varphi}{x\,S\cos\varphi + P_i + x^2 P_{cu,\text{fl}}}, \qquad x_{\eta,\max} = \sqrt{\frac{P_i}{P_{cu,\text{fl}}}}</div>
+<p>voltage regulation $\%VR = \frac{E_2 - V_2}{E_2}\times 100 \approx \frac{I_2(R_{02}\cos\varphi \pm X_{02}\sin\varphi)}{E_2}\times 100$ gauges terminal droop between no-load and full-load ($+$ for lagging inductive loads, $-$ for leading capacitive loads).</p>`,
+    learn: [
+      'AC three-phase power, transformers, and transmission lines',
+      'Electrical machines: DC generators, DC motors, and 3-phase induction RMF',
+      "Faraday's law of induction and Lenz's law",
+    ],
+    categoryLabels: ['physics', 'electrical engineering'],
+    isOfficial: true,
+  },
+  {
+    id: 'ee-machines-dc-induction',
+    title: 'Electrical machines: DC generators, DC motors, and 3-phase induction RMF',
+    formula: 'E = \\frac{\\Phi Z N P}{60 A},\\qquad T_a = 0.159\\,\\Phi Z I_a \\frac{P}{A},\\qquad N_s = \\frac{120 f}{P},\\qquad s = \\frac{N_s - N_r}{N_s}',
+    category: ['electrics', 'physics'],
+    keywords: [
+      'electrical engineering',
+      'dc motor',
+      'dc generator',
+      'back emf',
+      'torque equation',
+      'three phase induction motor',
+      'rotating magnetic field',
+      'synchronous speed',
+      'slip',
+      'electrics',
+    ],
+    short: 'Electromechanical energy conversion in DC shunt/series machines (Fleming rules, back EMF, torque) and 3-phase squirrel-cage induction motors driven by rotating magnetic fields.',
+    answer:
+      'in DC machines, rotating armature conductors cut field flux $\\Phi$ to generate EMF $E = \\frac{\\Phi Z N P}{60A}$ and electromagnetic torque $T_a \\propto \\Phi I_a$, while three-phase AC stators create a constant-amplitude rotating magnetic field spinning at synchronous speed $N_s = 120f/P$ that drags the rotor at fractional slip $s = (N_s - N_r)/N_s$.',
+    body: String.raw`<h2>dc generators and dc motors (lorentz &amp; fleming rules)</h2>
+<p>both DC generators (Fleming's Right-Hand Rule for induced motion current) and DC motors (Fleming's Left-Hand Rule for $\mathbf{F} = I\boldsymbol{\ell}\times\mathbf{B}$) share the same physical armature equation for $P$ poles, $Z$ conductors, speed $N$ (rpm), and parallel paths $A$ ($A=P$ lap, $A=2$ wave):</p>
+<div class="formula">E = \frac{\Phi Z N P}{60 A}, \qquad V = E_b + I_a R_a\;\text{(motor)}, \qquad E_g = V + I_a R_a\;\text{(generator)}</div>
+<p>because $N \propto \frac{V - I_a R_a}{\Phi}$, engineers control DC motor speed smoothly in two regimes: lowering armature voltage $V$ gives constant-torque control below base speed, while weakening field flux $\Phi$ boosts speed above rated rpm.</p>
+<h2>three-phase induction motor and rotating magnetic field</h2>
+<p>supplying balanced $120^\circ$-spaced stator windings with three-phase AC creates a magnetic field of constant magnitude $1.5\,\Phi_m$ revolving smoothly at synchronous speed $N_s$:</p>
+<div class="formula">N_s = \frac{120 f}{P}\;\text{rpm}, \qquad s = \frac{N_s - N_r}{N_s}, \qquad f_r = s\,f</div>
+<p>an induction rotor cannot spin at exact $N_s$ because zero relative motion ($s = 0$) leaves zero induced rotor current and zero torque; under load, rotor speed $N_r = (1-s)N_s$ settles around $s \approx 2\%\text{–}5\%$, giving rugged, brush-free industrial drive.</p>`,
+    learn: [
+      'Single-phase transformers: EMF equation, losses, and efficiency',
+      'AC three-phase power, transformers, and transmission lines',
+      'Torque, inertia, damped vibrations, and natural resonance',
+    ],
+    categoryLabels: ['physics', 'electrical engineering'],
+    isOfficial: true,
+  },
+  {
+    id: 'ee-installations-switchgear-earthing',
+    title: 'Electrical installations: LT switchgear, earthing, kWh billing, and battery backup',
+    formula: 'I_{\\text{load}} = \\frac{P}{V\\cos\\varphi},\\qquad E_{\\text{kWh}} = \\frac{\\sum P_i t_i}{1000},\\qquad C_{\\text{Ah}} = \\frac{E_{\\text{Wh}}}{V_{\\text{batt}}\\cdot\\eta_{\\text{inv}}\\cdot\\text{DoD}}',
+    category: ['electrics', 'physics'],
+    keywords: [
+      'electrical engineering',
+      'lt switchgear',
+      'mcb',
+      'mccb',
+      'elcb',
+      'rccb',
+      'sfu',
+      'earthing',
+      'pipe earthing',
+      'plate earthing',
+      'kwh energy calculation',
+      'battery backup',
+      'electrics',
+    ],
+    short: 'Low-voltage protection devices (SFU, MCB, MCCB, ELCB/RCCB), pipe and plate earthing safety, residential energy tariffs, and inverter battery sizing.',
+    answer:
+      'safe electrical installations combine LT protective switchgear (SFU, MCB for thermal overload &amp; magnetic short-circuits, MCCB for high currents, and ELCB/RCCB tripping on 30 mA earth leakage), low-resistance pipe or plate earthing to keep fault touch voltages near 0 V, and kWh / Ah sizing for energy bills and battery backups.',
+    body: String.raw`<h2>lt switchgear protection: sfu, mcb, mccb, and elcb/rccb</h2>
+<ul>
+<li><b>SFU (Switch Fuse Unit):</b> combines manual isolation switching with a sacrificial HRC fuse element melting cleanly under sustained overcurrent or dead shorts.</li>
+<li><b>MCB (Miniature Circuit Breaker):</b> resettable protection up to ~100 A combining a slow <i>bimetallic strip</i> (thermal overload trip) with a fast <i>solenoid electromagnet</i> (instantaneous short-circuit trip).</li>
+<li><b>MCCB (Molded Case Circuit Breaker):</b> heavy-duty feeder breaker (up to ~1000–2500 A) with adjustable trip pickups and higher breaking capacity.</li>
+<li><b>ELCB / RCCB (Residual Current Circuit Breaker):</b> monitors $\Delta I = |I_{\text{phase}} - I_{\text{neutral}}|$ across a core-balance toroidal transformer, tripping within milliseconds if fault earth leakage exceeds $\sim 30\text{ mA}$ (human-shock protection) or $300\text{ mA}$ (fire protection).</li>
+</ul>
+<h2>pipe earthing, plate earthing, and energy sizing</h2>
+<p>connecting metallic equipment enclosures to damp soil via thick galvanized or copper conductors (pipe or buried copper/GI plate earthing surrounded by alternating charcoal and salt moisture layers) provides an ultra-low-resistance return path so breaker faults clear instantly instead of electrifying chassis metalwork.</p>
+<div class="formula">E_{\text{day}} = \sum_{i} \frac{P_i\,t_i}{1000}\;\text{kWh}, \qquad \text{Battery Ah} \ge \frac{P_{\text{backup}}\cdot t_{\text{hours}}}{V_{\text{DC}}\cdot \eta_{\text{inv}}\cdot \text{DoD}}</div>
+<p>multiplying monthly kWh units by utility slab tariffs yields household energy bills directly, while derating lead-acid or LiFePO₄ packs by Depth of Discharge ($\text{DoD} \approx 0.5\text{–}0.85$) ensures reliable inverter autonomy.</p>`,
+    learn: [
+      'Fundamental circuit laws: Ohm, KVL, KCL, and power',
+      'Single-phase transformers: EMF equation, losses, and efficiency',
+      'AC three-phase power, transformers, and transmission lines',
+    ],
     categoryLabels: ['physics', 'electrical engineering'],
     isOfficial: true,
   },

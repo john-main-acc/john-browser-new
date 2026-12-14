@@ -17,6 +17,7 @@ import {
 } from './components/AccountBookmarksViews';
 import { BrowserHeader, MenuPopover, NotificationPopover } from './components/BrowserChrome';
 import { CalculatorView } from './components/CalculatorView';
+import { ElectricsView } from './components/ElectricsView';
 import { GamesView } from './components/GamesView';
 import {
   ArticleView,
@@ -38,6 +39,11 @@ import {
   type SuggestModalDraft,
 } from './components/SuggestionsAndAdminView';
 import { apiFetch, getStoredToken, setStoredToken } from './utils/api';
+import {
+  getBgMusicTrack,
+  isBgMusicTrackId,
+  type BgMusicTrackId,
+} from './utils/bgMusic';
 
 const FALLBACK_PAGES: PageRecord[] = [
   ...baseArticles.map((a) => ({ ...a, isOfficial: true, updatedAt: Date.now() })),
@@ -82,7 +88,6 @@ export default function App() {
     { title: string; page: string; query: string; date: number }[]
   >([]);
   const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
-  const [unreadMail, setUnreadMail] = useState(0);
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
 
   const [bgMusicEnabled, setBgMusicEnabled] = useState<boolean>(() => {
@@ -100,10 +105,19 @@ export default function App() {
       return 0.7;
     }
   });
+  const [bgMusicTrack, setBgMusicTrack] = useState<BgMusicTrackId>(() => {
+    try {
+      const saved = window.localStorage.getItem('john_bg_music_track');
+      return isBgMusicTrackId(saved) ? saved : 'bgm-1';
+    } catch {
+      return 'bgm-1';
+    }
+  });
   const [bgMusicSongHash, setBgMusicSongHash] = useState<string>(FALLBACK_BG_SONG_HASH);
   const [bgMusicPlaying, setBgMusicPlaying] = useState(false);
   const [bgMusicBlocked, setBgMusicBlocked] = useState(false);
   const musicFrameRef = useRef<HTMLIFrameElement | null>(null);
+  const musicAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -133,18 +147,11 @@ export default function App() {
   const refreshNotificationsAndMail = useCallback(async (activeUser: UserPublic | null) => {
     if (!activeUser) {
       setNotifications([]);
-      setUnreadMail(0);
       return;
     }
     try {
       const nData = await apiFetch<{ notifications: NotificationRecord[] }>('/api/notifications');
       setNotifications(nData.notifications);
-      if (!activeUser.banned) {
-        const cData = await apiFetch<{ conversations: { unreadCount: number }[] }>('/api/mail/conversations');
-        setUnreadMail(cData.conversations.reduce((sum, c) => sum + c.unreadCount, 0));
-      } else {
-        setUnreadMail(0);
-      }
     } catch {
       // ignore background poll errors
     }
@@ -194,20 +201,24 @@ export default function App() {
   }, []);
 
   const currentTab = tabs[activeIndex] || tabs[0];
-  const shouldMountBgMusicHost = bgMusicEnabled || currentTab.page === 'settings';
+  const selectedBgTrack = getBgMusicTrack(bgMusicTrack);
+  const shouldMountBgMusicHost =
+    selectedBgTrack.kind === 'jukebox' && (bgMusicEnabled || currentTab.page === 'settings');
 
   useEffect(() => {
     const parentWin = window as BgMusicParentWindow;
-    parentWin.__johnBgMusicDesired = bgMusicEnabled;
+    const wantJukebox = bgMusicEnabled && selectedBgTrack.kind === 'jukebox';
+    parentWin.__johnBgMusicDesired = wantJukebox;
     parentWin.__johnBgMusicVolume = bgMusicVolume;
     parentWin.__johnOnBgMusicStateChange = (status) => {
+      if (selectedBgTrack.kind !== 'jukebox') return;
       setBgMusicPlaying(Boolean(status?.playing));
       setBgMusicBlocked(Boolean(status?.blocked));
     };
     return () => {
       parentWin.__johnOnBgMusicStateChange = undefined;
     };
-  }, [bgMusicEnabled, bgMusicVolume]);
+  }, [bgMusicEnabled, bgMusicVolume, selectedBgTrack.kind]);
 
   useEffect(() => {
     if (!shouldMountBgMusicHost) return;
@@ -227,12 +238,82 @@ export default function App() {
   }, [shouldMountBgMusicHost]);
 
   useEffect(() => {
+    const audio = musicAudioRef.current;
+    if (!audio) return;
+    audio.volume = bgMusicVolume;
+
+    if (!bgMusicEnabled || selectedBgTrack.kind !== 'audio') {
+      if (!audio.paused) {
+        audio.pause();
+      }
+      if (selectedBgTrack.kind !== 'audio') {
+        audio.currentTime = 0;
+      }
+      return;
+    }
+
+    const wantSrc = selectedBgTrack.src || '';
+    if (wantSrc && audio.getAttribute('src') !== wantSrc) {
+      audio.setAttribute('src', wantSrc);
+      audio.load();
+    }
+
+    const onPlay = () => {
+      setBgMusicPlaying(true);
+      setBgMusicBlocked(false);
+    };
+    const onPause = () => {
+      setBgMusicPlaying(false);
+    };
+    audio.addEventListener('play', onPlay);
+    audio.addEventListener('pause', onPause);
+
+    if (audio.paused) {
+      void audio
+        .play()
+        .then(() => {
+          setBgMusicPlaying(true);
+          setBgMusicBlocked(false);
+        })
+        .catch(() => {
+          setBgMusicPlaying(false);
+          setBgMusicBlocked(true);
+        });
+    } else {
+      setBgMusicPlaying(true);
+      setBgMusicBlocked(false);
+    }
+
+    return () => {
+      audio.removeEventListener('play', onPlay);
+      audio.removeEventListener('pause', onPause);
+    };
+  }, [bgMusicEnabled, bgMusicVolume, selectedBgTrack.kind, selectedBgTrack.src]);
+
+  useEffect(() => {
     if (!bgMusicEnabled) {
       setBgMusicPlaying(false);
       setBgMusicBlocked(false);
       return;
     }
     const tryResume = () => {
+      if (selectedBgTrack.kind === 'audio') {
+        const audio = musicAudioRef.current;
+        if (!audio || !audio.paused) return;
+        audio.volume = bgMusicVolume;
+        void audio
+          .play()
+          .then(() => {
+            setBgMusicPlaying(true);
+            setBgMusicBlocked(false);
+          })
+          .catch(() => {
+            setBgMusicPlaying(false);
+            setBgMusicBlocked(true);
+          });
+        return;
+      }
+
       const hostWin = musicFrameRef.current?.contentWindow as BgMusicHostWindow | null;
       if (!hostWin?.__bgMusicGetStatus) return;
       const st = hostWin.__bgMusicGetStatus();
@@ -246,18 +327,42 @@ export default function App() {
       window.removeEventListener('pointerdown', tryResume, { capture: true });
       window.removeEventListener('keydown', tryResume, { capture: true });
     };
-  }, [bgMusicEnabled, bgMusicVolume]);
+  }, [bgMusicEnabled, bgMusicVolume, selectedBgTrack.kind]);
 
   const handleToggleBgMusic = useCallback(() => {
     const next = !bgMusicEnabled;
     const parentWin = window as BgMusicParentWindow;
-    parentWin.__johnBgMusicDesired = next;
+    parentWin.__johnBgMusicDesired = next && selectedBgTrack.kind === 'jukebox';
     parentWin.__johnBgMusicVolume = bgMusicVolume;
     setBgMusicEnabled(next);
     try {
       window.localStorage.setItem('john_bg_music_enabled', next ? '1' : '0');
     } catch {
       // ignore storage errors
+    }
+
+    if (selectedBgTrack.kind === 'audio') {
+      const audio = musicAudioRef.current;
+      if (next && audio) {
+        audio.volume = bgMusicVolume;
+        void audio
+          .play()
+          .then(() => {
+            setBgMusicPlaying(true);
+            setBgMusicBlocked(false);
+          })
+          .catch(() => {
+            setBgMusicPlaying(false);
+            setBgMusicBlocked(true);
+          });
+        toast(`background music enabled (${selectedBgTrack.label})`);
+      } else {
+        audio?.pause();
+        setBgMusicPlaying(false);
+        setBgMusicBlocked(false);
+        toast('background music turned off');
+      }
+      return;
     }
 
     const hostWin = musicFrameRef.current?.contentWindow as BgMusicHostWindow | null;
@@ -267,14 +372,14 @@ export default function App() {
         setBgMusicPlaying(status.playing);
         setBgMusicBlocked(status.blocked);
       }
-      toast('background music enabled');
+      toast(`background music enabled (${selectedBgTrack.label})`);
     } else {
       hostWin?.__bgMusicPause?.();
       setBgMusicPlaying(false);
       setBgMusicBlocked(false);
       toast('background music turned off');
     }
-  }, [bgMusicEnabled, bgMusicVolume, toast]);
+  }, [bgMusicEnabled, bgMusicVolume, selectedBgTrack.kind, selectedBgTrack.label, toast]);
 
   const handleChangeBgMusicVolume = useCallback((vol: number) => {
     const clamped = Math.max(0, Math.min(1, vol));
@@ -285,9 +390,76 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
+    if (musicAudioRef.current) {
+      musicAudioRef.current.volume = clamped;
+    }
     const hostWin = musicFrameRef.current?.contentWindow as BgMusicHostWindow | null;
     hostWin?.__bgMusicSetVolume?.(clamped);
   }, []);
+
+  const handleSelectBgMusicTrack = useCallback(
+    (nextTrackId: BgMusicTrackId) => {
+      if (nextTrackId === bgMusicTrack) return;
+      const nextTrack = getBgMusicTrack(nextTrackId);
+      setBgMusicTrack(nextTrack.id);
+      try {
+        window.localStorage.setItem('john_bg_music_track', nextTrack.id);
+      } catch {
+        // ignore storage errors
+      }
+
+      const parentWin = window as BgMusicParentWindow;
+      parentWin.__johnBgMusicDesired = bgMusicEnabled && nextTrack.kind === 'jukebox';
+      parentWin.__johnBgMusicVolume = bgMusicVolume;
+
+      const hostWin = musicFrameRef.current?.contentWindow as BgMusicHostWindow | null;
+      const audio = musicAudioRef.current;
+
+      if (nextTrack.kind === 'audio') {
+        hostWin?.__bgMusicPause?.();
+        if (audio) {
+          if (nextTrack.src && audio.getAttribute('src') !== nextTrack.src) {
+            audio.setAttribute('src', nextTrack.src);
+            audio.load();
+          }
+          audio.currentTime = 0;
+          audio.volume = bgMusicVolume;
+          if (bgMusicEnabled) {
+            void audio
+              .play()
+              .then(() => {
+                setBgMusicPlaying(true);
+                setBgMusicBlocked(false);
+              })
+              .catch(() => {
+                setBgMusicPlaying(false);
+                setBgMusicBlocked(true);
+              });
+          } else {
+            setBgMusicPlaying(false);
+            setBgMusicBlocked(false);
+          }
+        }
+      } else {
+        if (audio) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
+        setBgMusicPlaying(false);
+        setBgMusicBlocked(false);
+        if (bgMusicEnabled && hostWin?.__bgMusicPlay) {
+          const status = hostWin.__bgMusicPlay(bgMusicVolume);
+          if (status) {
+            setBgMusicPlaying(status.playing);
+            setBgMusicBlocked(status.blocked);
+          }
+        }
+      }
+
+      toast(`selected ${nextTrack.label}`);
+    },
+    [bgMusicEnabled, bgMusicTrack, bgMusicVolume, toast]
+  );
 
   const navigate = useCallback(
     (page: string, title: string, query = '') => {
@@ -498,7 +670,6 @@ export default function App() {
     setUser(null);
     setBookmarks([]);
     setNotifications([]);
-    setUnreadMail(0);
     toast('signed out');
     if (currentTab.page === 'admin') {
       navigate('home', 'home');
@@ -593,9 +764,11 @@ export default function App() {
       case 'periodic-table':
         return <PeriodicTableView onNavigate={navigate} />;
       case 'logic':
-        return <LogicView />;
+        return <LogicView pages={pages} onNavigate={navigate} />;
       case 'calculator':
-        return <CalculatorView />;
+        return <CalculatorView pages={pages} onNavigate={navigate} />;
+      case 'electrics':
+        return <ElectricsView pages={pages} onNavigate={navigate} />;
       case 'johnnowatch':
         return (
           <JohnnoWatchView
@@ -671,8 +844,10 @@ export default function App() {
             bgMusicPlaying={bgMusicPlaying}
             bgMusicBlocked={bgMusicBlocked}
             bgMusicVolume={bgMusicVolume}
+            bgMusicTrack={bgMusicTrack}
             onToggleBgMusic={handleToggleBgMusic}
             onChangeBgMusicVolume={handleChangeBgMusicVolume}
+            onSelectBgMusicTrack={handleSelectBgMusicTrack}
             onClearHistory={() => {
               setHistoryLog([]);
               toast('history cleared');
@@ -752,7 +927,6 @@ export default function App() {
       {menuOpen && (
         <MenuPopover
           user={user}
-          unreadMail={unreadMail}
           onNavigate={navigate}
           onOpenProposePage={() =>
             setSuggestDraft({
@@ -801,6 +975,14 @@ export default function App() {
           onToast={toast}
         />
       )}
+
+      <audio
+        ref={musicAudioRef}
+        src="/assets/aistudio/Chromatic_Mallet_Arcade__mp3cut.net__192d0193.mp3"
+        loop
+        preload="auto"
+        aria-hidden="true"
+      />
 
       {shouldMountBgMusicHost && (
         <iframe

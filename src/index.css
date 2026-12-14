@@ -371,6 +371,17 @@ body {
   gap: 16px;
 }
 
+.shortcut-pair {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.shortcut-pair .shortcut.shortcut-strip {
+  grid-column: auto;
+}
+
 .shortcut-strip-main {
   display: inline-flex;
   align-items: center;
@@ -3436,7 +3447,9 @@ body {
   .content-grid,
   .article-list,
   .logic-intro,
-  .logic-lesson-grid {
+  .logic-lesson-grid,
+  .shortcut-pair,
+  .electrics-grid {
     grid-template-columns: 1fr;
   }
   .logic-lesson-content {
@@ -3501,5 +3514,262 @@ body {
   }
   .home-search input {
     font-size: 15px;
+  }
+}
+
+/* ========================================================================= */
+/* ELECTRICS ENGINEERING LAB                                                 */
+/* ========================================================================= */
+.electrics-mod-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.electrics-mod-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid #d5dfbf;
+  background: #edf2df;
+  color: #24301f;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, transform 0.12s;
+}
+
+.electrics-mod-tab:hover {
+  border-color: #9bb959;
+  transform: translateY(-1px);
+}
+
+.electrics-mod-tab.is-active {
+  background: #252b24;
+  border-color: #252b24;
+  color: #f4f7ec;
+}
+
+.electrics-mod-code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b7720;
+}
+
+.electrics-mod-tab.is-active .electrics-mod-code {
+  color: var(--lime);
+}
+
+.electrics-mod-name {
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -0.2px;
+}
+
+.electrics-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: #252b24;
+  color: #eef4e1;
+  margin-bottom: 18px;
+}
+
+.electrics-banner-kicker {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lime);
+  text-transform: lowercase;
+  margin-bottom: 3px;
+}
+
+.electrics-banner h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  color: #ffffff;
+}
+
+.electrics-banner p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #b7c6a3;
+}
+
+.electrics-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.electrics-ref-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(198, 255, 53, 0.35);
+  background: rgba(198, 255, 53, 0.12);
+  color: var(--lime);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.electrics-ref-btn:hover {
+  background: rgba(198, 255, 53, 0.22);
+}
+
+.electrics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.electrics-slider-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.electrics-slider-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  align-items: center;
+  font-size: 13px;
+  color: #36422c;
+}
+
+.electrics-slider-row input[type='range'] {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: #6f9c14;
+  cursor: pointer;
+}
+
+.electrics-readout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.electrics-stat {
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: #edf3df;
+  border: 1px solid #d5e1bc;
+  display: grid;
+  gap: 4px;
+}
+
+.electrics-stat span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5b694c;
+}
+
+.electrics-stat strong {
+  font-size: 16px;
+  color: #1f281b;
+  font-variant-numeric: tabular-nums;
+}
+
+.electrics-stat.is-accent {
+  background: #252b24;
+  border-color: #252b24;
+}
+
+.electrics-stat.is-accent span {
+  color: #b7c8a1;
+}
+
+.electrics-stat.is-accent strong {
+  color: var(--lime);
+}
+
+.electrics-stat.is-fault {
+  background: #441f1c;
+  border-color: #7c352e;
+}
+
+.electrics-stat.is-fault span {
+  color: #f3b8b2;
+}
+
+.electrics-stat.is-fault strong {
+  color: #ff8c80;
+}
+
+.electrics-canvas-box {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid #354132;
+  background: #1e241d;
+}
+
+.electrics-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.electrics-load-list {
+  display: grid;
+  gap: 8px;
+}
+
+.electrics-load-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid #d3dec0;
+  background: #f2f6e9;
+  color: #46523b;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.electrics-load-item.is-on {
+  background: #252b24;
+  border-color: #252b24;
+  color: #f4f7eb;
+}
+
+.electrics-load-item.is-on strong {
+  color: var(--lime);
+}
+
+.electrics-footer-strip {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #ecf2de;
+  border: 1px solid #d4dfbe;
+  font-size: 13px;
+  color: #4e5d40;
+}
+
+@media (max-width: 860px) {
+  .electrics-mod-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .electrics-grid {
+    grid-template-columns: 1fr;
   }
 }

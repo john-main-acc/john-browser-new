@@ -9,7 +9,7 @@ export function SjenaruNotebookView() {
         height: '100%',
         minHeight: 0,
         border: 0,
-        background: '#eee9dc',
+        background: '#f5f7ef',
       }}
     />
   );

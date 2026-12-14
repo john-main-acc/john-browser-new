@@ -1,6 +1,11 @@
 // Preserved knowledge library and icons from john browser prototype
 import { calculusArticles } from './calculusArticles';
+import { chemistryMolecularArticles } from './chemistryMolecularArticles';
+import { electricsArticles } from './electricsArticles';
 import { engineeringArticles } from './engineeringArticles';
+import { logicCalculatorArticles } from './logicCalculatorArticles';
+import { mathFrontierArticles } from './mathFrontierArticles';
+import { nuclearRadiationArticles } from './nuclearRadiationArticles';
 import { physicsSubsetArticles } from './physicsSubsets';
 
 export interface SubjectMeta {
@@ -184,12 +189,16 @@ export const subjectInfo: Record<string, SubjectMeta> = {
         "explore all 118 elements, their atomic numbers, masses, categories, and properties"
       ],
       [
+        "how molecules are built",
+        "atomic orbitals, Lewis & resonance, hybridization, VSEPR shapes, molecular orbitals, polarity, chirality, and polymers"
+      ],
+      [
         "molecules",
         "water, hydronium, molecular shapes, and chemical formulas"
       ],
       [
         "mixtures and compounds",
-        "salt water, sucrose, lithium fluoride, and what formulas mean"
+        "salt water, sucrose, lithium fluoride, reaction energetics, catalysis, electrochemistry, and formulas"
       ]
     ]
   },
@@ -221,6 +230,14 @@ export const subjectInfo: Record<string, SubjectMeta> = {
       [
         "integrals and derivatives",
         "limits, differentiation rules, Riemann sums, Fundamental Theorem, substitution, and improper integrals"
+      ],
+      [
+        "riemann zeta & analytic number theory",
+        "Euler product, analytic continuation, the Riemann Hypothesis, prime music, zeta regularization, and Voronin universality"
+      ],
+      [
+        "topology, chaos & modern math",
+        "Euler characteristic, Lorenz chaos, fractals, Riemannian curvature, Nash equilibria, and Shannon entropy"
       ]
     ]
   },
@@ -267,6 +284,29 @@ export const subjectInfo: Record<string, SubjectMeta> = {
       [
         "johnny units",
         "convert johns, jewtons, and johnules"
+      ]
+    ]
+  },
+  "electrics": {
+    "title": "electrics",
+    "subtitle": "how electricity, electronics, AC power, transformers, motors, grids, and safety systems work",
+    "icon": "zap",
+    "sections": [
+      [
+        "dc circuits & components",
+        "how voltage, current, resistance, batteries, capacitors, and inductors work"
+      ],
+      [
+        "semiconductors & electronics",
+        "how diodes, rectifiers, LEDs, BJTs, MOSFETs, and CMOS logic work"
+      ],
+      [
+        "ac power & transformers",
+        "how AC waves, RMS, phasors, resonance, and transformers step and transfer power"
+      ],
+      [
+        "motors, grids & safety",
+        "how motors, generators, three-phase grids, breakers, earthing, and UPS inverters work"
       ]
     ]
   },
@@ -1807,7 +1847,12 @@ export const baseArticles: ArticleRecord[] = [
   },
   ...physicsSubsetArticles,
   ...calculusArticles,
-  ...engineeringArticles
+  ...engineeringArticles,
+  ...electricsArticles,
+  ...nuclearRadiationArticles,
+  ...chemistryMolecularArticles,
+  ...mathFrontierArticles,
+  ...logicCalculatorArticles
 ];
 
 export const periodicElements: PeriodicElement[] = [

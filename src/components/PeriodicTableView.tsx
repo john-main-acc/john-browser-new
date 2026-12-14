@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { periodicElements, type PeriodicElement } from '../../shared/knowledge';
+import { useLanguage } from '../utils/i18n';
 import { JohnIcon } from './Icons';
 import { LatexMath } from './Latex';
 
@@ -8,6 +9,7 @@ export function PeriodicTableView({
 }: {
   onNavigate: (page: string, title: string, query?: string) => void;
 }) {
+  const { t } = useLanguage();
   const [filter, setFilter] = useState('');
   const [selected, setSelected] = useState<PeriodicElement>(periodicElements[0]);
 
@@ -43,8 +45,8 @@ export function PeriodicTableView({
             <JohnIcon name="flask" size={22} />
           </div>
           <div>
-            <p className="eyebrow">chemistry reference</p>
-            <h1 className="page-title">periodic table</h1>
+            <p className="eyebrow">{t('shortcut.chemistry')}</p>
+            <h1 className="page-title">{t('app.periodicTable')}</h1>
             <p className="page-subtitle">
               all 118 elements, arranged by atomic number and group. select an element to inspect its properties.
             </p>

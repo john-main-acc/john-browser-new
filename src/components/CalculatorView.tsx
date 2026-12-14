@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import type { PageRecord } from '../../shared/types';
 import {
   type AngleMode,
   c,
@@ -24,10 +25,11 @@ import {
   polynomialToLatex,
   polySub,
 } from '../utils/polynomial';
+import { useLanguage } from '../utils/i18n';
 import { JohnIcon } from './Icons';
 import { LatexMath, LatexText } from './Latex';
 
-type CalcTab = 'scientific' | 'polynomials' | 'arguments' | 'bases' | 'units';
+type CalcTab = 'scientific' | 'polynomials' | 'arguments' | 'bases' | 'units' | 'guides';
 
 interface HistoryItem {
   id: number;
@@ -47,8 +49,19 @@ const COMMON_BASES = [
   { base: 36, label: '36 · max' },
 ];
 
-export function CalculatorView() {
+export function CalculatorView({
+  pages,
+  onNavigate,
+}: {
+  pages: PageRecord[];
+  onNavigate: (page: string, title: string, query?: string) => void;
+}) {
+  const { t } = useLanguage();
   const [tab, setTab] = useState<CalcTab>('scientific');
+  const calcArticles = useMemo(
+    () => pages.filter((a) => a.category.includes('calculator') && !a.id.startsWith('element-')),
+    [pages]
+  );
 
   // --- Scientific Calculator State ---
   const [expr, setExpr] = useState('sin(30) + sqrt(16)');
@@ -384,7 +397,7 @@ export function CalculatorView() {
           </div>
           <div>
             <p className="eyebrow">scientific workbench</p>
-            <h1 className="page-title">calculator</h1>
+            <h1 className="page-title">{t('app.calculator')}</h1>
             <p className="page-subtitle">
               scientific & complex arithmetic, polynomial solver, arguments, multi-base conversion, and johnny units.
             </p>
@@ -400,6 +413,7 @@ export function CalculatorView() {
             ['arguments', 'arguments & complex'],
             ['bases', 'base converter'],
             ['units', 'johnny units'],
+            ['guides', `reference guides (${calcArticles.length})`],
           ] as [CalcTab, string][]
         ).map(([id, label]) => (
           <button
@@ -1083,6 +1097,30 @@ export function CalculatorView() {
                 <LatexMath tex="1\text{ johnule} = 37\text{ J}" />
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'guides' && (
+        <div>
+          <p style={{ margin: '0 0 16px', color: '#566249', fontSize: 15 }}>
+            how modern calculators and numerical engines compute roots, IEEE 754 floating-point precision, CORDIC trigonometry, quadrature, and fast large-integer arithmetic.
+          </p>
+          <div className="article-list">
+            {calcArticles.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                className="article-card"
+                onClick={() => onNavigate('article', a.title, a.id)}
+              >
+                <div className="card-meta">
+                  {(a.categoryLabels?.length ? a.categoryLabels : a.category).join(' · ')}
+                </div>
+                <h3>{a.title}</h3>
+                <p><LatexText text={a.short} /></p>
+              </button>
+            ))}
           </div>
         </div>
       )}

@@ -66,3 +66,23 @@ export function toJohnDate(date: Date = new Date()): JohnDateInfo {
     formatted: `${weekday}, month ${month}, day ${day}`,
   };
 }
+
+function coerceDate(input: Date | number | string = new Date()): Date | null {
+  const d = input instanceof Date ? input : new Date(input);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+export function formatJohnDate(input: Date | number | string = new Date()): string {
+  const d = coerceDate(input);
+  if (!d) return '';
+  return toJohnDate(d).formatted;
+}
+
+export function formatJohnDateTime(input: Date | number | string = new Date()): string {
+  const d = coerceDate(input);
+  if (!d) return '';
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${toJohnDate(d).formatted} · ${hh}:${mm}`;
+}
+
