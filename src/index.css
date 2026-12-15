@@ -598,8 +598,16 @@ body {
   margin: 8px 0 17px;
 }
 
+.article-body ul {
+  list-style: disc;
+}
+
+.article-body ol {
+  list-style: decimal;
+}
+
 .article-body li {
-  margin: 5px 0;
+  margin: 6px 0;
 }
 
 .article-body code {

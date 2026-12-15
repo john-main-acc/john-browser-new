@@ -41,7 +41,18 @@ export const electricsArticles: ArticleRecord[] = [
 <li><b>Series path:</b> the exact same current flows through every component, while total voltage splits proportionally across their resistances ($V_k = V_{\text{total}}\frac{R_k}{R_{\text{total}}}$). One break opens the entire chain.</li>
 <li><b>Parallel branches:</b> every branch receives the full supply voltage across it, while current splits into independent paths. Home wall outlets are wired in parallel so unplugging a toaster never shuts off the fridge.</li>
 </ul>
-<div class="note">power takeaway: energy delivered per second is $P = V I = I^2 R$. doubling current quadruples heat waste in transmission wires—explaining why power lines transmit electricity at high voltage and low current.</div>`,
+<div class="note">power takeaway: energy delivered per second is $P = V I = I^2 R$. doubling current quadruples heat waste in transmission wires—explaining why power lines transmit electricity at high voltage and low current.</div>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$V$ (voltage / potential difference):</b> electric energy push per unit charge, measured in volts ($\text{1 V} = \text{1 J/C}$).</li>
+<li><b>$I$ (electric current):</b> rate of electric charge flowing past a wire cross-section, measured in amperes ($\text{1 A} = \text{1 C/s}$).</li>
+<li><b>$R$ (electrical resistance):</b> opposition to charge drift converting electric energy to heat, measured in ohms ($\Omega$).</li>
+<li><b>$P$ (electrical power):</b> rate of energy transfer or dissipation ($P = VI = I^2R = V^2/R$), measured in watts ($\text{W} = \text{J/s}$).</li>
+<li><b>$dQ/dt$ (charge flow rate):</b> derivative of electric charge $Q$ (coulombs) with respect to time $t$ (seconds).</li>
+<li><b>$\rho, L, A$ (material geometry):</b> conductor resistivity $\rho$ ($\Omega\cdot\text{m}$), wire length $L$ ($\text{m}$), and cross-sectional area $A$ ($\text{m}^2$).</li>
+<li><b>$\sum I_{\text{node}} = 0$ &amp; $\sum V_{\text{loop}} = 0$ (KCL &amp; KVL):</b> Kirchhoff's current conservation at every junction and voltage energy balance around every closed path.</li>
+<li><b>$R_{\text{series}}, R_{\text{parallel}}$ (equivalent combinations):</b> series resistances sum directly; parallel conductances ($1/R$) sum directly.</li>
+</ul>`,
     learn: [
       'Fundamental circuit laws: Ohm, KVL, KCL, and power',
       'How batteries, cells, and DC power supplies work',
@@ -91,7 +102,17 @@ export const electricsArticles: ArticleRecord[] = [
 <li><b>Parallel cells ($+$ to $+$, $-$ to $-$):</b> voltage stays the same while capacity (Ah) and maximum discharge current multiply.</li>
 <li><b>Rechargeables (Li-ion / LiFePO₄ / NiMH):</b> driving an external charger voltage slightly above $E_{\text{cell}}$ reverses the redox reaction, pushing lithium ions back into the graphite anode lattice for hundreds to thousands of cycles.</li>
 </ul>
-<div class="note">capacity rule: amp-hours ($\text{Ah}$) measure total charge ($1\text{ Ah} = 3600\text{ C}$), while watt-hours ($\text{Wh} = V\times\text{Ah}$) measure true stored energy.</div>`,
+<div class="note">capacity rule: amp-hours ($\text{Ah}$) measure total charge ($1\text{ Ah} = 3600\text{ C}$), while watt-hours ($\text{Wh} = V\times\text{Ah}$) measure true stored energy.</div>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$E_{\text{cell}}^\circ$ or $E_{\text{ocv}}$ (open-circuit cell voltage):</b> zero-load electrochemical potential difference between cathode and anode ($\text{V}$).</li>
+<li><b>$V_{\text{term}}$ (terminal voltage):</b> actual voltage available outside the battery terminals once current $I$ flows ($\text{V}$).</li>
+<li><b>$I$ (discharge/charge current):</b> external electron flow in amperes ($\text{A}$).</li>
+<li><b>$r_{\text{int}}$ (internal resistance):</b> combined ionic electrolyte drag and electrode/contact resistance inside the cell ($\Omega$), causing $I r_{\text{int}}$ sag.</li>
+<li><b>$\Delta G^\circ$ (standard Gibbs free energy change):</b> chemical driving energy available to perform electrical work ($\text{J/mol}$).</li>
+<li><b>$n$ (electron count):</b> moles of electrons transferred per mole of reaction; <b>$F$ (Faraday constant):</b> charge per mole of electrons ($\approx 96{,}485\text{ C/mol}$).</li>
+<li><b>$C_{\text{Ah}}, E_{\text{Wh}}, V_{\text{nom}}$ (pack ratings):</b> amp-hour charge capacity, watt-hour energy capacity, and nominal voltage.</li>
+</ul>`,
     learn: [
       'How voltage, current, and resistance work (the complete circuit)',
       'How inverters, chargers, and battery backup (UPS) systems work',
@@ -134,6 +155,16 @@ export const electricsArticles: ArticleRecord[] = [
 <li><b>DC blocking &amp; AC coupling:</b> once charged to steady DC, current stops flowing—yet high-frequency AC oscillations shuttle back and forth across the field, letting audio/RF signals cross amplifier stages without upsetting DC bias.</li>
 <li><b>Power supply smoothing &amp; decoupling:</b> electrolytic reservoir caps fill in rectifier dips at 100/120 Hz, while tiny $0.1\;\mu\text{F}$ ceramic caps parked right next to CPU pins supply nanosecond switching spikes before trace inductance chokes the voltage rail.</li>
 <li><b>Camera flashes &amp; defibrillators:</b> slowly sip energy from small batteries, then dump hundreds of amps in milliseconds.</li>
+</ul>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$C$ (capacitance):</b> charge stored per volt across the plates ($Q/V$), measured in farads ($\text{1 F} = \text{1 C/V}$).</li>
+<li><b>$Q$ (stored plate charge):</b> equal and opposite electric charge ($+Q$ and $-Q$ coulombs) separated across the dielectric.</li>
+<li><b>$V$ or $v_C(t)$ (plate voltage):</b> electric potential across the capacitor at time $t$ ($\text{V}$).</li>
+<li><b>$\varepsilon_0$ (vacuum permittivity):</b> fundamental electric constant $\approx 8.854 \times 10^{-12}\text{ F/m}$; <b>$\varepsilon_r$ (relative dielectric constant):</b> polarizing boost factor of the insulator.</li>
+<li><b>$A, d$ (geometry):</b> overlapping conductive plate area $A$ ($\text{m}^2$) divided by dielectric gap thickness $d$ ($\text{m}$).</li>
+<li><b>$i(t) = C\,\frac{dv}{dt}$ (dynamic current law):</b> instantaneous current proportional to how rapidly capacitor voltage changes.</li>
+<li><b>$W_E = \frac{1}{2}CV^2$ (electrostatic energy):</b> joules of energy stored in the gap electric field; <b>$\tau = RC$ (time constant):</b> seconds needed to change by $63.2\%$ ($1 - e^{-1}$).</li>
 </ul>`,
     learn: [
       'Reactive components, impedance, and RLC resonance',
@@ -176,6 +207,15 @@ export const electricsArticles: ArticleRecord[] = [
 <li><b>Buck &amp; boost DC-DC converters:</b> rapid MOSFET switches chop voltage into pulses, and an inductor averages current smoothly—stepping 12 V down to 3.3 V (or up to 24 V) at over $92\%$ efficiency.</li>
 <li><b>Electromagnets, relays, &amp; speakers:</b> current in a coil pulls an iron armature to snap high-current contacts shut, strikes doorbells, or vibrates speaker cones.</li>
 <li><b>Common-mode chokes:</b> ferrite beads and dual-wound coils pass steady power while choking high-frequency EMI noise on USB and mains cables.</li>
+</ul>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$L$ (self-inductance):</b> magnetic flux linkage per ampere ($N\Phi_B/I$), measured in henrys ($\text{1 H} = \text{1 Wb/A} = \text{1 V}\cdot\text{s/A}$).</li>
+<li><b>$v(t) = L\,\frac{di}{dt}$ (induced voltage law):</b> back-voltage opposing any change in current rate $di/dt$ per Lenz's law.</li>
+<li><b>$\mu_0, \mu_r$ (magnetic permeability):</b> vacuum permeability $4\pi\times 10^{-7}\text{ H/m}$ times the ferromagnetic core's relative permeability $\mu_r$.</li>
+<li><b>$N, A, \ell$ (coil geometry):</b> total wire turns $N$ (squared effect on $L$), core cross-sectional area $A$ ($\text{m}^2$), and magnetic path length $\ell$ ($\text{m}$).</li>
+<li><b>$B, \Phi_B$ (magnetic field &amp; flux):</b> magnetic flux density $B$ (teslas $\text{T}$) and total magnetic flux $\Phi_B = B A$ (webers $\text{Wb}$).</li>
+<li><b>$W_B = \frac{1}{2}LI^2$ (stored magnetic energy):</b> joules trapped in the surrounding magnetic field; <b>$X_L = 2\pi f L$ (inductive reactance):</b> AC opposition in ohms ($\Omega$).</li>
 </ul>`,
     learn: [
       "Faraday's law of induction and Lenz's law",
@@ -219,7 +259,17 @@ export const electricsArticles: ArticleRecord[] = [
 <h2>3. how light-emitting diodes (LEDs) shine</h2>
 <p>While ordinary silicon diodes waste crossing energy as crystal lattice vibrations (heat), compound semiconductors such as $\text{GaAs}$, $\text{AlGaInP}$, and $\text{InGaN}$ release the electron-hole recombination energy directly as a visible photon:</p>
 <div class="formula">\lambda = \frac{h c}{E_g} \approx \frac{1240\text{ eV}\cdot\text{nm}}{E_g}, \qquad R_{\text{limit}} = \frac{V_s - V_f}{I_{\text{LED}}}</div>
-<p>Red LEDs need only $\sim 1.8\text{–}2.0\text{ V}$ forward drop, whereas blue and white LEDs (blue chip + yellow phosphor) drop $\sim 3.0\text{–}3.4\text{ V}$. Because diode current shoots up exponentially above $V_f$, LEDs always need a series resistor or constant-current driver.</p>`,
+<p>Red LEDs need only $\sim 1.8\text{–}2.0\text{ V}$ forward drop, whereas blue and white LEDs (blue chip + yellow phosphor) drop $\sim 3.0\text{–}3.4\text{ V}$. Because diode current shoots up exponentially above $V_f$, LEDs always need a series resistor or constant-current driver.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$I, I_s$ (diode &amp; saturation current):</b> forward/reverse diode current $I$ ($\text{A}$) vs tiny thermally generated reverse leakage scale $I_s$ ($\sim 10^{-12}\text{ A}$).</li>
+<li><b>$V_D$ or $V$ (junction bias voltage):</b> voltage applied from p-type anode to n-type cathode ($\text{V}$).</li>
+<li><b>$n$ (ideality factor):</b> dimensionless crystal recombination factor typically between $1$ and $2$.</li>
+<li><b>$V_T = k_B T / q$ (thermal voltage):</b> Boltzmann constant $k_B$ times Kelvin temperature $T$ divided by electron charge $q$ ($\approx 25.85\text{ mV}$ at $300\text{ K}$).</li>
+<li><b>$E_{\text{photon}}, E_g$ (energy &amp; band gap):</b> emitted photon energy equaling the semiconductor energy gap $E_g$ (electronvolts $\text{eV}$).</li>
+<li><b>$h, c, \lambda$ (wave-photon link):</b> Planck constant $h$, speed of light $c$, and emitted light wavelength $\lambda$ ($\text{nm}$).</li>
+<li><b>$R_{\text{limit}}, V_s, V_f, I_{\text{LED}}$ (current limiter):</b> series resistor dropping excess supply voltage $V_s - V_f$ at target diode current $I_{\text{LED}}$.</li>
+</ul>`,
     learn: [
       'How transistors (BJT and MOSFET) amplify and switch',
       'How inverters, chargers, and battery backup (UPS) systems work',
@@ -262,7 +312,17 @@ export const electricsArticles: ArticleRecord[] = [
 <p>Modern power MOSFETs drop on-resistance $R_{DS(\text{on})}$ down to milliohms, switching hundreds of amps in motor controllers and phone chargers with tiny heat loss.</p>
 
 <h2>3. how billions of MOSFETs think: CMOS logic</h2>
-<p>Pairing an n-channel MOSFET at the bottom with a complementary p-channel MOSFET at the top creates a <b>CMOS inverter</b>: when input is LOW, the top switch connects output to $V_{DD}$ (1); when input is HIGH, the bottom switch pulls output to GND (0). Because one switch is always off in steady states, CMOS chips sip almost zero idle power—making multi-billion-transistor processors possible.</p>`,
+<p>Pairing an n-channel MOSFET at the bottom with a complementary p-channel MOSFET at the top creates a <b>CMOS inverter</b>: when input is LOW, the top switch connects output to $V_{DD}$ (1); when input is HIGH, the bottom switch pulls output to GND (0). Because one switch is always off in steady states, CMOS chips sip almost zero idle power—making multi-billion-transistor processors possible.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$I_C, I_B$ (BJT collector &amp; base current):</b> large output collector current driven proportionally by tiny input base current ($\text{A}$).</li>
+<li><b>$\beta$ (current gain $h_{FE}$):</b> dimensionless amplification ratio $I_C/I_B$ (typically $50\text{–}300$ for small-signal BJTs).</li>
+<li><b>$I_D$ (MOSFET drain current):</b> controlled channel current flowing from drain to source ($\text{A}$).</li>
+<li><b>$\mu_n C_{\text{ox}}$ (process transconductance):</b> electron mobility $\mu_n$ times gate-oxide capacitance per unit area $C_{\text{ox}}$ ($\text{A/V}^2$).</li>
+<li><b>$W / L$ (transistor sizing ratio):</b> channel width $W$ divided by channel length $L$ tuned by chip designers to scale current drive.</li>
+<li><b>$V_{GS}, V_{\text{th}}$ (gate-source &amp; threshold voltage):</b> insulated gate voltage needed to invert the channel above turn-on threshold $V_{\text{th}}$ ($\text{V}$).</li>
+<li><b>$R_{DS(\text{on})}, P_{\text{cond}}$ (switch conduction loss):</b> residual drain-source resistance when fully switched on ($\text{m}\Omega$), heating the switch as $I_D^2 R_{DS(\text{on})}$.</li>
+</ul>`,
     learn: [
       'How diodes, bridge rectifiers, and LEDs work',
       'Op-amp gain, Shannon–Hartley capacity, and Nyquist sampling',
@@ -305,7 +365,17 @@ export const electricsArticles: ArticleRecord[] = [
 <h2>3. real power, reactive power, and resonance</h2>
 <p>When current and voltage are shifted by angle $\varphi$, energy sloshes back and forth between the utility generator and reactive magnetic/electric fields without doing net work:</p>
 <div class="formula">P = V I \cos\varphi\;\text{(W)}, \qquad Q = V I \sin\varphi\;\text{(var)}, \qquad S = V I\;\text{(VA)}, \qquad f_0 = \frac{1}{2\pi\sqrt{LC}}</div>
-<p>Utilities penalize factories with poor <b>power factor ($\cos\varphi &lt; 0.9$)</b> because wasted sloshing current still heats grid cables. Adding shunt capacitors cancels motor inductance, bringing $\cos\varphi \to 1$—just as tuning $X_L = X_C$ in an $RLC$ loop creates sharp <b>resonance</b> at $f_0$ to pick out one radio station from thousands.</p>`,
+<p>Utilities penalize factories with poor <b>power factor ($\cos\varphi &lt; 0.9$)</b> because wasted sloshing current still heats grid cables. Adding shunt capacitors cancels motor inductance, bringing $\cos\varphi \to 1$—just as tuning $X_L = X_C$ in an $RLC$ loop creates sharp <b>resonance</b> at $f_0$ to pick out one radio station from thousands.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$v(t), V_m$ (instantaneous &amp; peak voltage):</b> sinusoidal AC voltage at time $t$ oscillating between $+V_m$ and $-V_m$ volts.</li>
+<li><b>$\omega = 2\pi f$ (angular frequency):</b> cycle rate in radians per second ($\text{rad/s}$), where $f$ is grid frequency in hertz ($\text{Hz}$).</li>
+<li><b>$V_{\text{rms}} = V_m / \sqrt{2}$ (effective heating voltage):</b> DC-equivalent voltage producing the same resistive heat.</li>
+<li><b>$Z = R + jX$ (complex impedance):</b> total AC opposition ($\Omega$), combining resistance $R$, inductive reactance $X_L = \omega L$, capacitive reactance $X_C = 1/(\omega C)$, and imaginary unit $j = \sqrt{-1}$.</li>
+<li><b>$\varphi, \cos\varphi$ (phase angle &amp; power factor):</b> lag/lead angle between voltage and current waves; $\cos\varphi = P/S$ measures usable active fraction.</li>
+<li><b>$P, Q, S$ (power triangle):</b> true work power $P$ ($\text{W}$), oscillating reactive power $Q$ ($\text{var}$), and apparent power $S = \sqrt{P^2+Q^2}$ ($\text{VA}$).</li>
+<li><b>$f_0 = \frac{1}{2\pi\sqrt{LC}}$ (resonant frequency):</b> point where $X_L = X_C$ cancels reactance completely.</li>
+</ul>`,
     learn: [
       'Reactive components, impedance, and RLC resonance',
       'How transformers step AC voltage up and down',
@@ -340,13 +410,23 @@ export const electricsArticles: ArticleRecord[] = [
 <p>Drawing current out of the secondary coil creates an opposing magnetic push (Lenz's law) that instantaneously pulls more current into the primary coil—automatic power matching with zero moving parts.</p>
 
 <h2>2. why transformers fail on pure DC</h2>
-<p>Hook a steady DC battery to a transformer primary: after the first split-second transient, flux stops changing ($d\phi/dt = 0$). Induced back EMF vanishes completely, leaving only the tiny copper wire resistance ($< 1\;\Omega$). Massive DC current surges, saturates the steel, and overheats the winding.</p>
+<p>Hook a steady DC battery to a transformer primary: after the first split-second transient, flux stops changing ($d\phi/dt = 0$). Induced back EMF vanishes completely, leaving only the tiny copper wire resistance ($\lt 1\;\Omega$). Massive DC current surges, saturates the steel, and overheats the winding.</p>
 
 <h2>3. inside real efficiency (95%–99%): laminations &amp; losses</h2>
 <ul>
 <li><b>Laminated cores combat eddy currents:</b> a solid iron block acts like a giant single-turn shorted coil, brewing swirling eddy currents that bake the core. Stacking thin insulated silicon-steel sheets perpendicular to current loops chokes eddy heating ($P_e \propto t^2$).</li>
 <li><b>Soft silicon steel cuts hysteresis:</b> flipping magnetic domains $100\text{–}120$ times a second wastes energy proportional to the $B$-$H$ loop area; adding ~3% silicon narrows the loop and boosts resistivity.</li>
 <li><b>Copper ($I^2R$) losses:</b> rise with load squared, so large grid transformers reach peak efficiency right where daily copper loss matches constant iron loss ($P_{cu} = P_i$).</li>
+</ul>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$E_{\text{rms}}, E_1, E_2$ (induced RMS EMFs):</b> alternating voltages induced across primary and secondary windings ($\text{V}$).</li>
+<li><b>$4.44$ (sinusoidal RMS factor):</b> numerical factor $2\pi / \sqrt{2} \approx 4.4429$ converting peak flux rate $\omega\Phi_m$ to RMS volts.</li>
+<li><b>$f$ (AC frequency):</b> mains frequency ($\text{Hz}$, e.g. $50$ or $60\text{ Hz}$); if $f = 0$ (DC), $E_{\text{rms}} = 0$.</li>
+<li><b>$N_1, N_2$ (coil turns):</b> number of copper loops wrapped on primary vs secondary winding; turns ratio $N_2/N_1$ scales voltage.</li>
+<li><b>$\Phi_m$ (peak core magnetic flux):</b> maximum magnetic flux $B_m A_{\text{core}}$ circulating inside the silicon-steel core ($\text{Wb}$).</li>
+<li><b>$V_1, V_2, I_1, I_2$ (terminal quantities):</b> primary/secondary voltages and currents obeying $V_1/V_2 = N_1/N_2 = I_2/I_1$ for ideal power transfer.</li>
+<li><b>$P_e, P_h, P_{cu}$ (loss components):</b> eddy-current loss (scales with lamination thickness $t^2$), hysteresis core loss, and winding copper $I^2R$ loss.</li>
 </ul>`,
     learn: [
       'Single-phase transformers: EMF equation, losses, and efficiency',
@@ -387,6 +467,15 @@ export const electricsArticles: ArticleRecord[] = [
 <ul>
 <li><b>3-phase AC induction motor (industrial workhorse):</b> three stator coil sets driven $120^\circ$ apart synthesize a smooth, brushless <b>rotating magnetic field (RMF)</b> circling at synchronous speed $N_s = 120f/P$. Sweeping flux induces huge currents inside shorted aluminum bars on a squirrel-cage rotor, dragging it slightly slower at slip $s = (N_s - N_r)/N_s \approx 2\text{–}5\%$.</li>
 <li><b>BLDC &amp; EV traction motors:</b> place permanent magnets on the spinning rotor and replace mechanical brushes with MOSFET inverters timed by Hall sensors or encoders—delivering silent, long-life torque in drones, fans, and electric cars.</li>
+</ul>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\mathbf{F} = I(\boldsymbol{\ell} \times \mathbf{B})$ (Lorentz conductor force):</b> sideways force ($\text{N}$) on wire length vector $\boldsymbol{\ell}$ ($\text{m}$) carrying current $I$ ($\text{A}$) through magnetic field $\mathbf{B}$ ($\text{T}$).</li>
+<li><b>$E_b = k_e \omega$ (back EMF):</b> opposing self-generated voltage ($\text{V}$) proportional to rotor angular speed $\omega$ ($\text{rad/s}$) and motor constant $k_e$.</li>
+<li><b>$V_{\text{supply}}, I_a, R_a$ (armature circuit):</b> applied voltage, armature current, and winding resistance limiting stall current to $V_{\text{supply}}/R_a$.</li>
+<li><b>$T \propto \Phi I_a$ (electromagnetic torque):</b> shaft twisting force ($\text{N}\cdot\text{m}$) driven by stator flux $\Phi$ and rotor current $I_a$.</li>
+<li><b>$N_s = 120f / P$ (synchronous RMF speed):</b> stator magnetic field speed in $\text{rpm}$ from supply frequency $f$ ($\text{Hz}$) and magnetic pole count $P$.</li>
+<li><b>$N_r, s$ (rotor speed &amp; slip):</b> actual shaft $\text{rpm}$ $N_r$ and fractional lag $s = (N_s - N_r)/N_s$ required to induce rotor current in induction motors.</li>
 </ul>`,
     learn: [
       'Electrical machines: DC generators, DC motors, and 3-phase induction RMF',
@@ -427,7 +516,15 @@ export const electricsArticles: ArticleRecord[] = [
 </ul>
 
 <h2>3. real-time grid frequency balancing</h2>
-<p>Unlike water pipes, an AC grid stores almost zero energy in mid-air: total turbine torque must match total nationwide customer load second by second. If demand suddenly jumps, generators slow down slightly (dropping grid frequency from $60.00\text{ Hz}$ to $59.95\text{ Hz}$), signaling automatic governor valves and grid batteries to inject power within milliseconds.</p>`,
+<p>Unlike water pipes, an AC grid stores almost zero energy in mid-air: total turbine torque must match total nationwide customer load second by second. If demand suddenly jumps, generators slow down slightly (dropping grid frequency from $60.00\text{ Hz}$ to $59.95\text{ Hz}$), signaling automatic governor valves and grid batteries to inject power within milliseconds.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$P_{3\phi}$ (balanced three-phase active power):</b> total useful power delivered across all three phases simultaneously ($\text{W}$).</li>
+<li><b>$\sqrt{3}$ (three-phase geometric factor):</b> $\approx 1.732$, arising from adding two $120^\circ$-separated phase voltages ($2\cos 30^\circ$) to get line-to-line voltage $V_L = \sqrt{3}V_{\text{phase}}$.</li>
+<li><b>$V_L, I_L$ (line voltage &amp; line current):</b> RMS voltage measured between any two phase conductors ($\text{V}$) and current flowing down each conductor ($\text{A}$).</li>
+<li><b>$\cos\varphi$ (load power factor):</b> fraction of apparent power doing real mechanical/thermal work ($0 \le \cos\varphi \le 1$).</li>
+<li><b>$P_{\text{line loss}} = 3 I_{\text{line}}^2 R_{\text{wire}}$ (wire heat waste):</b> total $I^2R$ loss summed over the 3 transmission wires; scaling $V_L$ up cuts $I_{\text{line}}$ proportionally and drops losses as $1/V_L^2$.</li>
+</ul>`,
     learn: [
       'AC three-phase power, transformers, and transmission lines',
       'How transformers step AC voltage up and down',
@@ -468,7 +565,15 @@ export const electricsArticles: ArticleRecord[] = [
 <p>Both live (phase) and return (neutral) wires pass together through a small toroidal sensing core. Normally $I_{\text{phase}} = I_{\text{neutral}}$ identically, so their magnetic fields cancel to zero. The instant even $30\text{ mA}$ leaks elsewhere (faulty toaster chassis or human touch to ground), net flux imbalance induces a signal in the sense winding that snaps power off in $\sim 20\text{–}30\text{ ms}$.</p>
 
 <h2>3. why earthing (grounding) is non-negotiable</h2>
-<p>Suppose a loose live wire touches a washing machine's steel cabinet. Without an earth wire, the machine sits quietly energized at $120\text{ V}$ or $230\text{ V}$ waiting for someone to touch it. With low-resistance <b>pipe or plate earthing</b> ($R_e &lt; 1\text{–}2\;\Omega$ to damp soil), fault current blasts straight down the green/yellow earth conductor, instantly tripping the MCB and clamping chassis touch voltage near zero.</p>`,
+<p>Suppose a loose live wire touches a washing machine's steel cabinet. Without an earth wire, the machine sits quietly energized at $120\text{ V}$ or $230\text{ V}$ waiting for someone to touch it. With low-resistance <b>pipe or plate earthing</b> ($R_e &lt; 1\text{–}2\;\Omega$ to damp soil), fault current blasts straight down the green/yellow earth conductor, instantly tripping the MCB and clamping chassis touch voltage near zero.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$V_{\text{touch}}$ (accessible chassis touch voltage):</b> voltage between grounded metal appliance casing and the floor ($\text{V}$), kept safe ($&lt; 25\text{–}50\text{ V}$) by low $R_{\text{earth}}$.</li>
+<li><b>$I_{\text{fault}}, R_{\text{earth}}$ (fault current &amp; earth resistance):</b> short-circuit current flowing to ground ($\text{A}$) through soil/electrode resistance ($\Omega$).</li>
+<li><b>$\Delta I_{\text{ELCB}} = |I_{\text{phase}} - I_{\text{neutral}}|$ (residual leakage current):</b> difference between outgoing live current and returning neutral current sensed by the toroidal core.</li>
+<li><b>$30\text{ mA}$ (human-safety trip threshold):</b> $0.03\text{ A}$ differential cutoff designed to trip before lethal cardiac fibrillation occurs.</li>
+<li><b>$I^2 t$ (fuse thermal energy integral):</b> melting energy threshold determining how quickly a sacrificial fuse element vaporizes cleanly.</li>
+</ul>`,
     learn: [
       'Electrical installations: LT switchgear, earthing, kWh billing, and battery backup',
       'How three-phase power grids and substations work',
@@ -509,7 +614,16 @@ export const electricsArticles: ArticleRecord[] = [
 </ul>
 
 <h2>3. standby vs online double-conversion UPS</h2>
-<p>A home <b>offline/standby UPS</b> passes wall mains directly to your PC and flips to battery inverter in $4\text{–}10\text{ ms}$ during blackouts (masked by your PC power supply's reservoir capacitors). Critical server racks and hospital life-support use an <b>online double-conversion UPS</b>: incoming AC continuously rectifies to DC to charge the battery bank while the inverter runs nonstop from that DC bus—giving literally <b>0 ms</b> switchover time and complete immunity from brownouts or surges.</p>`,
+<p>A home <b>offline/standby UPS</b> passes wall mains directly to your PC and flips to battery inverter in $4\text{–}10\text{ ms}$ during blackouts (masked by your PC power supply's reservoir capacitors). Critical server racks and hospital life-support use an <b>online double-conversion UPS</b>: incoming AC continuously rectifies to DC to charge the battery bank while the inverter runs nonstop from that DC bus—giving literally <b>0 ms</b> switchover time and complete immunity from brownouts or surges.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$C_{\text{Ah}}$ (required battery bank capacity):</b> minimum amp-hour rating needed to sustain the backup load ($\text{Ah}$).</li>
+<li><b>$P_{\text{load}}, t_{\text{hrs}}$ (load &amp; runtime):</b> total connected appliance wattage ($\text{W}$) multiplied by desired backup hours ($\text{h}$) giving required watt-hours.</li>
+<li><b>$V_{\text{DC}}$ (battery bus voltage):</b> nominal DC pack voltage feeding the H-bridge ($12\text{ V}, 24\text{ V}, 48\text{ V}$, etc.).</li>
+<li><b>$\eta_{\text{inv}}$ (inverter conversion efficiency):</b> fraction of DC power surviving switching and transformer losses (typically $0.85\text{–}0.95$).</li>
+<li><b>$\text{DoD}$ (Depth of Discharge):</b> usable fraction of total battery charge allowed before cutoff ($\sim 0.5$ lead-acid, $0.8\text{–}0.9$ $\text{LiFePO}_4$).</li>
+<li><b>$V_{\text{sine,rms}}, m_a$ (SPWM amplitude modulation index):</b> ratio $m_a \in (0,1]$ scaling synthesized RMS sine output voltage from the DC link voltage via $m_a V_{\text{DC}}/\sqrt{2}$.</li>
+</ul>`,
     learn: [
       'How batteries, cells, and DC power supplies work',
       'How transistors (BJT and MOSFET) amplify and switch',

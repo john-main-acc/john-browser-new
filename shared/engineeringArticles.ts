@@ -40,7 +40,24 @@ export const engineeringArticles: ArticleRecord[] = [
 \end{aligned}</div>
 <h2>electromagnetic waves and lorentz force</h2>
 <p>taking the curl of faraday's and ampère–maxwell's laws in vacuum ($\rho = 0$, $\mathbf{J} = \mathbf{0}$) yields a three-dimensional wave equation traveling at $c = 1/\sqrt{\mu_0\varepsilon_0} \approx 2.998 \times 10^8\text{ m/s}$, proving light itself is a transverse electromagnetic wave.</p>
-<p>paired with the lorentz force law $\mathbf{F} = q(\mathbf{E} + \mathbf{v} \times \mathbf{B})$, maxwell's equations form the complete classical foundation for radio, optics, motors, transformers, and photonics.</p>`,
+<p>paired with the lorentz force law $\mathbf{F} = q(\mathbf{E} + \mathbf{v} \times \mathbf{B})$, maxwell's equations form the complete classical foundation for radio, optics, motors, transformers, and photonics.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\nabla$ (del / nabla vector operator):</b> spatial derivative vector $\bigl(\frac{\partial}{\partial x}, \frac{\partial}{\partial y}, \frac{\partial}{\partial z}\bigr)$ with units $\text{m}^{-1}$; $\nabla \cdot$ measures outward <i>divergence</i> (source/sink strength) and $\nabla \times$ measures microscopic <i>curl</i> (rotation/circulation).</li>
+<li><b>$\mathbf{E}$ (electric field vector):</b> force per unit positive charge ($\text{N/C}$ or $\text{V/m}$) exerting electrostatic push on charges.</li>
+<li><b>$\mathbf{B}$ (magnetic flux density / B-field):</b> magnetic field vector measured in teslas ($\text{T} = \text{Wb/m}^2$), deflecting moving charges sideways.</li>
+<li><b>$\rho$ (electric volume charge density):</b> net electric charge packed per unit volume ($\text{C/m}^3$), acting as the source/sink of $\mathbf{E}$-field divergence.</li>
+<li><b>$Q_{\text{enc}}$ (enclosed net charge):</b> total electric charge inside closed Gaussian surface $S$ ($\text{C}$), equal to $\iiint \rho\,dV$.</li>
+<li><b>$\varepsilon_0$ (vacuum permittivity):</b> electric constant of free space ($\approx 8.854 \times 10^{-12}\text{ F/m}$ or $\text{C}^2/(\text{N}\cdot\text{m}^2)$), setting how strongly charge generates $\mathbf{E}$.</li>
+<li><b>$\mu_0$ (vacuum permeability):</b> magnetic constant of free space ($4\pi \times 10^{-7}\text{ N/A}^2$ or $\text{H/m}$), setting how strongly current generates $\mathbf{B}$.</li>
+<li><b>$\mathbf{J}$ (electric current density):</b> moving charge flow per unit cross-sectional area ($\text{A/m}^2$); <b>$I_{\text{enc}}$ (enclosed conduction current):</b> total amperes piercing open surface $\Sigma$ ($\text{A}$).</li>
+<li><b>$\partial/\partial t$ &amp; $d/dt$ (time derivatives):</b> partial rate of change with respect to time $t$ (seconds) at fixed space coordinates vs total time rate of global flux.</li>
+<li><b>$\oint_S \cdots \cdot d\mathbf{A}$ (closed surface flux integral):</b> sums outward field component across every tiny outward-normal patch $d\mathbf{A}$ on closed surface $S$.</li>
+<li><b>$\oint_{\partial\Sigma} \cdots \cdot d\boldsymbol{\ell}$ (closed loop line integral):</b> sums tangential field circulation around closed perimeter curve $\partial\Sigma$ along tiny path vectors $d\boldsymbol{\ell}$.</li>
+<li><b>$\Phi_E, \Phi_B$ (electric &amp; magnetic flux):</b> total surface integrals $\iint \mathbf{E}\cdot d\mathbf{A}$ ($\text{V}\cdot\text{m}$) and $\iint \mathbf{B}\cdot d\mathbf{A}$ ($\text{Wb}$).</li>
+<li><b>$\mu_0\varepsilon_0\,\partial\mathbf{E}/\partial t$ (Maxwell displacement current):</b> changing electric field acting magnetically like a real current to preserve charge continuity and create waves.</li>
+<li><b>$c = 1/\sqrt{\mu_0\varepsilon_0}$ (speed of light):</b> vacuum electromagnetic wave speed ($\approx 2.998\times 10^8\text{ m/s}$); paired with Lorentz force $\mathbf{F} = q(\mathbf{E}+\mathbf{v}\times\mathbf{B})$ acting on charge $q$ moving at velocity $\mathbf{v}$.</li>
+</ul>`,
     learn: ["Gauss's laws for electricity and magnetism", "Faraday's law of induction and Lenz's law", 'Electromagnetic wave equation and Poynting vector'],
     categoryLabels: ['physics', "maxwell's equations & electromagnetism"],
     isOfficial: true,
@@ -59,7 +76,17 @@ export const engineeringArticles: ArticleRecord[] = [
 <p>engineers exploit planar, cylindrical, and spherical gaussian surfaces to compute capacitor fringe limits, coaxial cable fields, and shielding enclosures directly.</p>
 <h2>no isolated magnetic monopoles</h2>
 <p>in contrast, magnetic flux density $\mathbf{B}$ always obeys $\nabla \cdot \mathbf{B} = 0$: slicing a bar magnet in half produces two smaller dipoles rather than separated north and south charges, ensuring magnetic field lines always close upon themselves.</p>
-<div class="note">design check: in finite-element magnetics, forcing $\nabla\cdot\mathbf{B}=0$ via a magnetic vector potential $\mathbf{B} = \nabla \times \mathbf{A}$ automatically satisfies gauss's magnetic law across every mesh cell.</div>`,
+<div class="note">design check: in finite-element magnetics, forcing $\nabla\cdot\mathbf{B}=0$ via a magnetic vector potential $\mathbf{B} = \nabla \times \mathbf{A}$ automatically satisfies gauss's magnetic law across every mesh cell.</div>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\oint_S$ (closed surface integral):</b> sums contributions over an entire watertight 3D boundary surface $S$ (e.g., sphere, box, cylinder).</li>
+<li><b>$\mathbf{E}, \mathbf{B}$ (electric &amp; magnetic fields):</b> field vectors in $\text{V/m}$ and $\text{T}$ evaluated everywhere on surface $S$.</li>
+<li><b>$d\mathbf{A}$ (outward area vector):</b> differential surface patch pointing perpendicular outward with magnitude $dA$ ($\text{m}^2$).</li>
+<li><b>$Q_{\text{enc}}, \rho$ (enclosed charge &amp; density):</b> net interior charge in coulombs ($\text{C}$) and volume density in $\text{C/m}^3$.</li>
+<li><b>$\varepsilon_0$ (vacuum permittivity):</b> constant $\approx 8.854\times 10^{-12}\text{ F/m}$ scaling charge to electric flux.</li>
+<li><b>$\nabla\cdot$ (divergence operator):</b> local outward flux per unit volume ($\partial_x F_x + \partial_y F_y + \partial_z F_z$); zero for $\mathbf{B}$ means no magnetic monopoles exist.</li>
+<li><b>$\mathbf{A}$ (magnetic vector potential):</b> auxiliary vector field ($\text{T}\cdot\text{m}$) whose curl automatically enforces zero magnetic divergence.</li>
+</ul>`,
     learn: ["Maxwell's equations (differential and integral forms)", 'Ampère–Maxwell law and displacement current', 'Fundamental circuit laws: Ohm, KVL, KCL, and power'],
     categoryLabels: ['physics', "maxwell's equations & electromagnetism"],
     isOfficial: true,
@@ -77,7 +104,16 @@ export const engineeringArticles: ArticleRecord[] = [
 <div class="formula">\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}, \qquad \Phi_B = \iint_\Sigma \mathbf{B}\cdot d\mathbf{A}</div>
 <h2>lenz's law and energy conservation</h2>
 <p>the negative sign encodes lenz's law: induced currents generate opposing magnetic fields that resist the original change in flux. without this opposition, a tiny perturbation would amplify endlessly and violate energy conservation.</p>
-<p>across an $N$-turn coil, $\mathcal{E} = -N\,d\Phi_B/dt$ governs electric alternators, induction cooktops, eddy-current braking, and step-up/step-down power transformers.</p>`,
+<p>across an $N$-turn coil, $\mathcal{E} = -N\,d\Phi_B/dt$ governs electric alternators, induction cooktops, eddy-current braking, and step-up/step-down power transformers.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\mathcal{E}$ (induced electromotive force / EMF):</b> total voltage pushed around the closed conducting path ($\text{V} = \text{J/C}$).</li>
+<li><b>$\oint \mathbf{E}\cdot d\boldsymbol{\ell}$ (loop circulation):</b> closed-loop integral of non-conservative electric field $\mathbf{E}$ along tiny path increments $d\boldsymbol{\ell}$.</li>
+<li><b>$-N$ (Lenz minus sign &amp; coil turns):</b> $N$ multiplies flux across stacked loops while the minus sign enforces Lenz opposition against flux change.</li>
+<li><b>$\Phi_B = \iint_\Sigma \mathbf{B}\cdot d\mathbf{A}$ (magnetic flux):</b> total magnetic field lines piercing surface $\Sigma$ spanning the loop, measured in webers ($\text{Wb} = \text{T}\cdot\text{m}^2$).</li>
+<li><b>$d\Phi_B/dt$ &amp; $\partial\mathbf{B}/\partial t$ (time rates of change):</b> how rapidly flux or magnetic field strength changes per second ($t$ in $\text{s}$).</li>
+<li><b>$\nabla \times \mathbf{E}$ (electric curl):</b> local rotational swirl of the electric field created wherever $\mathbf{B}$ changes in time.</li>
+</ul>`,
     learn: ["Maxwell's equations (differential and integral forms)", 'AC three-phase power, transformers, and transmission lines', 'Reactive components, impedance, and RLC resonance'],
     categoryLabels: ['physics', "maxwell's equations & electromagnetism"],
     isOfficial: true,
@@ -95,7 +131,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <div class="formula">I_d = \varepsilon_0 \frac{d\Phi_E}{dt}, \qquad \oint_{\partial \Sigma} \mathbf{B}\cdot d\boldsymbol{\ell} = \mu_0\left(I_{\text{enc}} + \varepsilon_0\frac{d\Phi_E}{dt}\right)</div>
 <h2>completing symmetry and continuity</h2>
 <p>inserting maxwell's displacement current term $\mu_0\varepsilon_0\,\partial\mathbf{E}/\partial t$ makes the divergence identically vanish whenever $\nabla\cdot\mathbf{E} = \rho/\varepsilon_0$. inside a parallel-plate capacitor, changing electric flux between the plates generates the exact same encircling magnetic field as the conduction current in the wire.</p>
-<p>even in vacuum with zero moving charges ($\mathbf{J} = \mathbf{0}$), changing $\mathbf{E}$ sustains $\mathbf{B}$ while changing $\mathbf{B}$ sustains $\mathbf{E}$.</p>`,
+<p>even in vacuum with zero moving charges ($\mathbf{J} = \mathbf{0}$), changing $\mathbf{E}$ sustains $\mathbf{B}$ while changing $\mathbf{B}$ sustains $\mathbf{E}$.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\nabla \times \mathbf{B}$ (magnetic curl):</b> rotational circulation density of magnetic flux density $\mathbf{B}$ around a point ($\text{T/m}$).</li>
+<li><b>$\mu_0$ (vacuum permeability):</b> free-space magnetic constant $4\pi\times 10^{-7}\text{ H/m}$.</li>
+<li><b>$\mathbf{J}, I_{\text{enc}}$ (conduction current density &amp; current):</b> moving physical charges ($\text{A/m}^2$ and $\text{A}$) threading loop $\partial\Sigma$.</li>
+<li><b>$I_d = \varepsilon_0\,\frac{d\Phi_E}{dt}$ (displacement current):</b> equivalent current ($\text{A}$) generated purely by changing electric flux $\Phi_E$ across an open gap (like a capacitor).</li>
+<li><b>$\varepsilon_0\,\frac{\partial\mathbf{E}}{\partial t}$ (local displacement current density):</b> vacuum permittivity times time rate of electric field change ($\text{A/m}^2$).</li>
+</ul>`,
     learn: ["Maxwell's equations (differential and integral forms)", 'Electromagnetic wave equation and Poynting vector', "Gauss's laws for electricity and magnetism"],
     categoryLabels: ['physics', "maxwell's equations & electromagnetism"],
     isOfficial: true,
@@ -113,7 +157,16 @@ export const engineeringArticles: ArticleRecord[] = [
 <div class="formula">\nabla^2\mathbf{E} - \frac{1}{c^2}\frac{\partial^2\mathbf{E}}{\partial t^2} = \mathbf{0}, \qquad c = \frac{1}{\sqrt{\mu_0\varepsilon_0}}, \qquad Z_0 = \sqrt{\frac{\mu_0}{\varepsilon_0}} \approx 377\;\Omega</div>
 <h2>energy flow via the poynting theorem</h2>
 <p>electromagnetic power radiates perpendicular to both $\mathbf{E}$ and $\mathbf{B}$ according to the poynting vector $\mathbf{S} = \mathbf{E} \times \mathbf{H} = (\mathbf{E}\times\mathbf{B})/\mu_0$ (measured in $\text{W/m}^2$). even DC batteries deliver energy to resistive loads through fields in the space surrounding wires rather than solely inside conductors.</p>
-<p>in dielectric or magnetic materials, replacing $\varepsilon_0 \to \varepsilon$ and $\mu_0 \to \mu$ yields the refractive index $n = \sqrt{\varepsilon_r\mu_r}$ governing fiber optics and RF antennas.</p>`,
+<p>in dielectric or magnetic materials, replacing $\varepsilon_0 \to \varepsilon$ and $\mu_0 \to \mu$ yields the refractive index $n = \sqrt{\varepsilon_r\mu_r}$ governing fiber optics and RF antennas.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\nabla^2$ (vector Laplacian):</b> spatial second-derivative operator $\frac{\partial^2}{\partial x^2}+\frac{\partial^2}{\partial y^2}+\frac{\partial^2}{\partial z^2}$ measuring local wave curvature.</li>
+<li><b>$\mathbf{E}, \mathbf{B}$ (transverse field vectors):</b> mutually perpendicular oscillating electric ($\text{V/m}$) and magnetic ($\text{T}$) wave fields.</li>
+<li><b>$\mu_0, \varepsilon_0, c$ (vacuum wave constants):</b> permeability and permittivity uniting into speed of light $c = 1/\sqrt{\mu_0\varepsilon_0}$.</li>
+<li><b>$Z_0 = \sqrt{\mu_0/\varepsilon_0}$ (impedance of free space):</b> universal ratio $|\mathbf{E}|/|\mathbf{H}| \approx 376.73\;\Omega$ governing radiation efficiency.</li>
+<li><b>$\mathbf{S} = \frac{1}{\mu_0}(\mathbf{E}\times\mathbf{B})$ (Poynting vector):</b> directional electromagnetic energy flux per unit area ($\text{W/m}^2$) via cross product $\times$.</li>
+<li><b>$n = \sqrt{\varepsilon_r\mu_r}$ (refractive index):</b> wave slow-down factor inside matter with relative constants $\varepsilon_r, \mu_r$.</li>
+</ul>`,
     learn: ["Maxwell's equations (differential and integral forms)", 'AC three-phase power, transformers, and transmission lines', 'Fourier transform, convolution, and decibel SNR'],
     categoryLabels: ['physics', "maxwell's equations & electromagnetism"],
     isOfficial: true,
@@ -136,7 +189,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>kirchhoff's laws as lumped limits of maxwell</h2>
 <p>whenever circuit dimensions remain far shorter than the signal wavelength, gauss continuity simplifies to kirchhoff's current law (KCL) at any node, and negligible loop magnetic induction reduces faraday's law to kirchhoff's voltage law (KVL) around any closed mesh:</p>
 <div class="formula">\sum_{k} I_k = 0 \quad \text{(KCL)}, \qquad \sum_{k} V_k = 0 \quad \text{(KVL)}, \qquad V_{\text{th}} = V_{\text{oc}}, \; R_{\text{th}} = \frac{V_{\text{oc}}}{I_{\text{sc}}}</div>
-<p>paired with thévenin and norton equivalents, nodal KCL/KVL linear systems solve complex resistor, amplifier, and power-distribution networks systematically.</p>`,
+<p>paired with thévenin and norton equivalents, nodal KCL/KVL linear systems solve complex resistor, amplifier, and power-distribution networks systematically.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$V$ (voltage / potential drop):</b> electrical energy difference per coulomb across an element ($\text{V} = \text{J/C}$).</li>
+<li><b>$I, I_k$ (branch currents):</b> electric charge flow rate in amperes ($\text{A} = \text{C/s}$), summing to zero at any junction ($\sum I_{\text{node}} = 0$).</li>
+<li><b>$R$ (resistance):</b> ohmic opposition $R = \rho L/A$ ($\Omega$), dropping voltage $V = IR$.</li>
+<li><b>$P$ (dissipated/delivered power):</b> energy conversion rate $P = IV = I^2R = V^2/R$ in watts ($\text{W}$).</li>
+<li><b>$V_{\text{th}}, R_{\text{th}}, V_{\text{oc}}, I_{\text{sc}}$ (Thévenin parameters):</b> equivalent single-source open-circuit voltage and ratio $V_{\text{oc}}/I_{\text{sc}}$ replacing a linear network.</li>
+</ul>`,
     learn: ['Reactive components, impedance, and RLC resonance', "Maxwell's equations (differential and integral forms)", 'Op-amp gain, Shannon–Hartley capacity, and Nyquist sampling'],
     categoryLabels: ['physics', 'electrical engineering'],
     isOfficial: true,
@@ -155,7 +216,16 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>sinusoidal phasor impedance and resonance</h2>
 <p>for steady AC drive at angular frequency $\omega = 2\pi f$ (electrical engineers denote $\sqrt{-1}$ by $j$), differential equations transform algebraically into complex impedance $Z = V/I$:</p>
 <div class="formula">Z_R = R, \qquad Z_C = \frac{1}{j\omega C}, \qquad Z_L = j\omega L, \qquad f_0 = \frac{1}{2\pi\sqrt{LC}}</div>
-<p>at the natural resonant frequency $f_0$, inductive and capacitive reactances cancel ($X_L + X_C = 0$), leaving purely real resistance $R$ with quality factor $Q = \frac{1}{R}\sqrt{L/C}$—the mechanism behind RF tuners, switch-mode converters, and bandpass filters.</p>`,
+<p>at the natural resonant frequency $f_0$, inductive and capacitive reactances cancel ($X_L + X_C = 0$), leaving purely real resistance $R$ with quality factor $Q = \frac{1}{R}\sqrt{L/C}$—the mechanism behind RF tuners, switch-mode converters, and bandpass filters.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$i, v, t$ (instantaneous current, voltage, time):</b> time-varying amperes ($\text{A}$), volts ($\text{V}$), and seconds ($\text{s}$).</li>
+<li><b>$C, L, R$ (passive element values):</b> capacitance in farads ($\text{F}$), inductance in henrys ($\text{H}$), and resistance in ohms ($\Omega$).</li>
+<li><b>$j = \sqrt{-1}$ (engineering imaginary unit):</b> denotes $90^\circ$ phase rotation in phasors (avoiding clash with current symbol $i$).</li>
+<li><b>$\omega = 2\pi f$ (angular frequency):</b> sinusoidal drive frequency in $\text{rad/s}$ from cyclic frequency $f$ ($\text{Hz}$).</li>
+<li><b>$Z(\omega)$ (complex impedance):</b> AC generalization of resistance ($\Omega$), combining $R$, $+j\omega L$, and $-j/(\omega C)$.</li>
+<li><b>$\omega_0 = 1/\sqrt{LC}, Q$ (resonance &amp; quality factor):</b> cancellation angular frequency ($\text{rad/s}$) and sharpness factor $Q = \frac{1}{R}\sqrt{L/C}$.</li>
+</ul>`,
     learn: ['Fundamental circuit laws: Ohm, KVL, KCL, and power', 'Mechanical vibrations, damped harmonic oscillators, and resonance', 'Laplace transform, transfer functions, and poles/zeros'],
     categoryLabels: ['physics', 'electrical engineering'],
     isOfficial: true,
@@ -173,7 +243,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <div class="formula">P_{3\phi} = \sqrt{3}\,V_L I_L \cos\varphi, \qquad S_{3\phi} = \sqrt{3}\,V_L I_L = \sqrt{P^2 + Q^2}</div>
 <p>raising grid transmission voltage via transformers drops current $I = P/(\sqrt{3}V\cos\varphi)$, slashing resistive line heating $I^2R_{\text{line}}$ quadratically.</p>
 <h2>transformers and telegrapher transmission lines</h2>
-<p>by faraday's law, an ideal coupled core enforces $V_1/V_2 = N_1/N_2 = I_2/I_1$. at microwave or high-speed PCB frequencies where trace lengths rival wavelengths, distributed inductance $L'$ and capacitance $C'$ obey the telegrapher wave impedance $Z_0 = \sqrt{L'/C'}$ and reflection coefficient $\Gamma = (Z_L - Z_0)/(Z_L + Z_0)$.</p>`,
+<p>by faraday's law, an ideal coupled core enforces $V_1/V_2 = N_1/N_2 = I_2/I_1$. at microwave or high-speed PCB frequencies where trace lengths rival wavelengths, distributed inductance $L'$ and capacitance $C'$ obey the telegrapher wave impedance $Z_0 = \sqrt{L'/C'}$ and reflection coefficient $\Gamma = (Z_L - Z_0)/(Z_L + Z_0)$.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$P_{3\phi}, Q, S_{3\phi}$ (AC power components):</b> three-phase active work ($\text{W}$), reactive sloshing ($\text{var}$), and apparent magnitude ($\text{VA}$).</li>
+<li><b>$\sqrt{3}, V_L, I_L, \cos\varphi$ (three-phase terms):</b> geometric phase factor $\approx 1.732$, line-to-line RMS voltage, line current, and phase power factor.</li>
+<li><b>$V_1/V_2 = N_1/N_2$ (transformer turns law):</b> primary-to-secondary voltage ratio fixed by winding turn counts $N_1, N_2$.</li>
+<li><b>$L', C', Z_0$ (transmission-line parameters):</b> per-unit-length inductance ($\text{H/m}$) and capacitance ($\text{F/m}$) yielding characteristic wave impedance $Z_0$ ($\Omega$).</li>
+<li><b>$\Gamma$ (reflection coefficient):</b> fraction of traveling wave reflected back when load $Z_L$ mismatches line $Z_0$.</li>
+</ul>`,
     learn: ["Faraday's law of induction and Lenz's law", 'Electromagnetic wave equation and Poynting vector', 'Fundamental circuit laws: Ohm, KVL, KCL, and power'],
     categoryLabels: ['physics', 'electrical engineering'],
     isOfficial: true,
@@ -192,7 +270,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>nyquist–shannon sampling and channel capacity</h2>
 <p>to reconstruct a bandlimited signal of maximum frequency $f_{\max}$ without aliasing, sampling rate $f_s$ must exceed the nyquist rate $2f_{\max}$. furthermore, claude shannon proved that thermal noise power $N$ limits error-free throughput across bandwidth $B$ (Hz) strictly to:</p>
 <div class="formula">f_s \gt 2f_{\max}, \qquad C = B \log_2\!\left(1 + \frac{S}{N}\right)\;\text{bits/s}</div>
-<p>together these three equations govern audio converters, sensors, Wi-Fi modulation, and deep-space telemetry.</p>`,
+<p>together these three equations govern audio converters, sensors, Wi-Fi modulation, and deep-space telemetry.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$G_{\text{inv}}, R_f, R_{\text{in}}, R_g$ (op-amp gain resistors):</b> inverting voltage gain $-R_f/R_{\text{in}}$ set strictly by external feedback resistor $R_f$ and input resistor $R_{\text{in}}$ ($\Omega$).</li>
+<li><b>$f_s, f_{\max}$ (sampling &amp; bandwidth limit):</b> ADC sample clock frequency ($\text{Hz}$) must equal or exceed Nyquist rate $2f_{\max}$ to prevent aliasing overlap.</li>
+<li><b>$C$ (Shannon channel capacity):</b> theoretical ceiling on error-free data throughput in bits per second ($\text{bits/s}$).</li>
+<li><b>$B$ (channel bandwidth):</b> usable analog frequency width of the link in hertz ($\text{Hz}$).</li>
+<li><b>$S / N$ (signal-to-noise power ratio):</b> dimensionless ratio of received carrier signal power $S$ ($\text{W}$) to additive thermal noise power $N$ ($\text{W}$).</li>
+</ul>`,
     learn: ['Fourier transform, convolution, and decibel SNR', 'PID feedback controller and closed-loop stability', 'Fundamental circuit laws: Ohm, KVL, KCL, and power'],
     categoryLabels: ['physics', 'electrical engineering'],
     isOfficial: true,
@@ -226,7 +312,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <li><b>copper ($I^2R$) loss $P_{cu} = x^2 P_{cu,\text{fl}}$:</b> scales with the square of fractional load $x = I_2/I_{2,\text{fl}}$ across primary and secondary winding resistances.</li>
 </ul>
 <div class="formula">\eta(x) = \frac{x\,S\cos\varphi}{x\,S\cos\varphi + P_i + x^2 P_{cu,\text{fl}}}, \qquad x_{\eta,\max} = \sqrt{\frac{P_i}{P_{cu,\text{fl}}}}</div>
-<p>voltage regulation $\%VR = \frac{E_2 - V_2}{E_2}\times 100 \approx \frac{I_2(R_{02}\cos\varphi \pm X_{02}\sin\varphi)}{E_2}\times 100$ gauges terminal droop between no-load and full-load ($+$ for lagging inductive loads, $-$ for leading capacitive loads).</p>`,
+<p>voltage regulation $\%VR = \frac{E_2 - V_2}{E_2}\times 100 \approx \frac{I_2(R_{02}\cos\varphi \pm X_{02}\sin\varphi)}{E_2}\times 100$ gauges terminal droop between no-load and full-load ($+$ for lagging inductive loads, $-$ for leading capacitive loads).</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$E, E_1, E_2$ (induced RMS EMFs):</b> no-load alternating winding voltages ($\text{V}$), linked via $4.44 = 2\pi/\sqrt{2}$ for sinusoidal flux.</li>
+<li><b>$f, N, \Phi_m$ (frequency, turns, peak flux):</b> AC frequency ($\text{Hz}$), winding turn count, and peak core flux ($\text{Wb}$).</li>
+<li><b>$\eta, x, S, \cos\varphi$ (efficiency terms):</b> fractional load $x = I_2/I_{2,\text{fl}}$, rated apparent VA $S$, and load power factor $\cos\varphi$.</li>
+<li><b>$P_i, P_{cu,\text{fl}}$ (loss buckets):</b> constant core iron loss $P_i = P_h + P_e$ ($\text{W}$) vs full-load copper winding $I^2R$ loss $P_{cu,\text{fl}}$ ($\text{W}$).</li>
+<li><b>$R_{02}, X_{02}, \%VR$ (equivalent secondary impedance):</b> referred winding resistance and leakage reactance governing terminal voltage droop.</li>
+</ul>`,
     learn: [
       'AC three-phase power, transformers, and transmission lines',
       'Electrical machines: DC generators, DC motors, and 3-phase induction RMF',
@@ -262,7 +356,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>three-phase induction motor and rotating magnetic field</h2>
 <p>supplying balanced $120^\circ$-spaced stator windings with three-phase AC creates a magnetic field of constant magnitude $1.5\,\Phi_m$ revolving smoothly at synchronous speed $N_s$:</p>
 <div class="formula">N_s = \frac{120 f}{P}\;\text{rpm}, \qquad s = \frac{N_s - N_r}{N_s}, \qquad f_r = s\,f</div>
-<p>an induction rotor cannot spin at exact $N_s$ because zero relative motion ($s = 0$) leaves zero induced rotor current and zero torque; under load, rotor speed $N_r = (1-s)N_s$ settles around $s \approx 2\%\text{–}5\%$, giving rugged, brush-free industrial drive.</p>`,
+<p>an induction rotor cannot spin at exact $N_s$ because zero relative motion ($s = 0$) leaves zero induced rotor current and zero torque; under load, rotor speed $N_r = (1-s)N_s$ settles around $s \approx 2\%\text{–}5\%$, giving rugged, brush-free industrial drive.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$E, \Phi, Z, N, P, A$ (DC EMF components):</b> armature voltage ($\text{V}$), flux per pole ($\text{Wb}$), total conductors $Z$, speed $N$ ($\text{rpm}$), pole count $P$, and parallel paths $A$ ($60$ converts $\text{rpm}$ to $\text{rps}$).</li>
+<li><b>$T_a, I_a, 0.159$ (armature torque):</b> shaft torque ($\text{N}\cdot\text{m}$) from $1/(2\pi) \approx 0.159$ times $\Phi Z I_a (P/A)$.</li>
+<li><b>$E_b, E_g, R_a, V$ (DC terminal law):</b> back EMF ($E_b$) or generated EMF ($E_g$), armature resistance ($\Omega$), and bus voltage ($\text{V}$).</li>
+<li><b>$N_s = 120f/P$ (synchronous speed):</b> rotating stator field $\text{rpm}$ from supply frequency $f$ ($\text{Hz}$) and poles $P$.</li>
+<li><b>$s, N_r, f_r = s f$ (slip &amp; rotor frequency):</b> fractional lag $(N_s - N_r)/N_s$ determining rotor speed $N_r$ and induced rotor frequency $f_r$.</li>
+</ul>`,
     learn: [
       'Single-phase transformers: EMF equation, losses, and efficiency',
       'AC three-phase power, transformers, and transmission lines',
@@ -304,7 +406,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>pipe earthing, plate earthing, and energy sizing</h2>
 <p>connecting metallic equipment enclosures to damp soil via thick galvanized or copper conductors (pipe or buried copper/GI plate earthing surrounded by alternating charcoal and salt moisture layers) provides an ultra-low-resistance return path so breaker faults clear instantly instead of electrifying chassis metalwork.</p>
 <div class="formula">E_{\text{day}} = \sum_{i} \frac{P_i\,t_i}{1000}\;\text{kWh}, \qquad \text{Battery Ah} \ge \frac{P_{\text{backup}}\cdot t_{\text{hours}}}{V_{\text{DC}}\cdot \eta_{\text{inv}}\cdot \text{DoD}}</div>
-<p>multiplying monthly kWh units by utility slab tariffs yields household energy bills directly, while derating lead-acid or LiFePO₄ packs by Depth of Discharge ($\text{DoD} \approx 0.5\text{–}0.85$) ensures reliable inverter autonomy.</p>`,
+<p>multiplying monthly kWh units by utility slab tariffs yields household energy bills directly, while derating lead-acid or LiFePO₄ packs by Depth of Discharge ($\text{DoD} \approx 0.5\text{–}0.85$) ensures reliable inverter autonomy.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$I_{\text{load}}, P, V, \cos\varphi$ (current sizing):</b> drawn line current ($\text{A}$) from real wattage $P$ ($\text{W}$), supply voltage $V$ ($\text{V}$), and power factor.</li>
+<li><b>$E_{\text{kWh}}, P_i, t_i$ (energy billing):</b> total kilowatt-hours summed over each appliance's power $P_i$ ($\text{W}$) times run hours $t_i$ ($\text{h}$), divided by $1000\text{ W/kW}$.</li>
+<li><b>$C_{\text{Ah}}, E_{\text{Wh}}, V_{\text{batt}}$ (battery sizing):</b> required amp-hour capacity from backup watt-hours divided by DC pack voltage.</li>
+<li><b>$\eta_{\text{inv}}, \text{DoD}$ (derating factors):</b> inverter efficiency ($\sim 0.85\text{–}0.95$) and allowed Depth of Discharge protecting cycle life.</li>
+<li><b>$\Delta I = |I_{\text{phase}} - I_{\text{neutral}}|$ (ELCB/RCCB trip):</b> fault leakage imbalance ($\ge 30\text{ mA}$) breaking circuit instantaneously.</li>
+</ul>`,
     learn: [
       'Fundamental circuit laws: Ohm, KVL, KCL, and power',
       'Single-phase transformers: EMF equation, losses, and efficiency',
@@ -331,7 +441,16 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>mohr's circle and principal yield checks</h2>
 <p>rotating a 2D stress element changes normal and shear stresses $(\sigma_x, \sigma_y, \tau_{xy})$ smoothly around mohr's circle, peaking at principal stresses $\sigma_{1,2}$ and maximum in-plane shear $\tau_{\max}$:</p>
 <div class="formula">\tau_{\max} = \sqrt{\left(\frac{\sigma_x-\sigma_y}{2}\right)^2 + \tau_{xy}^2}, \qquad \sigma_v = \sqrt{\sigma_1^2 - \sigma_1\sigma_2 + \sigma_2^2} \le \frac{\sigma_y}{\text{FS}}</div>
-<p>ductile structural design checks von mises stress $\sigma_v$ against yield strength $\sigma_y$ divided by an engineering factor of safety $\text{FS}$.</p>`,
+<p>ductile structural design checks von mises stress $\sigma_v$ against yield strength $\sigma_y$ divided by an engineering factor of safety $\text{FS}$.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\sigma, F, A$ (normal stress):</b> internal axial force $F$ ($\text{N}$) distributed over cross-sectional area $A$ ($\text{m}^2$), measured in pascals ($\text{Pa}$ or $\text{MPa}$).</li>
+<li><b>$\varepsilon, \Delta L, L_0$ (axial strain):</b> dimensionless fractional elongation $\Delta L / L_0$; transverse contraction obeys Poisson's ratio $\nu = -\varepsilon_{\text{lat}}/\varepsilon_{\text{axial}}$.</li>
+<li><b>$E, G$ (elastic &amp; shear moduli):</b> Young's tensile stiffness $E$ ($\text{Pa}$) and shear modulus $G = E/[2(1+\nu)]$ relating shear stress $\tau$ to shear angle $\gamma$.</li>
+<li><b>$\sigma_x, \sigma_y, \tau_{xy}$ (2D element stresses):</b> normal and shear components on a coordinate square before rotation.</li>
+<li><b>$\sigma_{1,2}, \tau_{\max}$ (principal &amp; max shear stresses):</b> extreme stresses on Mohr's circle where shear vanishes ($\sigma_{1,2}$).</li>
+<li><b>$\sigma_v, \sigma_y, \text{FS}$ (yield criterion):</b> equivalent von Mises distortion stress compared against yield strength $\sigma_y$ divided by Factor of Safety $\text{FS}$.</li>
+</ul>`,
     learn: ['Euler–Bernoulli beam bending and shear stress', 'Shaft torsion, Euler column buckling, and safety factors', 'Newton’s laws of motion'],
     categoryLabels: ['physics', 'mechanical & structural engineering'],
     isOfficial: true,
@@ -350,7 +469,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>fourth-order differential load-deflection chain</h2>
 <p>differentiating successively turns distributed load $q(x)$ into shear $V(x)$, bending moment $M(x)$, slope $\theta(x)$, and vertical deflection $w(x)$:</p>
 <div class="formula">\frac{dV}{dx}=-q(x), \qquad \frac{dM}{dx}=V(x), \qquad \delta_{\text{cantilever}} = \frac{PL^3}{3EI}, \qquad \delta_{\text{simply supported}} = \frac{PL^3}{48EI}</div>
-<p>transverse shear stress obeys jourawski's formula $\tau = VQ/(Ib)$, peaking along the web center.</p>`,
+<p>transverse shear stress obeys jourawski's formula $\tau = VQ/(Ib)$, peaking along the web center.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$E, I$ (flexural rigidity $EI$):</b> material Young's modulus $E$ ($\text{Pa}$) times second moment of area $I = \int y^2\,dA$ ($\text{m}^4$; $bh^3/12$ for rectangles).</li>
+<li><b>$w(x), q(x)$ (deflection &amp; load):</b> vertical beam sag $w$ ($\text{m}$) at coordinate $x$, driven by distributed force per unit length $q(x)$ ($\text{N/m}$).</li>
+<li><b>$M(x), V(x)$ (bending moment &amp; shear force):</b> internal torque couple ($\text{N}\cdot\text{m}$) and vertical shear cut force ($\text{N}$) obeying $dM/dx = V$.</li>
+<li><b>$\sigma, y$ (flexure stress):</b> axial tension/compression stress ($\text{Pa}$) varying linearly with distance $y$ from the neutral axis.</li>
+<li><b>$\tau, Q, b$ (Jourawski shear terms):</b> transverse shear stress ($\text{Pa}$) using first moment of outer area $Q$ ($\text{m}^3$) and web thickness $b$ ($\text{m}$).</li>
+</ul>`,
     learn: ["Stress, strain, Hooke's law, and Mohr's circle", 'Shaft torsion, Euler column buckling, and safety factors', 'Higher derivatives, concavity, and optimization'],
     categoryLabels: ['physics', 'mechanical & structural engineering'],
     isOfficial: true,
@@ -369,7 +496,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>euler column buckling</h2>
 <p>even far below material compressive crushing, long slender struts deflect laterally via an eigenvalue instability when axial load exceeds euler's critical threshold $P_{\text{cr}}$:</p>
 <div class="formula">P_{\text{cr}} = \frac{\pi^2 E I_{\min}}{(KL)^2}</div>
-<p>the effective length factor $K$ captures boundary constraints ($K=1$ pinned-pinned, $K=0.5$ fixed-fixed, $K=2$ free-fixed cantilever), making slenderness ratio $KL/r$ vital for truss struts and landing gear.</p>`,
+<p>the effective length factor $K$ captures boundary constraints ($K=1$ pinned-pinned, $K=0.5$ fixed-fixed, $K=2$ free-fixed cantilever), making slenderness ratio $KL/r$ vital for truss struts and landing gear.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\tau, T, r, J$ (shaft torsion):</b> twisting shear stress ($\text{Pa}$) from shaft torque $T$ ($\text{N}\cdot\text{m}$), radius $r$ ($\text{m}$), and polar moment of inertia $J = \frac{\pi}{2}(r_o^4-r_i^4)$ ($\text{m}^4$).</li>
+<li><b>$\theta$ or $\phi, L, G$ (twist angle):</b> total angular twist in radians across shaft length $L$ ($\text{m}$) and material shear modulus $G$ ($\text{Pa}$).</li>
+<li><b>$P_{\text{shaft}}, \omega, N$ (transmitted power):</b> mechanical power ($\text{W}$) equal to $T\omega = 2\pi N T/60$ at speed $N$ ($\text{rpm}$).</li>
+<li><b>$P_{\text{cr}}, E, I_{\min}$ (Euler buckling load):</b> critical compressive force ($\text{N}$) triggering lateral instability about the weakest cross-sectional axis $I_{\min}$.</li>
+<li><b>$K, L$ (effective buckling length):</b> end-fixity coefficient $K$ multiplying column length $L$ to match an equivalent pinned-pinned half-sine wave.</li>
+</ul>`,
     learn: ['Euler–Bernoulli beam bending and shear stress', "Stress, strain, Hooke's law, and Mohr's circle", 'Torque, inertia, damped vibrations, and natural resonance'],
     categoryLabels: ['physics', 'mechanical & structural engineering'],
     isOfficial: true,
@@ -388,7 +523,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>damped forced vibrations and resonance</h2>
 <p>suspensions, turbine blades, and seismic skyscrapers behave as mass-spring-damper systems characterized by undamped natural frequency $\omega_n$ and dimensionless damping ratio $\zeta$:</p>
 <div class="formula">\omega_n = \sqrt{\frac{k}{m}}, \qquad \zeta = \frac{c}{2\sqrt{mk}}, \qquad \frac{X}{F_0/k} = \frac{1}{\sqrt{(1 - r^2)^2 + (2\zeta r)^2}}</div>
-<p>here $r = \omega/\omega_n$. near $r \approx 1$ with low damping ($\zeta \ll 1$), oscillation amplitude peaks sharply at $\sim 1/(2\zeta)$, requiring tuned mass dampers or structural stiffening to prevent fatigue failure.</p>`,
+<p>here $r = \omega/\omega_n$. near $r \approx 1$ with low damping ($\zeta \ll 1$), oscillation amplitude peaks sharply at $\sim 1/(2\zeta)$, requiring tuned mass dampers or structural stiffening to prevent fatigue failure.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\boldsymbol{\tau}, I, \boldsymbol{\alpha}$ (rotational Newton law):</b> torque $\mathbf{r}\times\mathbf{F}$ ($\text{N}\cdot\text{m}$), moment of inertia $I = \int r^2\,dm$ ($\text{kg}\cdot\text{m}^2$), and angular acceleration ($\text{rad/s}^2$).</li>
+<li><b>$m, c, k$ (oscillator parameters):</b> moving mass ($\text{kg}$), viscous damping rate ($\text{N}\cdot\text{s/m}$), and spring stiffness ($\text{N/m}$).</li>
+<li><b>$x, \dot{x}, \ddot{x}$ (kinematic dots):</b> displacement ($\text{m}$), velocity $dx/dt$ ($\text{m/s}$), and acceleration $d^2x/dt^2$ ($\text{m/s}^2$).</li>
+<li><b>$F_0, \omega, t$ (harmonic drive):</b> forcing amplitude ($\text{N}$) oscillating at angular frequency $\omega$ ($\text{rad/s}$) over time $t$.</li>
+<li><b>$\omega_n = \sqrt{k/m}, \zeta, r$ (resonance ratios):</b> natural frequency ($\text{rad/s}$), damping ratio $\zeta = c/(2\sqrt{mk})$, and frequency ratio $r = \omega/\omega_n$.</li>
+</ul>`,
     learn: ['Reactive components, impedance, and RLC resonance', 'PID feedback controller and closed-loop stability', 'Newton’s laws of motion'],
     categoryLabels: ['physics', 'mechanical & structural engineering'],
     isOfficial: true,
@@ -411,7 +554,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>bernoulli's streamline energy balance</h2>
 <p>integrating euler's frictionless momentum equation along a streamline trades static pressure against kinetic energy and gravitational elevation:</p>
 <div class="formula">P + \frac{1}{2}\rho v^2 + \rho g z = P_0 \quad \text{(total stagnation pressure)}</div>
-<p>aircraft pitot tubes directly invert $P_0 - P = \frac{1}{2}\rho v^2$ to read indicated airspeed, while hydraulic engineers sum pump head minus friction head across pipe networks.</p>`,
+<p>aircraft pitot tubes directly invert $P_0 - P = \frac{1}{2}\rho v^2$ to read indicated airspeed, while hydraulic engineers sum pump head minus friction head across pipe networks.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\rho$ (fluid mass density):</b> fluid mass per unit volume ($\text{kg/m}^3$), constant for incompressible flows.</li>
+<li><b>$A_1, A_2, v_1, v_2$ (duct continuity):</b> cross-sectional areas ($\text{m}^2$) and flow velocities ($\text{m/s}$) keeping mass rate $\rho A v$ conserved.</li>
+<li><b>$P, P_0$ (static &amp; stagnation pressure):</b> isotropic fluid pressure ($\text{Pa}$) vs total pressure brought smoothly to rest ($P_0$).</li>
+<li><b>$\frac{1}{2}\rho v^2$ (dynamic pressure):</b> fluid kinetic energy density per unit volume ($\text{Pa} = \text{J/m}^3$).</li>
+<li><b>$\rho g z$ (hydrostatic elevation head):</b> gravitational potential energy density from gravity $g$ ($\text{m/s}^2$) and height $z$ ($\text{m}$).</li>
+</ul>`,
     learn: ['Navier–Stokes equations and Reynolds number', 'Darcy–Weisbach pipe loss, Poiseuille flow, lift, and drag', 'Tsiolkovsky rocket equation, lift/Mach number, and isentropic flow'],
     categoryLabels: ['physics', 'fluid dynamics & aerospace engineering'],
     isOfficial: true,
@@ -431,7 +582,16 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>the reynolds similarity number</h2>
 <p>nondimensionalizing navier–stokes highlights the ratio of inertial forces to viscous damping:</p>
 <div class="formula">\text{Re} = \frac{\rho u L}{\mu} = \frac{uL}{\nu}</div>
-<p>pipe flow stays orderly and laminar below $\text{Re} \approx 2300$, transitions unpredictably through $2300\text{–}4000$, and turns fully turbulent at higher $\text{Re}$, enabling wind-tunnel scale models to match full-size aircraft dynamics.</p>`,
+<p>pipe flow stays orderly and laminar below $\text{Re} \approx 2300$, transitions unpredictably through $2300\text{–}4000$, and turns fully turbulent at higher $\text{Re}$, enabling wind-tunnel scale models to match full-size aircraft dynamics.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\mathbf{u}, t, \rho$ (velocity field &amp; density):</b> 3D flow velocity vector $\mathbf{u}(x,y,z,t)$ ($\text{m/s}$) and fluid density ($\text{kg/m}^3$).</li>
+<li><b>$\partial\mathbf{u}/\partial t + (\mathbf{u}\cdot\nabla)\mathbf{u}$ (material derivative $D\mathbf{u}/Dt$):</b> local unsteadiness plus nonlinear convective acceleration as fluid enters faster/slower regions.</li>
+<li><b>$-\nabla p$ (pressure gradient force):</b> pushes fluid from high pressure toward low pressure ($\text{N/m}^3$).</li>
+<li><b>$\mu, \nu = \mu/\rho$ (dynamic &amp; kinematic viscosity):</b> fluid internal shear stickiness ($\text{Pa}\cdot\text{s}$) and diffusivity ($\text{m}^2/\text{s}$), smoothing gradients via $\mu\nabla^2\mathbf{u}$.</li>
+<li><b>$\mathbf{f}$ or $\rho\mathbf{g}$ (body force):</b> distributed external force per unit volume ($\text{N/m}^3$), typically gravity.</li>
+<li><b>$\text{Re} = \rho u L / \mu$ (Reynolds number):</b> dimensionless ratio of inertial momentum forces to viscous friction forces across characteristic scale $L$.</li>
+</ul>`,
     learn: ["Continuity equation and Bernoulli's energy principle", 'Darcy–Weisbach pipe loss, Poiseuille flow, lift, and drag', 'Multivariable calculus: partial derivatives, gradients, and multiple integrals'],
     categoryLabels: ['physics', 'fluid dynamics & aerospace engineering'],
     isOfficial: true,
@@ -451,7 +611,14 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>aerodynamic lift and drag equations</h2>
 <p>around wings, turbines, and vehicles, net surface pressure and shear forces decompose relative to incoming freestream wind into lift $F_L$ and drag $F_D$:</p>
 <div class="formula">F_L = \frac{1}{2}\rho v^2 S C_L, \qquad F_D = \frac{1}{2}\rho v^2 S C_D, \qquad C_D = C_{D,0} + \frac{C_L^2}{\pi e \text{AR}}</div>
-<p>high wing aspect ratio $\text{AR} = b^2/S$ cuts induced vortex drag—explaining long glider and airliner wingspans.</p>`,
+<p>high wing aspect ratio $\text{AR} = b^2/S$ cuts induced vortex drag—explaining long glider and airliner wingspans.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$h_f, f_D, L, D, g$ (Darcy–Weisbach head loss):</b> friction head drop ($\text{m}$) from Moody friction factor $f_D$, pipe length $L$, diameter $D$, velocity $v$, and gravity $g$.</li>
+<li><b>$Q_{\text{lam}}, R, \Delta P, \mu$ (Hagen–Poiseuille flow):</b> laminar volume rate ($\text{m}^3/\text{s}$) scaling with pipe radius $R^4$ under pressure drop $\Delta P$ across length $L$ and viscosity $\mu$.</li>
+<li><b>$F_L, F_D, C_L, C_D$ (aerodynamic forces):</b> lift and drag ($\text{N}$) scaling dynamic pressure $\frac{1}{2}\rho v^2$ over reference area $A$ or wing planform $S$.</li>
+<li><b>$C_{D,0}, e, \text{AR}$ (induced drag breakdown):</b> zero-lift parasitic drag $C_{D,0}$ plus lift-induced drag depending on Oswald efficiency $e$ and wing aspect ratio $\text{AR}=b^2/S$.</li>
+</ul>`,
     learn: ['Navier–Stokes equations and Reynolds number', 'Tsiolkovsky rocket equation, lift/Mach number, and isentropic flow', "Continuity equation and Bernoulli's energy principle"],
     categoryLabels: ['physics', 'fluid dynamics & aerospace engineering'],
     isOfficial: true,
@@ -471,7 +638,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>compressible flow, mach number, and nozzles</h2>
 <p>above $M = v/\sqrt{\gamma R T} \approx 0.3$, air density shifts appreciably. across shock-free adiabatic (isentropic) nozzles and supersonic inlets, stagnation temperature and pressure rise sharply:</p>
 <div class="formula">\frac{T_0}{T} = 1 + \frac{\gamma-1}{2}M^2, \qquad \frac{P_0}{P} = \left(1 + \frac{\gamma-1}{2}M^2\right)^{\frac{\gamma}{\gamma-1}}</div>
-<p>because $dA/A = (M^2 - 1)\,dv/v$, accelerating exhaust from subsonic ($M\lt 1$) past choked sonic throat ($M=1$) into supersonic thrust requires a converging-diverging de laval bell.</p>`,
+<p>because $dA/A = (M^2 - 1)\,dv/v$, accelerating exhaust from subsonic ($M\lt 1$) past choked sonic throat ($M=1$) into supersonic thrust requires a converging-diverging de laval bell.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\Delta v, v_e$ (velocity budget &amp; exhaust speed):</b> total rocket velocity change ($\text{m/s}$) driven by effective propellant exit speed $v_e = I_{\text{sp}} g_0$.</li>
+<li><b>$I_{\text{sp}}, g_0$ (specific impulse &amp; standard gravity):</b> propellant efficiency in seconds ($\text{s}$) scaled by $g_0 = 9.80665\text{ m/s}^2$.</li>
+<li><b>$m_0, m_f, \ln$ (mass ratio):</b> initial fueled mass divided by empty burnout mass inside the natural logarithm.</li>
+<li><b>$M = v / a$ (Mach number):</b> flow speed $v$ divided by local speed of sound $a = \sqrt{\gamma R T}$.</li>
+<li><b>$\gamma = c_p / c_v$ (heat-capacity ratio):</b> dimensionless gas constant ($\approx 1.4$ for air) linking stagnation $(T_0, P_0)$ to static $(T, P)$.</li>
+</ul>`,
     learn: ['Darcy–Weisbach pipe loss, Poiseuille flow, lift, and drag', "Continuity equation and Bernoulli's energy principle", 'First and second laws of thermodynamics, Carnot limit, and entropy'],
     categoryLabels: ['physics', 'fluid dynamics & aerospace engineering'],
     isOfficial: true,
@@ -494,7 +669,14 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>entropy and carnot efficiency ceiling</h2>
 <p>clausius entropy $dS = \delta Q_{\text{rev}}/T$ measures energy dispersal; real engines and chemical mixing always generate entropy ($\Delta S_{\text{univ}} \gt 0$). consequently, no cyclical power plant operating between kelvin temperatures $T_H$ and $T_C$ can beat the reversible carnot efficiency:</p>
 <div class="formula">\eta_{\text{Carnot}} = 1 - \frac{T_C}{T_H}, \qquad \text{COP}_{\text{refrigerator, max}} = \frac{T_C}{T_H - T_C}</div>
-<p>raising turbine inlet temperature $T_H$ via nickel superalloys and cooling condensers cleanly improves real steam and gas power cycles.</p>`,
+<p>raising turbine inlet temperature $T_H$ via nickel superalloys and cooling condensers cleanly improves real steam and gas power cycles.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$dU, \delta Q, \delta W$ (First Law):</b> exact internal energy change $U$ ($\text{J}$) vs path-dependent heat added $\delta Q$ and expansion work $\delta W = P\,dV$; $d$ marks state functions, $\delta$ marks process transfers.</li>
+<li><b>$dS, T$ (entropy &amp; absolute temperature):</b> entropy ($\text{J/K}$) obeying $dS \ge \delta Q/T$ where $T$ is strictly in kelvin ($\text{K}$).</li>
+<li><b>$\eta_{\text{Carnot}}, T_H, T_C$ (efficiency limit):</b> maximum possible work-to-heat ratio between hot source $T_H$ and cold sink $T_C$.</li>
+<li><b>$H = U + PV, \dot{m}, \dot{W}_s$ (steady-flow terms):</b> enthalpy ($\text{J}$), mass flow rate ($\text{kg/s}$), and turbine shaft power ($\text{W}$).</li>
+</ul>`,
     learn: ['Heat transfer: Fourier conduction, convection, and radiation', 'Ideal gas law, Van der Waals gas, and Gibbs free energy', 'Carnot efficiency & thermodynamics basics'],
     categoryLabels: ['physics', 'thermodynamics & chemical engineering'],
     isOfficial: true,
@@ -513,7 +695,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>newton cooling and thermal radiation</h2>
 <p>at solid-fluid interfaces, convective heat transfer coefficient $h$ summarizes boundary-layer flow speed, while in vacuum or high-temperature furnaces electromagnetic emission scales steeply with $T^4$ ($\sigma \approx 5.67 \times 10^{-8}\text{ W/m}^2\text{K}^4$):</p>
 <div class="formula">\dot{Q}_{\text{conv}} = hA(T_s - T_\infty), \qquad \dot{Q}_{\text{rad}} = \varepsilon \sigma A(T_s^4 - T_{\text{surr}}^4), \qquad R_{\text{total}} = \sum \frac{L_i}{k_i A} + \frac{1}{hA}</div>
-<p>thermal resistance circuits let chip designers and heat-exchanger engineers stack series layers effortlessly.</p>`,
+<p>thermal resistance circuits let chip designers and heat-exchanger engineers stack series layers effortlessly.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\mathbf{q}'', k, \nabla T$ (Fourier conduction):</b> heat flux vector ($\text{W/m}^2$) opposite temperature gradient $\nabla T$ ($\text{K/m}$) scaled by thermal conductivity $k$ ($\text{W/(m}\cdot\text{K)}$).</li>
+<li><b>$\alpha = k/(\rho c_p)$ (thermal diffusivity):</b> speed ($\text{m}^2/\text{s}$) at which temperature waves spread using density $\rho$ and specific heat $c_p$.</li>
+<li><b>$\dot{Q}, h, A, T_s, T_\infty$ (Newton convection):</b> heat transfer rate ($\text{W}$) via convection coefficient $h$ ($\text{W/(m}^2\cdot\text{K)}$), surface area $A$, and solid/fluid temperatures.</li>
+<li><b>$\varepsilon, \sigma, T_{\text{surr}}$ (radiation terms):</b> surface emissivity $\varepsilon \in [0,1]$, Stefan–Boltzmann constant $\sigma \approx 5.67\times 10^{-8}\text{ W/(m}^2\text{K}^4)$, and $T^4$ quartic emission.</li>
+<li><b>$R_{\text{total}}, L_i$ (thermal resistance):</b> series conductive slabs $L_i/(k_i A)$ plus convective film $1/(hA)$ ($\text{K/W}$).</li>
+</ul>`,
     learn: ['First and second laws of thermodynamics, Carnot limit, and entropy', "Fick's laws of diffusion, Arrhenius kinetics, and mass balance", 'Ideal gas law, Van der Waals gas, and Gibbs free energy'],
     categoryLabels: ['physics', 'thermodynamics & chemical engineering'],
     isOfficial: true,
@@ -532,7 +722,14 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>gibbs free energy and equilibrium constant</h2>
 <p>in chemical process engineering, spontaneity balances enthalpy change $\Delta H$ against temperature-weighted entropy gain $T\Delta S$, tying standard free energy directly to equilibrium ratio $K_{\text{eq}}$:</p>
 <div class="formula">\Delta G = \Delta H - T\Delta S, \qquad \Delta G^\circ = -RT\ln K_{\text{eq}}</div>
-<p>endothermic reactions ($\Delta H \gt 0$) can still turn favorable above $T \gt \Delta H/\Delta S$ whenever products gain sufficient entropy.</p>`,
+<p>endothermic reactions ($\Delta H \gt 0$) can still turn favorable above $T \gt \Delta H/\Delta S$ whenever products gain sufficient entropy.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$P, V, n, T, R$ (Ideal Gas Law):</b> pressure ($\text{Pa}$), volume ($\text{m}^3$), moles $n$ ($\text{mol}$), Kelvin temperature ($\text{K}$), and universal gas constant $R \approx 8.314\text{ J/(mol}\cdot\text{K)}$.</li>
+<li><b>$a, b, V_m = V/n$ (Van der Waals corrections):</b> $a$ adjusts pressure for intermolecular attraction ($\text{Pa}\cdot\text{m}^6/\text{mol}^2$); $b$ subtracts hard-sphere excluded molecular volume ($\text{m}^3/\text{mol}$).</li>
+<li><b>$\Delta G, \Delta H, \Delta S$ (Gibbs equation):</b> free energy available for non-expansion work ($\text{J}$), enthalpy heat change $\Delta H$, and $T$-scaled entropy change $T\Delta S$.</li>
+<li><b>$K_{\text{eq}}$ (equilibrium constant):</b> ratio of product-to-reactant activities linked exponentially via $\Delta G^\circ = -RT\ln K_{\text{eq}}$.</li>
+</ul>`,
     learn: ["Fick's laws of diffusion, Arrhenius kinetics, and mass balance", 'First and second laws of thermodynamics, Carnot limit, and entropy', 'Heat transfer: Fourier conduction, convection, and radiation'],
     categoryLabels: ['physics', 'thermodynamics & chemical engineering'],
     isOfficial: true,
@@ -551,7 +748,14 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>arrhenius kinetics and reactor mass balance</h2>
 <p>chemical reaction rate constants scale steeply with temperature once thermal collisions clear activation energy barrier $E_a$:</p>
 <div class="formula">k(T) = A \exp\!\left(-\frac{E_a}{RT}\right), \qquad \frac{d(V C_A)}{dt} = F_0 C_{A0} - F C_A + V r_A</div>
-<p>pairing species conservation with arrhenius heat release prevents thermal runaway in continuous stirred-tank (CSTR) and packed-bed catalytic reactors.</p>`,
+<p>pairing species conservation with arrhenius heat release prevents thermal runaway in continuous stirred-tank (CSTR) and packed-bed catalytic reactors.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$J$ or $\mathbf{J}, D, \nabla C$ (Fick diffusion):</b> molar diffusive flux ($\text{mol/(m}^2\cdot\text{s)}$) driven down concentration gradient $\nabla C$ ($\text{mol/m}^4$) by diffusivity $D$ ($\text{m}^2/\text{s}$).</li>
+<li><b>$\partial C/\partial t = D\nabla^2 C$ (Fick's second law):</b> transient concentration evolution smoothed by spatial Laplacian curvature $\nabla^2 C$.</li>
+<li><b>$k(T), A, E_a$ (Arrhenius kinetics):</b> reaction rate constant at Kelvin temperature $T$, collision pre-exponential factor $A$, and activation energy barrier $E_a$ ($\text{J/mol}$).</li>
+<li><b>$V, F_0, F, r_A$ (reactor balance):</b> reactor volume ($\text{m}^3$), inlet/outlet volumetric flow rates ($\text{m}^3/\text{s}$), and reaction generation rate $r_A$.</li>
+</ul>`,
     learn: ['Ideal gas law, Van der Waals gas, and Gibbs free energy', 'Heat transfer: Fourier conduction, convection, and radiation', 'First and second laws of thermodynamics, Carnot limit, and entropy'],
     categoryLabels: ['physics', 'thermodynamics & chemical engineering'],
     isOfficial: true,
@@ -577,7 +781,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <li><b>derivative ($K_d$):</b> reacts to error slope to brake approaching overshoot and boost closed-loop damping.</li>
 </ul>
 <h2>closed-loop sensitivity and margin</h2>
-<p>connecting controller $C(s)$ to plant $G(s)$ forms the closed-loop transfer ratio $T(s) = C(s)G(s)/(1 + C(s)G(s))$, requiring positive gain and phase margins so feedback stabilizes disturbances instead of oscillating wildly.</p>`,
+<p>connecting controller $C(s)$ to plant $G(s)$ forms the closed-loop transfer ratio $T(s) = C(s)G(s)/(1 + C(s)G(s))$, requiring positive gain and phase margins so feedback stabilizes disturbances instead of oscillating wildly.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$u(t)$ (control output):</b> actuator command signal (motor voltage, valve opening, heater duty) computed at time $t$.</li>
+<li><b>$e(t) = r(t) - y(t)$ (tracking error):</b> setpoint target $r(t)$ minus live sensor measurement $y(t)$.</li>
+<li><b>$K_p, K_i, K_d$ (PID tuning gains):</b> proportional present stiffness, integral steady-state bias eraser, and derivative damping brake.</li>
+<li><b>$\int_0^t e(\tau)\,d\tau$ &amp; $de/dt$ (error memory &amp; trend):</b> cumulative past error (using dummy variable $\tau$) and instantaneous error rate of change.</li>
+<li><b>$C(s), G(s), T(s)$ (Laplace transfer blocks):</b> controller, physical plant, and closed-loop transfer functions in complex frequency $s$.</li>
+</ul>`,
     learn: ['Laplace transform, transfer functions, and poles/zeros', 'State-space equations and linear-quadratic control', 'Torque, inertia, damped vibrations, and natural resonance'],
     categoryLabels: ['physics', 'control systems & signal engineering'],
     isOfficial: true,
@@ -596,7 +808,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>poles, zeros, and stability</h2>
 <p>setting initial conditions to zero yields the linear system transfer ratio $G(s) = N(s)/D(s)$. roots of $D(s) = 0$ are poles $p_k = \sigma_k + j\omega_k$, generating natural modes $e^{\sigma_k t}\cos(\omega_k t)$:</p>
 <div class="formula">\text{BIBO stable} \iff \operatorname{Re}(p_k) \lt 0 \;\;\forall k</div>
-<p>evaluating $G(j\omega)$ directly produces bode magnitude and phase plots used to tune amplifiers and aircraft autopilots.</p>`,
+<p>evaluating $G(j\omega)$ directly produces bode magnitude and phase plots used to tune amplifiers and aircraft autopilots.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$s = \sigma + j\omega$ (complex frequency):</b> real exponential decay/growth rate $\sigma$ plus sinusoidal angular oscillation $\omega$ ($\text{rad/s}$).</li>
+<li><b>$F(s) = \mathcal{L}\{f(t)\}$ (Laplace transform):</b> integrates $f(t)e^{-st}$ over $t \in [0,\infty)$ to turn calculus into polynomials in $s$.</li>
+<li><b>$Y(s), U(s), G(s)$ (transfer function):</b> ratio of output transform $Y(s)$ to input transform $U(s)$ with zero initial energy.</li>
+<li><b>$b_m \dots b_0$ &amp; $a_{n-1} \dots a_0$ (polynomial coefficients):</b> physical component parameters setting numerator roots (zeros) and denominator roots (poles $p_k$).</li>
+<li><b>$\operatorname{Re}(p_k) \lt 0$ (stability criterion):</b> guarantees all transient $e^{\sigma_k t}$ modes decay rather than blow up.</li>
+</ul>`,
     learn: ['PID feedback controller and closed-loop stability', 'State-space equations and linear-quadratic control', 'Fourier transform, convolution, and decibel SNR'],
     categoryLabels: ['physics', 'control systems & signal engineering'],
     isOfficial: true,
@@ -615,7 +835,15 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>controllability and optimal lqr feedback</h2>
 <p>a system is controllable if matrix $\mathcal{C} = [B\;\;AB\;\;\cdots\;\;A^{n-1}B]$ has full rank $n$. under linear-quadratic regulation (LQR), choosing $\mathbf{u} = -K\mathbf{x}$ minimizes state error plus actuator energy via the algebraic riccati matrix $P$:</p>
 <div class="formula">J = \int_0^\infty \left(\mathbf{x}^T Q\mathbf{x} + \mathbf{u}^T R\mathbf{u}\right)dt, \qquad K = R^{-1}B^T P</div>
-<p>coupled with the kalman state observer, LQR stabilizes rockets, inverted pendulums, and autonomous quadrotors smoothly.</p>`,
+<p>coupled with the kalman state observer, LQR stabilizes rockets, inverted pendulums, and autonomous quadrotors smoothly.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$\mathbf{x}, \dot{\mathbf{x}}$ (state vector &amp; rate):</b> $n$-dimensional vector of internal physical variables (position, velocity, angle) and its time derivative $d\mathbf{x}/dt$.</li>
+<li><b>$\mathbf{u}, \mathbf{y}$ (input &amp; output vectors):</b> $m$ actuator control channels $\mathbf{u}$ and $p$ sensor outputs $\mathbf{y}$.</li>
+<li><b>$A, B, C, D$ (state-space matrices):</b> $A$ couples internal dynamics, $B$ maps actuators to states, $C$ maps states to sensors, and $D$ is direct feedthrough.</li>
+<li><b>$K$ (state-feedback gain matrix):</b> computes optimal control $\mathbf{u} = -K\mathbf{x}$ shifting eigenvalues of $(A - BK)$.</li>
+<li><b>$Q, R, P, J$ (LQR cost terms):</b> state-error penalty $Q$, actuator-effort penalty $R$, quadratic cost integral $J$, and Riccati solution matrix $P$.</li>
+</ul>`,
     learn: ['Laplace transform, transfer functions, and poles/zeros', 'PID feedback controller and closed-loop stability', 'Vectors and dot products'],
     categoryLabels: ['physics', 'control systems & signal engineering'],
     isOfficial: true,
@@ -634,7 +862,14 @@ export const engineeringArticles: ArticleRecord[] = [
 <h2>parseval energy and decibels</h2>
 <p>total waveform energy equals total spectral power across frequencies by parseval's identity. communications and acoustics measure power gain and signal-to-noise ratios logarithmically in decibels:</p>
 <div class="formula">\int_{-\infty}^{\infty}|f(t)|^2\,dt = \frac{1}{2\pi}\int_{-\infty}^{\infty}|\hat{f}(\omega)|^2\,d\omega, \qquad G_{\text{dB}} = 10\log_{10}\!\left(\frac{P_{\text{out}}}{P_{\text{in}}}\right) = 20\log_{10}\!\left(\frac{V_{\text{out}}}{V_{\text{in}}}\right)</div>
-<p>doubling power adds roughly $3\text{ dB}$, while multiplying power by $1000$ equals $+30\text{ dB}$ cleanly.</p>`,
+<p>doubling power adds roughly $3\text{ dB}$, while multiplying power by $1000$ equals $+30\text{ dB}$ cleanly.</p>
+<h2>bare components breakdown</h2>
+<ul>
+<li><b>$f(t), \hat{f}(\omega)$ (time-frequency Fourier pair):</b> time waveform $f(t)$ decomposed via $e^{-j\omega t}$ into complex spectrum $\hat{f}(\omega)$ at angular frequency $\omega$ ($\text{rad/s}$).</li>
+<li><b>$(f * g)(t), \tau$ (convolution integral):</b> sliding overlap integral combining signal $f(\tau)$ with shifted impulse response $g(t-\tau)$ over dummy lag $\tau$.</li>
+<li><b>$\frac{1}{2\pi}$ (Parseval scaling factor):</b> normalizes energy density when integrating over angular frequency $\omega$ ($\text{rad/s}$) instead of cyclic $f$ ($\text{Hz}$).</li>
+<li><b>$\text{SNR}_{\text{dB}}, P_s, P_n$ (decibel ratio):</b> ten times base-10 logarithm of signal power $P_s$ over noise power $P_n$ ($20\log_{10}$ for voltage ratios since $P\propto V^2$).</li>
+</ul>`,
     learn: ['Op-amp gain, Shannon–Hartley capacity, and Nyquist sampling', 'Laplace transform, transfer functions, and poles/zeros', 'Electromagnetic wave equation and Poynting vector'],
     categoryLabels: ['physics', 'control systems & signal engineering'],
     isOfficial: true,
