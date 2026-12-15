@@ -151,11 +151,14 @@ export function Golf3DGame({ sfx }: { sfx: GolfSfxApi }) {
   const [bestTrack, setBestTrack] = useState(() => Math.max(1, readInt(GOLF_BEST_TRACK_KEY, 1)));
   const [holesSunk, setHolesSunk] = useState(() => readInt(GOLF_HOLES_SUNK_KEY, 0));
   const [holeInOnes, setHoleInOnes] = useState(() => readInt(GOLF_HOLE_IN_ONES_KEY, 0));
+  const [touchDragMode, setTouchDragMode] = useState<'putt' | 'orbit'>('putt');
 
   const camModeRef = useRef<CamMode>(camMode);
   camModeRef.current = camMode;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
+  const touchDragModeRef = useRef<'putt' | 'orbit'>(touchDragMode);
+  touchDragModeRef.current = touchDragMode;
 
   // Imperative bridge so React buttons can trigger Three.js game actions safely
   const gameActionsRef = useRef<{
@@ -197,8 +200,9 @@ export function Golf3DGame({ sfx }: { sfx: GolfSfxApi }) {
       rendererString
     );
 
-    const width = Math.max(320, container.clientWidth || 720);
-    const height = Math.max(360, container.clientHeight || 500);
+    const width = Math.max(220, container.clientWidth || 720);
+    const height = Math.max(200, container.clientHeight || 500);
+    const initAspect = width / height;
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
@@ -227,7 +231,7 @@ export function Golf3DGame({ sfx }: { sfx: GolfSfxApi }) {
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 180);
+    const camera = new THREE.PerspectiveCamera(initAspect < 0.9 ? 55 : 48, initAspect, 0.1, 180);
 
     // Mandatory studio PBR environment map
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -613,7 +617,7 @@ export function Golf3DGame({ sfx }: { sfx: GolfSfxApi }) {
     const onPointerDown = (e: PointerEvent) => {
       if (pausedRef.current) return;
       canvas.focus();
-      if (e.button === 2 || e.shiftKey) {
+      if (e.button === 2 || e.shiftKey || (e.pointerType === 'touch' && touchDragModeRef.current === 'orbit')) {
         dragMode = 'orbit';
         dragLastX = e.clientX;
         dragLastY = e.clientY;
@@ -621,7 +625,7 @@ export function Golf3DGame({ sfx }: { sfx: GolfSfxApi }) {
         return;
       }
       if (e.button === 0) {
-        if (simPhase === 'AIM') {
+        if (simPhase === 'AIM' && touchDragModeRef.current !== 'orbit') {
           dragMode = 'putt';
           dragStartX = e.clientX;
           dragStartY = e.clientY;
@@ -631,7 +635,7 @@ export function Golf3DGame({ sfx }: { sfx: GolfSfxApi }) {
           dragPower01 = 0;
           canvas.setPointerCapture(e.pointerId);
         } else {
-          // Allow rotating view while ball is rolling
+          // Allow rotating view while ball is rolling or when look mode is toggled
           dragMode = 'orbit';
           dragLastX = e.clientX;
           dragLastY = e.clientY;
@@ -1117,9 +1121,11 @@ export function Golf3DGame({ sfx }: { sfx: GolfSfxApi }) {
 
     const handleResize = () => {
       if (!container || disposed) return;
-      const w = Math.max(320, container.clientWidth);
-      const h = Math.max(360, container.clientHeight);
-      camera.aspect = w / h;
+      const w = Math.max(220, container.clientWidth);
+      const h = Math.max(200, container.clientHeight);
+      const aspect = w / h;
+      camera.fov = aspect < 0.9 ? 55 : 48;
+      camera.aspect = aspect;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -1170,18 +1176,45 @@ export function Golf3DGame({ sfx }: { sfx: GolfSfxApi }) {
   return (
     <div className="golf-shell">
       <div className="golf-stage-card">
-        {/* Minimal top-right pause trigger only during active play */}
+        {/* Compact corner HUD during active play */}
         {!paused && phase !== 'SUNK' && phase !== 'TRACK_COMPLETE' && (
-          <div className="golf-hud-topright">
-            <button
-              type="button"
-              className="golf-hud-btn"
-              onClick={() => setPaused(true)}
-              title="Open pause menu (P or Esc)"
-            >
-              pause
-            </button>
-          </div>
+          <>
+            <div className="golf-hud-topleft mono-num" aria-label="hole status">
+              <span>t{track} · h{holeNum}/10</span>
+              <span>par {holeInfo.par}</span>
+              <span>strokes {strokes}</span>
+            </div>
+            <div className="golf-hud-topright">
+              <button
+                type="button"
+                className={`golf-hud-btn golf-mobile-only ${touchDragMode === 'orbit' ? 'is-active' : ''}`}
+                onClick={() => setTouchDragMode((m) => (m === 'putt' ? 'orbit' : 'putt'))}
+                title="Switch touch drag between putting and looking around"
+              >
+                drag: {touchDragMode === 'putt' ? 'putt' : 'look'}
+              </button>
+              <button
+                type="button"
+                className="golf-hud-btn golf-mobile-only"
+                onClick={() =>
+                  setCamMode((m) =>
+                    m === 'follow' ? 'overview' : m === 'overview' ? 'cup' : 'follow'
+                  )
+                }
+                title="Cycle camera angle (C)"
+              >
+                cam: {camMode}
+              </button>
+              <button
+                type="button"
+                className="golf-hud-btn"
+                onClick={() => setPaused(true)}
+                title="Open pause menu (P or Esc)"
+              >
+                pause
+              </button>
+            </div>
+          </>
         )}
 
         {/* Transient water hazard / event notice */}
@@ -1201,131 +1234,133 @@ export function Golf3DGame({ sfx }: { sfx: GolfSfxApi }) {
         {/* Pause Menu containing hole stats, par/strokes, records, power & camera controls */}
         {paused && phase !== 'SUNK' && phase !== 'TRACK_COMPLETE' && (
           <div className="game-overlay golf-solid-overlay golf-pause-overlay">
-            <p className="game-overlay-eyebrow">paused · track {track} · hole {holeNum}/10</p>
-            <h2 className="game-overlay-title">{holeInfo.themeName}</h2>
-            <p className="game-overlay-copy" style={{ marginBottom: 14 }}>
-              {holeInfo.subtitle}
-            </p>
+            <div className="golf-pause-inner">
+              <p className="game-overlay-eyebrow">paused · track {track} · hole {holeNum}/10</p>
+              <h2 className="game-overlay-title">{holeInfo.themeName}</h2>
+              <p className="game-overlay-copy golf-pause-subtitle">
+                {holeInfo.subtitle}
+              </p>
 
-            <div className="golf-pause-panel">
-              <div className="golf-pause-stats">
-                <div className="golf-pause-stat">
-                  <span>par</span>
-                  <strong className="mono-num">{holeInfo.par}</strong>
+              <div className="golf-pause-panel">
+                <div className="golf-pause-stats">
+                  <div className="golf-pause-stat">
+                    <span>par</span>
+                    <strong className="mono-num">{holeInfo.par}</strong>
+                  </div>
+                  <div className="golf-pause-stat">
+                    <span>strokes</span>
+                    <strong className="mono-num">{strokes}</strong>
+                  </div>
+                  <div className="golf-pause-stat">
+                    <span>track total</span>
+                    <strong className="mono-num">
+                      {trackCard.length > 0 ? formatRelPar(trackRel) : 'E'}
+                    </strong>
+                  </div>
+                  <div className="golf-pause-stat">
+                    <span>best track</span>
+                    <strong className="mono-num">{bestTrack}</strong>
+                  </div>
+                  <div className="golf-pause-stat">
+                    <span>holes sunk</span>
+                    <strong className="mono-num">{holesSunk}</strong>
+                  </div>
+                  <div className="golf-pause-stat">
+                    <span>holes-in-one</span>
+                    <strong className="mono-num">{holeInOnes}</strong>
+                  </div>
                 </div>
-                <div className="golf-pause-stat">
-                  <span>strokes</span>
-                  <strong className="mono-num">{strokes}</strong>
+
+                <div className="golf-power-block">
+                  <span className="golf-dock-label">
+                    power <strong className="mono-num">{powerPct}%</strong>
+                  </span>
+                  <input
+                    type="range"
+                    min={8}
+                    max={100}
+                    value={powerPct}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      gameActionsRef.current?.setPower(val);
+                    }}
+                    aria-label="putt power percentage"
+                    className="golf-power-slider"
+                  />
                 </div>
-                <div className="golf-pause-stat">
-                  <span>track total</span>
-                  <strong className="mono-num">
-                    {trackCard.length > 0 ? formatRelPar(trackRel) : 'E'}
-                  </strong>
+
+                <div className="golf-pause-controls-row">
+                  <button
+                    type="button"
+                    className="golf-hud-btn"
+                    onClick={() => gameActionsRef.current?.nudgeAim(0.18)}
+                  >
+                    aim left
+                  </button>
+                  <button
+                    type="button"
+                    className="golf-hud-btn"
+                    onClick={() => gameActionsRef.current?.nudgeAim(-0.18)}
+                  >
+                    aim right
+                  </button>
+                  <button
+                    type="button"
+                    className="golf-hud-btn"
+                    onClick={() =>
+                      setCamMode((m) =>
+                        m === 'follow' ? 'overview' : m === 'overview' ? 'cup' : 'follow'
+                      )
+                    }
+                  >
+                    cam: {camMode}
+                  </button>
+                  <button
+                    type="button"
+                    className="golf-hud-btn"
+                    onClick={() => gameActionsRef.current?.loadHole(track, holeNum)}
+                  >
+                    replay hole
+                  </button>
                 </div>
-                <div className="golf-pause-stat">
-                  <span>best track</span>
-                  <strong className="mono-num">{bestTrack}</strong>
-                </div>
-                <div className="golf-pause-stat">
-                  <span>holes sunk</span>
-                  <strong className="mono-num">{holesSunk}</strong>
-                </div>
-                <div className="golf-pause-stat">
-                  <span>holes-in-one</span>
-                  <strong className="mono-num">{holeInOnes}</strong>
+
+                {trackCard.length > 0 && (
+                  <div className="golf-scorecard-grid" style={{ marginTop: 4 }}>
+                    {trackCard.map((entry) => (
+                      <div key={entry.hole} className="golf-scorecard-cell">
+                        <span className="golf-sc-h">h{entry.hole}</span>
+                        <strong className="mono-num">{entry.strokes}</strong>
+                        <span className="golf-sc-p">p{entry.par}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="golf-controls-hint">
+                  pull back &amp; release on the green to putt · right-drag or C for camera · scroll to zoom · P or Esc to pause
                 </div>
               </div>
 
-              <div className="golf-power-block">
-                <span className="golf-dock-label">
-                  power <strong className="mono-num">{powerPct}%</strong>
-                </span>
-                <input
-                  type="range"
-                  min={8}
-                  max={100}
-                  value={powerPct}
-                  onChange={(e) => {
-                    const val = Number(e.target.value);
-                    gameActionsRef.current?.setPower(val);
+              <div className="game-overlay-actions" style={{ marginTop: 12 }}>
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() => setPaused(false)}
+                >
+                  resume
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={phase !== 'AIM'}
+                  onClick={() => {
+                    setPaused(false);
+                    gameActionsRef.current?.shootPutt(powerPct / 100);
                   }}
-                  aria-label="putt power percentage"
-                  className="golf-power-slider"
-                />
-              </div>
-
-              <div className="golf-pause-controls-row">
-                <button
-                  type="button"
-                  className="golf-hud-btn"
-                  onClick={() => gameActionsRef.current?.nudgeAim(0.18)}
                 >
-                  aim left
-                </button>
-                <button
-                  type="button"
-                  className="golf-hud-btn"
-                  onClick={() => gameActionsRef.current?.nudgeAim(-0.18)}
-                >
-                  aim right
-                </button>
-                <button
-                  type="button"
-                  className="golf-hud-btn"
-                  onClick={() =>
-                    setCamMode((m) =>
-                      m === 'follow' ? 'overview' : m === 'overview' ? 'cup' : 'follow'
-                    )
-                  }
-                >
-                  cam: {camMode}
-                </button>
-                <button
-                  type="button"
-                  className="golf-hud-btn"
-                  onClick={() => gameActionsRef.current?.loadHole(track, holeNum)}
-                >
-                  replay hole
+                  putt ({powerPct}%)
                 </button>
               </div>
-
-              {trackCard.length > 0 && (
-                <div className="golf-scorecard-grid" style={{ marginTop: 4 }}>
-                  {trackCard.map((entry) => (
-                    <div key={entry.hole} className="golf-scorecard-cell">
-                      <span className="golf-sc-h">h{entry.hole}</span>
-                      <strong className="mono-num">{entry.strokes}</strong>
-                      <span className="golf-sc-p">p{entry.par}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="golf-controls-hint">
-                pull back &amp; release on the green to putt · right-drag or C for camera · scroll to zoom · P or Esc to pause
-              </div>
-            </div>
-
-            <div className="game-overlay-actions" style={{ marginTop: 14 }}>
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() => setPaused(false)}
-              >
-                resume
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                disabled={phase !== 'AIM'}
-                onClick={() => {
-                  setPaused(false);
-                  gameActionsRef.current?.shootPutt(powerPct / 100);
-                }}
-              >
-                putt ({powerPct}%)
-              </button>
             </div>
           </div>
         )}

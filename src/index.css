@@ -3033,6 +3033,11 @@ body {
   box-shadow: 0 14px 32px rgba(24, 30, 22, 0.14);
 }
 
+.game-canvas-frame.tetris-frame {
+  width: 280px;
+  aspect-ratio: 10 / 20;
+}
+
 .game-canvas-frame.breaker-frame {
   width: 100%;
   max-width: 640px;
@@ -3041,6 +3046,11 @@ body {
 
 .game-canvas {
   display: block;
+}
+
+.game-canvas.tetris-canvas {
+  width: 100%;
+  height: 100%;
 }
 
 .game-canvas.breaker-canvas {
@@ -3102,6 +3112,13 @@ body {
   gap: 8px;
   justify-content: center;
   width: 100%;
+}
+
+.games-page button,
+.game-touch-bar button,
+.golf-hud-btn {
+  touch-action: manipulation;
+  user-select: none;
 }
 
 .game-sidebar {
@@ -3239,6 +3256,25 @@ body {
   outline: none;
 }
 
+.golf-hud-topleft {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(20, 26, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #eef4e2;
+  font-size: 12.5px;
+  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 .golf-hud-topright {
   position: absolute;
   top: 14px;
@@ -3247,6 +3283,10 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.golf-mobile-only {
+  display: none;
 }
 
 .golf-hud-btn {
@@ -3267,6 +3307,12 @@ body {
   border-color: rgba(198, 255, 53, 0.55);
 }
 
+.golf-hud-btn.is-active {
+  background: var(--lime);
+  border-color: #a8dd24;
+  color: #17200f;
+}
+
 .golf-notice {
   position: absolute;
   top: 22px;
@@ -3281,16 +3327,29 @@ body {
   font-size: 13px;
   font-weight: 800;
   pointer-events: none;
+  white-space: nowrap;
 }
 
 .golf-pause-overlay {
   overflow-y: auto;
-  justify-content: center;
-  padding: 20px;
+  justify-content: flex-start;
+  padding: 18px;
+}
+
+.golf-pause-inner {
+  margin: auto 0;
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.golf-pause-subtitle {
+  margin-bottom: 12px;
 }
 
 .golf-pause-panel {
-  width: min(560px, 100%);
+  width: 100%;
   background: rgba(29, 37, 27, 0.96);
   border: 1px solid rgba(198, 255, 53, 0.25);
   border-radius: 16px;
@@ -3372,7 +3431,9 @@ body {
 
 .golf-scorecard-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(56px, 76px));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  max-width: 420px;
   gap: 8px;
   margin-top: 12px;
 }
@@ -3404,23 +3465,325 @@ body {
   color: #7c8c6d;
 }
 
-@media (max-width: 760px) {
-  .golf-stage-card {
-    height: 520px;
-  }
-  .golf-pause-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .golf-scorecard-grid {
-    grid-template-columns: repeat(5, minmax(46px, 1fr));
+@media (hover: none) and (pointer: coarse) {
+  .golf-mobile-only {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
 @media (max-width: 820px) {
-  .mail-shell,
-  .game-arena-grid,
-  .game-arena-grid.tetris-layout {
+  .mail-shell {
     grid-template-columns: 1fr;
+  }
+
+  .page-wrap.games-page {
+    padding: 12px 12px 24px;
+  }
+  .games-page .page-heading {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .games-page .page-heading-main {
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+  }
+  .games-page .page-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .games-page .eyebrow,
+  .games-page .page-subtitle,
+  .game-desktop-only {
+    display: none;
+  }
+  .games-page .page-title {
+    font-size: 24px;
+    letter-spacing: -0.9px;
+  }
+  .games-page .page-heading-actions {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .games-page .game-switcher {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .games-page .game-switcher .secondary-button {
+    padding: 8px 6px;
+    font-size: 12px;
+    min-height: 40px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .games-page .page-heading-actions > .secondary-button {
+    padding: 8px 10px;
+    font-size: 12px;
+    min-height: 40px;
+    flex: none;
+  }
+
+  .game-overlay {
+    padding: 12px 14px;
+    overflow-y: auto;
+  }
+  .game-overlay-eyebrow {
+    font-size: 10.5px;
+    margin-bottom: 3px;
+  }
+  .game-overlay-title {
+    font-size: clamp(20px, 5vw, 26px);
+    letter-spacing: -0.5px;
+  }
+  .game-overlay-copy {
+    font-size: 12.5px;
+    line-height: 1.4;
+    margin: 6px 0 12px;
+  }
+  .game-touch-bar button {
+    min-height: 44px;
+    padding: 10px 8px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+
+  /* Tetris mobile portrait */
+  .game-arena-grid.tetris-layout {
+    grid-template-columns: auto minmax(106px, 136px);
+    justify-content: center;
+    gap: 10px;
+    grid-template-areas:
+      "stats stats"
+      "board previews"
+      "board actions"
+      "touch touch";
+  }
+  .tetris-layout .game-stage-panel,
+  .tetris-layout .game-sidebar {
+    display: contents;
+  }
+  .tetris-layout .tetris-stats-card {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 9px 12px;
+    border-radius: 14px;
+  }
+  .tetris-layout .tetris-stats-card .game-stat-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    font-size: 11px;
+  }
+  .tetris-layout .tetris-stats-card .game-stat-row strong {
+    font-size: 15px;
+  }
+  .tetris-layout .tetris-stats-card .game-combo-note {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    padding-top: 5px;
+    font-size: 11.5px;
+  }
+  .tetris-layout .tetris-frame {
+    grid-area: board;
+    height: min(46dvh, 360px);
+    width: auto;
+    aspect-ratio: 10 / 20;
+    border-radius: 14px;
+    justify-self: end;
+  }
+  .tetris-frame .game-overlay {
+    padding: 10px;
+  }
+  .tetris-frame .game-overlay-title {
+    font-size: 19px;
+  }
+  .tetris-frame .game-overlay-copy {
+    font-size: 11px;
+    margin: 4px 0 10px;
+  }
+  .tetris-layout .game-preview-pair {
+    grid-area: previews;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    align-self: start;
+  }
+  .tetris-layout .game-preview-pair .game-stat-card {
+    padding: 8px 10px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+  .tetris-layout .game-mini-wrap {
+    min-height: 32px;
+    padding: 5px;
+    border-radius: 8px;
+  }
+  .tetris-layout .game-mini-cell {
+    width: 10px;
+    height: 10px;
+  }
+  .tetris-layout .game-next-stack {
+    gap: 5px;
+  }
+  .tetris-layout .game-controls-card {
+    grid-area: actions;
+    padding: 8px 10px;
+    border-radius: 12px;
+    align-self: start;
+  }
+  .tetris-layout .game-sidebar-actions {
+    margin-top: 0;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tetris-layout .game-sidebar-actions button {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 8px;
+    font-size: 12.5px;
+  }
+  .tetris-layout .tetris-touch-bar {
+    grid-area: touch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  /* Arcade Breaker mobile portrait */
+  .game-arena-grid.breaker-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    grid-template-areas:
+      "stats"
+      "board"
+      "touch"
+      "actions"
+      "powerups";
+  }
+  .breaker-layout .game-stage-panel,
+  .breaker-layout .game-sidebar {
+    display: contents;
+  }
+  .breaker-layout .breaker-stats-card {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 9px 10px;
+    border-radius: 14px;
+  }
+  .breaker-layout .breaker-stats-card .game-stat-row {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1px;
+    font-size: 10.5px;
+  }
+  .breaker-layout .breaker-stats-card .game-stat-row strong {
+    font-size: 14px;
+  }
+  .breaker-layout .breaker-stats-card .game-combo-note {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding-top: 5px;
+    font-size: 11.5px;
+  }
+  .breaker-layout .breaker-frame {
+    grid-area: board;
+    width: min(100%, calc(42dvh * 640 / 440));
+    max-width: 100%;
+    margin: 0 auto;
+    border-radius: 14px;
+  }
+  .breaker-layout .breaker-touch-bar {
+    grid-area: touch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .breaker-layout .game-controls-card {
+    grid-area: actions;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+  .breaker-layout .game-sidebar-actions {
+    margin-top: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .breaker-layout .game-sidebar-actions button {
+    min-height: 40px;
+  }
+  .breaker-layout .breaker-powerups-card {
+    grid-area: powerups;
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+  .breaker-layout .breaker-powerup-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  /* 3D Golf mobile portrait */
+  .golf-mobile-only {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .golf-stage-card {
+    min-height: 360px;
+    height: clamp(360px, 65dvh, 520px);
+    border-radius: 16px;
+  }
+  .golf-hud-topleft {
+    top: 10px;
+    left: 10px;
+    gap: 7px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    max-width: calc(100% - 20px);
+  }
+  .golf-hud-topright {
+    top: auto;
+    bottom: 10px;
+    right: 10px;
+    left: 10px;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .golf-hud-btn {
+    min-height: 38px;
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  .golf-notice {
+    top: 48px;
+    font-size: 12px;
+    padding: 5px 11px;
+  }
+  .golf-pause-overlay {
+    padding: 12px;
+  }
+  .golf-pause-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .golf-scorecard-grid {
+    gap: 6px;
   }
 }
 
@@ -3561,6 +3924,356 @@ body {
   }
   .home-search input {
     font-size: 15px;
+  }
+}
+
+/* Mobile phone horizontal (landscape) layout */
+@media (orientation: landscape) and (max-height: 560px) {
+  .tabs-row {
+    height: 44px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .nav-button {
+    width: 32px;
+    height: 36px;
+  }
+  .tab {
+    height: 38px;
+    min-width: 84px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    border-radius: 12px 12px 0 0;
+  }
+  .new-tab,
+  .header-action {
+    width: 34px;
+    height: 34px;
+  }
+  .header-john-date {
+    font-size: 11px;
+  }
+
+  .page-wrap.games-page {
+    padding: 8px 12px 10px;
+  }
+  .games-page .page-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .games-page .page-heading-main {
+    min-width: 0;
+    flex: 0 0 auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .games-page .page-icon,
+  .games-page .eyebrow,
+  .games-page .page-subtitle,
+  .game-desktop-only {
+    display: none;
+  }
+  .games-page .page-title {
+    font-size: 20px;
+    letter-spacing: -0.7px;
+  }
+  .games-page .page-heading-actions {
+    width: auto;
+    flex: 1;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .games-page .game-switcher {
+    display: inline-flex;
+    flex: 0 1 auto;
+    width: auto;
+    gap: 5px;
+  }
+  .games-page .game-switcher .secondary-button,
+  .games-page .page-heading-actions > .secondary-button {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .game-overlay {
+    padding: 10px 12px;
+    overflow-y: auto;
+  }
+  .game-overlay-eyebrow {
+    font-size: 10px;
+    margin-bottom: 2px;
+  }
+  .game-overlay-title {
+    font-size: 20px;
+    letter-spacing: -0.4px;
+  }
+  .game-overlay-copy {
+    font-size: 11.5px;
+    line-height: 1.35;
+    margin: 4px 0 10px;
+  }
+
+  /* Tetris landscape split */
+  .game-arena-grid.tetris-layout {
+    grid-template-columns: auto minmax(250px, 1fr);
+    justify-content: center;
+    align-items: start;
+    gap: 8px 14px;
+    grid-template-areas:
+      "board stats"
+      "board previews"
+      "board actions"
+      "board touch";
+  }
+  .tetris-layout .game-stage-panel,
+  .tetris-layout .game-sidebar {
+    display: contents;
+  }
+  .tetris-layout .tetris-frame {
+    grid-area: board;
+    height: calc(100dvh - 104px);
+    max-height: 380px;
+    min-height: 210px;
+    width: auto;
+    aspect-ratio: 10 / 20;
+    border-radius: 14px;
+    justify-self: end;
+  }
+  .tetris-layout .tetris-stats-card {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 12px;
+  }
+  .tetris-layout .tetris-stats-card .game-stat-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: 10.5px;
+  }
+  .tetris-layout .tetris-stats-card .game-stat-row strong {
+    font-size: 14px;
+  }
+  .tetris-layout .tetris-stats-card .game-combo-note {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    padding-top: 4px;
+    font-size: 11px;
+  }
+  .tetris-layout .game-preview-pair {
+    grid-area: previews;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+  }
+  .tetris-layout .game-preview-pair .game-stat-card {
+    padding: 6px 8px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .tetris-layout .game-next-stack {
+    flex-direction: row;
+    gap: 5px;
+  }
+  .tetris-layout .game-mini-wrap {
+    min-height: 28px;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .tetris-layout .game-mini-cell {
+    width: 8px;
+    height: 8px;
+  }
+  .tetris-layout .game-controls-card {
+    grid-area: actions;
+    padding: 6px 8px;
+    border-radius: 12px;
+  }
+  .tetris-layout .game-sidebar-actions {
+    margin-top: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .tetris-layout .game-sidebar-actions button {
+    width: 100%;
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .tetris-layout .tetris-touch-bar {
+    grid-area: touch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .tetris-layout .tetris-touch-bar button {
+    min-height: 44px;
+    padding: 7px 6px;
+    font-size: 12.5px;
+    border-radius: 11px;
+  }
+
+  /* Arcade Breaker landscape split */
+  .game-arena-grid.breaker-layout {
+    grid-template-columns: auto minmax(220px, 1fr);
+    justify-content: center;
+    align-items: start;
+    gap: 8px 14px;
+    grid-template-areas:
+      "board stats"
+      "board actions"
+      "board touch";
+  }
+  .breaker-layout .game-stage-panel,
+  .breaker-layout .game-sidebar {
+    display: contents;
+  }
+  .breaker-layout .breaker-frame {
+    grid-area: board;
+    height: calc(100dvh - 104px);
+    max-height: 380px;
+    min-height: 210px;
+    width: auto;
+    max-width: min(60vw, 520px);
+    aspect-ratio: 640 / 440;
+    border-radius: 14px;
+  }
+  .breaker-layout .breaker-powerups-card {
+    display: none;
+  }
+  .breaker-layout .breaker-stats-card {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+  .breaker-layout .breaker-stats-card .game-stat-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: 10.5px;
+  }
+  .breaker-layout .breaker-stats-card .game-stat-row strong {
+    font-size: 14px;
+  }
+  .breaker-layout .breaker-stats-card .game-combo-note {
+    grid-column: 1 / -1;
+    padding-top: 4px;
+    font-size: 11px;
+  }
+  .breaker-layout .game-controls-card {
+    grid-area: actions;
+    padding: 7px 9px;
+    border-radius: 12px;
+  }
+  .breaker-layout .game-sidebar-actions {
+    margin-top: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .breaker-layout .game-sidebar-actions button {
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .breaker-layout .breaker-touch-bar {
+    grid-area: touch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .breaker-layout .breaker-touch-bar button {
+    min-height: 46px;
+    padding: 8px 6px;
+    font-size: 12.5px;
+    border-radius: 11px;
+  }
+
+  /* 3D Golf landscape viewport */
+  .golf-mobile-only {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .golf-stage-card {
+    min-height: 210px;
+    height: calc(100dvh - 104px);
+    border-radius: 14px;
+  }
+  .golf-hud-topleft {
+    top: 10px;
+    left: 10px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    gap: 8px;
+  }
+  .golf-hud-topright {
+    top: 10px;
+    right: 10px;
+    bottom: auto;
+    left: auto;
+    gap: 6px;
+  }
+  .golf-hud-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .golf-notice {
+    top: 52px;
+    font-size: 12px;
+    padding: 5px 11px;
+  }
+  .golf-solid-overlay {
+    justify-content: flex-start;
+    padding: 12px;
+  }
+  .golf-solid-overlay > :first-child {
+    margin-top: auto;
+  }
+  .golf-solid-overlay > :last-child {
+    margin-bottom: auto;
+  }
+  .golf-pause-overlay {
+    padding: 10px 14px;
+  }
+  .golf-pause-subtitle,
+  .golf-controls-hint {
+    display: none;
+  }
+  .golf-pause-panel {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .golf-pause-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .golf-pause-stat {
+    padding: 5px 8px;
+  }
+  .golf-pause-stat strong {
+    font-size: 15px;
+  }
+  .golf-scorecard-grid {
+    gap: 5px;
+  }
+  .golf-scorecard-cell {
+    padding: 4px;
+  }
+  .golf-scorecard-cell strong {
+    font-size: 14px;
   }
 }
 

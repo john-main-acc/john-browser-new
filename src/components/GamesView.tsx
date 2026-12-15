@@ -826,8 +826,7 @@ function TetrisGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> }) {
         <div className="game-canvas-frame tetris-frame">
           <canvas
             ref={canvasRef}
-            className="game-canvas"
-            style={{ width: TETRIS_COLS * TETRIS_CELL, height: TETRIS_ROWS * TETRIS_CELL }}
+            className="game-canvas tetris-canvas"
           />
           {mode !== 'PLAYING' && (
             <div className="game-overlay">
@@ -872,7 +871,7 @@ function TetrisGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> }) {
           )}
         </div>
 
-        <div className="game-touch-bar" aria-label="touch controls">
+        <div className="game-touch-bar tetris-touch-bar" aria-label="touch controls">
           <button type="button" className="secondary-button" onClick={() => tryShift(-1, 0)}>
             ◀ left
           </button>
@@ -895,7 +894,7 @@ function TetrisGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> }) {
       </div>
 
       <aside className="game-sidebar">
-        <div className="game-stat-card">
+        <div className="game-stat-card game-stats-card tetris-stats-card">
           <div className="game-stat-row">
             <span>score</span>
             <strong className="mono-num">{hud.score}</strong>
@@ -934,9 +933,9 @@ function TetrisGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> }) {
           </div>
         </div>
 
-        <div className="game-stat-card">
-          <div className="game-panel-label">controls</div>
-          <ul className="game-controls-list">
+        <div className="game-stat-card game-controls-card">
+          <div className="game-panel-label game-desktop-only">controls</div>
+          <ul className="game-controls-list game-desktop-only">
             <li>
               <span>move</span>
               <span className="mono-num">← → / a d</span>
@@ -1610,6 +1609,9 @@ function ArcadeBreakerGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> })
             ref={canvasRef}
             className="game-canvas breaker-canvas"
             onMouseMove={(e) => handlePointerMove(e.clientX)}
+            onTouchStart={(e) => {
+              if (e.touches[0]) handlePointerMove(e.touches[0].clientX);
+            }}
             onTouchMove={(e) => {
               if (e.touches[0]) handlePointerMove(e.touches[0].clientX);
             }}
@@ -1637,7 +1639,7 @@ function ArcadeBreakerGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> })
               </h2>
               <p className="game-overlay-copy">
                 {mode === 'TITLE_MENU'
-                  ? 'steer the paddle with your mouse or arrow keys, launch with space or click, and catch power-ups.'
+                  ? 'steer the paddle by dragging, moving your mouse, or arrow keys; tap or press space to launch.'
                   : mode === 'STAGE_CLEAR'
                     ? `stage bonus awarded · current score ${hud.score}`
                     : mode === 'PAUSED'
@@ -1672,17 +1674,18 @@ function ArcadeBreakerGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> })
           )}
         </div>
 
-        <div className="game-touch-bar" aria-label="paddle controls">
+        <div className="game-touch-bar breaker-touch-bar" aria-label="paddle controls">
           <button
             type="button"
             className="secondary-button"
-            onPointerDown={() => {
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture?.(e.pointerId);
               stateRef.current.keys.left = true;
             }}
             onPointerUp={() => {
               stateRef.current.keys.left = false;
             }}
-            onPointerLeave={() => {
+            onPointerCancel={() => {
               stateRef.current.keys.left = false;
             }}
           >
@@ -1694,13 +1697,14 @@ function ArcadeBreakerGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> })
           <button
             type="button"
             className="secondary-button"
-            onPointerDown={() => {
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture?.(e.pointerId);
               stateRef.current.keys.right = true;
             }}
             onPointerUp={() => {
               stateRef.current.keys.right = false;
             }}
-            onPointerLeave={() => {
+            onPointerCancel={() => {
               stateRef.current.keys.right = false;
             }}
           >
@@ -1710,7 +1714,7 @@ function ArcadeBreakerGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> })
       </div>
 
       <aside className="game-sidebar">
-        <div className="game-stat-card">
+        <div className="game-stat-card game-stats-card breaker-stats-card">
           <div className="game-stat-row">
             <span>score</span>
             <strong className="mono-num">{hud.score}</strong>
@@ -1745,9 +1749,9 @@ function ArcadeBreakerGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> })
           )}
         </div>
 
-        <div className="game-stat-card">
+        <div className="game-stat-card breaker-powerups-card">
           <div className="game-panel-label">power-ups</div>
-          <ul className="game-controls-list">
+          <ul className="game-controls-list breaker-powerup-list">
             <li>
               <span>W</span>
               <span>wide paddle (12s)</span>
@@ -1767,9 +1771,9 @@ function ArcadeBreakerGame({ sfx }: { sfx: ReturnType<typeof createSfxPlayer> })
           </ul>
         </div>
 
-        <div className="game-stat-card">
-          <div className="game-panel-label">controls</div>
-          <ul className="game-controls-list">
+        <div className="game-stat-card game-controls-card">
+          <div className="game-panel-label game-desktop-only">controls</div>
+          <ul className="game-controls-list game-desktop-only">
             <li>
               <span>steer</span>
               <span className="mono-num">mouse / ← →</span>
