@@ -1,8 +1,8 @@
-import type { ArticleRecord } from './knowledge';
-import { physicsSubsetsPart1 } from './physicsSubsetsPart1';
-import { physicsSubsetsPart2 } from './physicsSubsetsPart2';
-import { physicsSubsetsPart3 } from './physicsSubsetsPart3';
-import { physicsSubsetsPart4 } from './physicsSubsetsPart4';
+import type { ArticleRecord } from './knowledge.ts';
+import { physicsSubsetsPart1 } from './physicsSubsetsPart1.ts';
+import { physicsSubsetsPart2 } from './physicsSubsetsPart2.ts';
+import { physicsSubsetsPart3 } from './physicsSubsetsPart3.ts';
+import { physicsSubsetsPart4 } from './physicsSubsetsPart4.ts';
 
 export const physicsSubsetArticles: ArticleRecord[] = [
   ...physicsSubsetsPart1,

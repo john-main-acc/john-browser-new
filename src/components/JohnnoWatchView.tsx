@@ -1,8 +1,134 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { UserPublic, VideoComment, VideoItem } from '../../shared/types';
 import { apiFetch } from '../utils/api';
 import { toJohnDate } from '../utils/johnCalendar';
+import {
+  cacheWatchedVideoFromUrl,
+  getCachedBlob,
+  getCachedBlobUrl,
+  loadCachedVideosOnly,
+  precacheVideosInBackground,
+  removeVideoFromCache,
+  savePosterToCache,
+  saveVideoToCache,
+  syncServerVideosWithCache,
+} from '../utils/videoCache';
 import { JohnIcon } from './Icons';
+
+const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
+
+function captureFrameFromVideoElement(videoEl: HTMLVideoElement): string | null {
+  try {
+    const w = videoEl.videoWidth;
+    const h = videoEl.videoHeight;
+    if (!w || !h) return null;
+    const targetW = 360;
+    const targetH = Math.max(90, Math.round((h / w) * targetW));
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.drawImage(videoEl, 0, 0, targetW, targetH);
+    return canvas.toDataURL('image/jpeg', 0.8);
+  } catch {
+    return null;
+  }
+}
+
+function WatchVideoThumb({
+  video,
+  posterUrl,
+  onPosterCaptured,
+  onVideoError,
+}: {
+  video: VideoItem;
+  posterUrl?: string;
+  onPosterCaptured: (videoId: string, dataUrl: string) => void;
+  onVideoError: (video: VideoItem) => void;
+}) {
+  const [frameReady, setFrameReady] = useState(Boolean(posterUrl));
+  const [videoFailed, setVideoFailed] = useState(false);
+  const seekAttemptedRef = useRef(false);
+
+  useEffect(() => {
+    setVideoFailed(false);
+    seekAttemptedRef.current = false;
+    setFrameReady(Boolean(posterUrl));
+  }, [video.id, video.videoUrl, posterUrl]);
+
+  const tryCaptureAndMarkReady = (v: HTMLVideoElement) => {
+    if (v.videoWidth > 0 && v.videoHeight > 0) {
+      setFrameReady(true);
+      if (!posterUrl) {
+        const captured = captureFrameFromVideoElement(v);
+        if (captured) {
+          onPosterCaptured(video.id, captured);
+        }
+      }
+    }
+  };
+
+  return (
+    <div className="watch-thumb">
+      {!videoFailed && (
+        <video
+          key={`${video.id}:${video.videoUrl}`}
+          preload="auto"
+          muted
+          playsInline
+          poster={posterUrl}
+          src={video.videoUrl}
+          onLoadedData={(e) => {
+            const v = e.currentTarget;
+            if (
+              !seekAttemptedRef.current &&
+              v.currentTime < 0.05 &&
+              Number.isFinite(v.duration) &&
+              v.duration > 0.25
+            ) {
+              seekAttemptedRef.current = true;
+              try {
+                v.currentTime = Math.min(0.4, v.duration * 0.15);
+                return;
+              } catch {
+                // fall through to capture current frame
+              }
+            }
+            tryCaptureAndMarkReady(v);
+          }}
+          onSeeked={(e) => {
+            tryCaptureAndMarkReady(e.currentTarget);
+          }}
+          onCanPlay={(e) => {
+            if (!frameReady) {
+              tryCaptureAndMarkReady(e.currentTarget);
+            }
+          }}
+          onError={() => {
+            setVideoFailed(true);
+            onVideoError(video);
+          }}
+        />
+      )}
+
+      {posterUrl && (
+        <img className="watch-thumb-poster" src={posterUrl} alt="" aria-hidden="true" />
+      )}
+
+      {!frameReady && !posterUrl && (
+        <div className="watch-thumb-fallback" aria-hidden="true">
+          <strong>{video.title}</strong>
+          <span>{video.channelName}</span>
+        </div>
+      )}
+
+      <span className="watch-thumb-play" aria-hidden="true">
+        <JohnIcon name="play" size={20} filled />
+      </span>
+    </div>
+  );
+}
 
 export function JohnnoWatchView({
   user,
@@ -14,7 +140,10 @@ export function JohnnoWatchView({
   onToast: (msg: string) => void;
 }) {
   const [videos, setVideos] = useState<VideoItem[]>([]);
+  const [localVideoIds, setLocalVideoIds] = useState<Set<string>>(() => new Set());
+  const [posters, setPosters] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [feedFilter, setFeedFilter] = useState<'all' | 'subscriptions'>('all');
 
@@ -22,7 +151,9 @@ export function JohnnoWatchView({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [uploadPreviewUrl, setUploadPreviewUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [republishingId, setRepublishingId] = useState<string | null>(null);
 
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [comments, setComments] = useState<VideoComment[]>([]);
@@ -33,30 +164,139 @@ export function JohnnoWatchView({
   const [reportingVideo, setReportingVideo] = useState<VideoItem | null>(null);
   const [reportReason, setReportReason] = useState('');
 
+  const loadSeqRef = useRef(0);
+  const objectUrlsRef = useRef<string[]>([]);
+  const fallbackInFlightRef = useRef<Set<string>>(new Set());
+
+  const replaceObjectUrls = useCallback((nextUrls: string[]) => {
+    const prev = objectUrlsRef.current;
+    objectUrlsRef.current = nextUrls;
+    for (const url of prev) {
+      if (!nextUrls.includes(url)) {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      for (const url of objectUrlsRef.current) {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {
+          // ignore
+        }
+      }
+      objectUrlsRef.current = [];
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!file) {
+      setUploadPreviewUrl(null);
+      return;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    setUploadPreviewUrl(previewUrl);
+    return () => {
+      try {
+        URL.revokeObjectURL(previewUrl);
+      } catch {
+        // ignore
+      }
+    };
+  }, [file]);
+
   const activeVideo = activeVideoId ? videos.find((v) => v.id === activeVideoId) ?? null : null;
 
-  const loadVideos = async () => {
-    try {
-      const data = await apiFetch<{ videos: VideoItem[] }>('/api/videos');
-      setVideos(data.videos);
-    } catch (err) {
-      onToast((err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handlePosterCaptured = useCallback((videoId: string, dataUrl: string) => {
+    setPosters((prev) => (prev[videoId] === dataUrl ? prev : { ...prev, [videoId]: dataUrl }));
+    void savePosterToCache(videoId, dataUrl);
+  }, []);
+
+  const applyServerVideos = useCallback(
+    async (serverVideos: VideoItem[]) => {
+      const {
+        videos: merged,
+        localIds,
+        objectUrls,
+        posters: cachedPosters,
+      } = await syncServerVideosWithCache(serverVideos);
+      replaceObjectUrls(objectUrls);
+      setLocalVideoIds(localIds);
+      setPosters((prev) => ({ ...prev, ...cachedPosters }));
+      setVideos(merged);
+      setLoadError(null);
+      if (serverVideos.length > 0) {
+        void precacheVideosInBackground(serverVideos);
+      }
+    },
+    [replaceObjectUrls]
+  );
+
+  const loadVideos = useCallback(
+    async (allowRetry = true) => {
+      const seq = ++loadSeqRef.current;
+      try {
+        const data = await apiFetch<{ videos: VideoItem[] }>('/api/videos');
+        if (seq !== loadSeqRef.current) return;
+        await applyServerVideos(Array.isArray(data.videos) ? data.videos : []);
+      } catch (err) {
+        if (seq !== loadSeqRef.current) return;
+        if (allowRetry) {
+          window.setTimeout(() => {
+            if (seq === loadSeqRef.current) {
+              void loadVideos(false);
+            }
+          }, 700);
+          return;
+        }
+        const fallback = await loadCachedVideosOnly();
+        if (seq !== loadSeqRef.current) return;
+        replaceObjectUrls(fallback.objectUrls);
+        setLocalVideoIds(fallback.localIds);
+        setPosters((prev) => ({ ...prev, ...fallback.posters }));
+        setVideos(fallback.videos);
+        const msg = (err as Error).message || 'could not load johnnowatch videos.';
+        setLoadError(msg);
+        onToast(msg);
+      } finally {
+        if (seq === loadSeqRef.current) {
+          setLoading(false);
+        }
+      }
+    },
+    [applyServerVideos, onToast, replaceObjectUrls]
+  );
 
   useEffect(() => {
     if (!user && feedFilter === 'subscriptions') {
       setFeedFilter('all');
     }
-    void loadVideos();
-  }, [user?.id]);
+    void loadVideos(true);
+  }, [user?.id, loadVideos]);
+
+  // Ensure the currently watched video is cached locally so it survives refreshes & server resets
+  useEffect(() => {
+    if (!activeVideo) return;
+    if (!activeVideo.videoUrl.startsWith('blob:')) {
+      void cacheWatchedVideoFromUrl(activeVideo);
+    }
+  }, [activeVideo?.id, activeVideo?.videoUrl]);
 
   useEffect(() => {
     if (!activeVideoId) {
       setComments([]);
       setCommentBody('');
+      return;
+    }
+    if (localVideoIds.has(activeVideoId)) {
+      setComments([]);
+      setCommentsLoading(false);
       return;
     }
     let cancelled = false;
@@ -74,7 +314,7 @@ export function JohnnoWatchView({
     return () => {
       cancelled = true;
     };
-  }, [activeVideoId]);
+  }, [activeVideoId, localVideoIds, onToast]);
 
   useEffect(() => {
     if (!activeVideoId) return;
@@ -86,6 +326,22 @@ export function JohnnoWatchView({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeVideoId, reportingVideo, showUploadModal]);
+
+  const handleVideoElementError = useCallback(async (vid: VideoItem) => {
+    if (vid.videoUrl.startsWith('blob:')) return;
+    if (fallbackInFlightRef.current.has(vid.id)) return;
+    fallbackInFlightRef.current.add(vid.id);
+    try {
+      const fallbackUrl = await getCachedBlobUrl(vid.id);
+      if (!fallbackUrl) return;
+      objectUrlsRef.current = [...objectUrlsRef.current, fallbackUrl];
+      setVideos((prev) =>
+        prev.map((item) => (item.id === vid.id ? { ...item, videoUrl: fallbackUrl } : item))
+      );
+    } finally {
+      fallbackInFlightRef.current.delete(vid.id);
+    }
+  }, []);
 
   const goWatchHome = () => {
     setActiveVideoId(null);
@@ -104,6 +360,10 @@ export function JohnnoWatchView({
       onToast('select a video file first.');
       return;
     }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      onToast('video file must be 30mb or smaller.');
+      return;
+    }
     if (!title.trim()) {
       onToast('enter a video title.');
       return;
@@ -111,6 +371,11 @@ export function JohnnoWatchView({
 
     setUploading(true);
     try {
+      const normalizedTitle = title.trim().toLowerCase();
+      const previewEl = document.getElementById('johnnowatchUploadPreview') as HTMLVideoElement | null;
+      const capturedPoster =
+        previewEl && previewEl.videoWidth > 0 ? captureFrameFromVideoElement(previewEl) || undefined : undefined;
+
       const fd = new FormData();
       fd.append('title', title.trim());
       fd.append('description', description.trim());
@@ -119,7 +384,14 @@ export function JohnnoWatchView({
         method: 'POST',
         body: fd,
       });
-      setVideos(data.videos);
+      const uploadedItem =
+        data.videos.find(
+          (v) => v.authorId === user.id && v.title === normalizedTitle
+        ) || data.videos[0];
+      if (uploadedItem) {
+        await saveVideoToCache(uploadedItem, file, true, capturedPoster);
+      }
+      await applyServerVideos(data.videos);
       setTitle('');
       setDescription('');
       setFile(null);
@@ -134,7 +406,61 @@ export function JohnnoWatchView({
     }
   };
 
+  const handleRepublish = async (vid: VideoItem) => {
+    if (!user) {
+      onOpenAuth();
+      return;
+    }
+    setRepublishingId(vid.id);
+    try {
+      const blob = await getCachedBlob(vid.id);
+      if (!blob) {
+        onToast('local video copy is unavailable.');
+        return;
+      }
+      const ext =
+        vid.mimeType === 'video/webm'
+          ? 'webm'
+          : vid.mimeType === 'video/ogg'
+            ? 'ogv'
+            : vid.mimeType === 'video/quicktime'
+              ? 'mov'
+              : 'mp4';
+      const fileForUpload = new File([blob], `${vid.id}.${ext}`, {
+        type: vid.mimeType || blob.type || 'video/mp4',
+      });
+      const fd = new FormData();
+      fd.append('title', vid.title);
+      fd.append('description', vid.description || '');
+      fd.append('video', fileForUpload);
+      const data = await apiFetch<{ videos: VideoItem[] }>('/api/videos', {
+        method: 'POST',
+        body: fd,
+      });
+      const existingPoster = posters[vid.id];
+      await removeVideoFromCache(vid.id);
+      const created =
+        data.videos.find((v) => v.authorId === user.id && v.title === vid.title) || data.videos[0];
+      if (created) {
+        await saveVideoToCache(created, blob, true, existingPoster);
+        if (activeVideoId === vid.id) {
+          setActiveVideoId(created.id);
+        }
+      }
+      await applyServerVideos(data.videos);
+      onToast(`re-published "${vid.title}"`);
+    } catch (err) {
+      onToast((err as Error).message);
+    } finally {
+      setRepublishingId(null);
+    }
+  };
+
   const handleLike = async (vid: VideoItem) => {
+    if (localVideoIds.has(vid.id)) {
+      onToast('re-publish this cached video to like it on the server.');
+      return;
+    }
     if (!user) {
       onOpenAuth();
       return;
@@ -143,13 +469,17 @@ export function JohnnoWatchView({
       const data = await apiFetch<{ videos: VideoItem[] }>(`/api/videos/${vid.id}/like`, {
         method: 'POST',
       });
-      setVideos(data.videos);
+      await applyServerVideos(data.videos);
     } catch (err) {
       onToast((err as Error).message);
     }
   };
 
   const handleSubscribe = async (vid: VideoItem) => {
+    if (localVideoIds.has(vid.id)) {
+      onToast('re-publish this cached video to subscribe on the server.');
+      return;
+    }
     if (!user) {
       onOpenAuth();
       return;
@@ -160,7 +490,7 @@ export function JohnnoWatchView({
         `/api/channels/${vid.authorId}/subscribe`,
         { method: 'POST' }
       );
-      setVideos(data.videos);
+      await applyServerVideos(data.videos);
       onToast(
         data.subscribed
           ? `subscribed to ${vid.channelName}`
@@ -174,6 +504,10 @@ export function JohnnoWatchView({
   const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeVideo) return;
+    if (localVideoIds.has(activeVideo.id)) {
+      onToast('re-publish this cached video to post comments.');
+      return;
+    }
     if (!user) {
       onOpenAuth();
       return;
@@ -193,7 +527,7 @@ export function JohnnoWatchView({
         }
       );
       setComments(data.comments);
-      setVideos(data.videos);
+      await applyServerVideos(data.videos);
       setCommentBody('');
     } catch (err) {
       onToast((err as Error).message);
@@ -210,7 +544,7 @@ export function JohnnoWatchView({
         { method: 'DELETE' }
       );
       setComments(data.comments);
-      setVideos(data.videos);
+      await applyServerVideos(data.videos);
       onToast('comment removed');
     } catch (err) {
       onToast((err as Error).message);
@@ -218,11 +552,26 @@ export function JohnnoWatchView({
   };
 
   const handleDelete = async (vid: VideoItem) => {
+    if (localVideoIds.has(vid.id)) {
+      await removeVideoFromCache(vid.id);
+      setVideos((prev) => prev.filter((item) => item.id !== vid.id));
+      setLocalVideoIds((prev) => {
+        const next = new Set(prev);
+        next.delete(vid.id);
+        return next;
+      });
+      if (activeVideoId === vid.id) {
+        setActiveVideoId(null);
+      }
+      onToast('video removed');
+      return;
+    }
     try {
       const data = await apiFetch<{ videos: VideoItem[] }>(`/api/videos/${vid.id}`, {
         method: 'DELETE',
       });
-      setVideos(data.videos);
+      await removeVideoFromCache(vid.id);
+      await applyServerVideos(data.videos);
       if (activeVideoId === vid.id) {
         setActiveVideoId(null);
       }
@@ -235,6 +584,10 @@ export function JohnnoWatchView({
   const handleReportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reportingVideo) return;
+    if (localVideoIds.has(reportingVideo.id)) {
+      onToast('cached offline videos cannot be reported.');
+      return;
+    }
     if (!reportReason.trim()) {
       onToast('enter a reason for reporting.');
       return;
@@ -346,6 +699,25 @@ export function JohnnoWatchView({
         </div>
       </header>
 
+      {loadError && !loading && (
+        <div
+          className="no-result"
+          style={{
+            marginBottom: 14,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span>could not reach johnnowatch server ({loadError}).</span>
+          <button type="button" className="secondary-button" onClick={() => void loadVideos(true)}>
+            retry
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <div className="no-result">loading videos...</div>
       ) : visible.length === 0 ? (
@@ -356,87 +728,101 @@ export function JohnnoWatchView({
         </div>
       ) : (
         <div className="watch-grid">
-          {visible.map((vid) => (
-            <article
-              key={vid.id}
-              className="watch-card"
-              onClick={() => setActiveVideoId(vid.id)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setActiveVideoId(vid.id);
-                }
-              }}
-            >
-              <div className="watch-thumb">
-                <video preload="metadata" muted playsInline src={vid.videoUrl} />
-                <span className="watch-thumb-play" aria-hidden="true">
-                  <JohnIcon name="play" size={20} filled />
-                </span>
-              </div>
+          {visible.map((vid) => {
+            const isLocalOnly = localVideoIds.has(vid.id);
+            return (
+              <article
+                key={vid.id}
+                className="watch-card"
+                onClick={() => setActiveVideoId(vid.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveVideoId(vid.id);
+                  }
+                }}
+              >
+                <WatchVideoThumb
+                  video={vid}
+                  posterUrl={posters[vid.id]}
+                  onPosterCaptured={handlePosterCaptured}
+                  onVideoError={(target) => void handleVideoElementError(target)}
+                />
 
-              <div className="watch-card-body">
-                <div className="watch-card-channel-row">
-                  <span className="watch-channel-name">
-                    {vid.channelName}
-                    <small className="mono-num"> · {vid.subscriberCount} subs</small>
-                  </span>
-                  <span className="mono-num watch-card-date">
-                    {toJohnDate(new Date(vid.createdAt)).formatted}
-                  </span>
-                </div>
+                <div className="watch-card-body">
+                  <div className="watch-card-channel-row">
+                    <span className="watch-channel-name">
+                      {vid.channelName}
+                      <small className="mono-num"> · {vid.subscriberCount} subs</small>
+                    </span>
+                    <span className="mono-num watch-card-date">
+                      {toJohnDate(new Date(vid.createdAt)).formatted}
+                    </span>
+                  </div>
 
-                <h3 className="watch-card-title">{vid.title}</h3>
-                {vid.description && <p className="watch-card-desc">{vid.description}</p>}
+                  <h3 className="watch-card-title">{vid.title}</h3>
+                  {vid.description && <p className="watch-card-desc">{vid.description}</p>}
 
-                <div
-                  className="watch-card-actions"
-                  onClick={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    className={`secondary-button watch-icon-btn ${vid.viewerLiked ? 'active-lime' : ''}`}
-                    onClick={() => void handleLike(vid)}
+                  <div
+                    className="watch-card-actions"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
                   >
-                    <JohnIcon name="thumbsUp" size={14} filled={vid.viewerLiked} />
-                    <span>{vid.likesCount}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="secondary-button watch-icon-btn"
-                    onClick={() => setActiveVideoId(vid.id)}
-                  >
-                    <JohnIcon name="comment" size={14} />
-                    <span>{vid.commentsCount}</span>
-                  </button>
-
-                  {(!user || user.id !== vid.authorId) && (
                     <button
                       type="button"
-                      className={`secondary-button watch-sub-btn ${vid.viewerSubscribed ? 'is-subscribed' : ''}`}
-                      onClick={() => void handleSubscribe(vid)}
+                      className={`secondary-button watch-icon-btn ${vid.viewerLiked ? 'active-lime' : ''}`}
+                      onClick={() => void handleLike(vid)}
                     >
-                      {vid.viewerSubscribed ? 'subscribed' : 'subscribe'}
+                      <JohnIcon name="thumbsUp" size={14} filled={vid.viewerLiked} />
+                      <span>{vid.likesCount}</span>
                     </button>
-                  )}
 
-                  {user && (user.id === vid.authorId || user.role === 'admin') && (
                     <button
                       type="button"
-                      className="danger-button watch-card-remove"
-                      onClick={() => void handleDelete(vid)}
+                      className="secondary-button watch-icon-btn"
+                      onClick={() => setActiveVideoId(vid.id)}
                     >
-                      remove
+                      <JohnIcon name="comment" size={14} />
+                      <span>{vid.commentsCount}</span>
                     </button>
-                  )}
+
+                    {isLocalOnly && user && (
+                      <button
+                        type="button"
+                        className="secondary-button watch-sub-btn"
+                        disabled={republishingId === vid.id}
+                        onClick={() => void handleRepublish(vid)}
+                      >
+                        {republishingId === vid.id ? 'syncing...' : 're-publish'}
+                      </button>
+                    )}
+
+                    {!isLocalOnly && (!user || user.id !== vid.authorId) && (
+                      <button
+                        type="button"
+                        className={`secondary-button watch-sub-btn ${vid.viewerSubscribed ? 'is-subscribed' : ''}`}
+                        onClick={() => void handleSubscribe(vid)}
+                      >
+                        {vid.viewerSubscribed ? 'subscribed' : 'subscribe'}
+                      </button>
+                    )}
+
+                    {(isLocalOnly || (user && (user.id === vid.authorId || user.role === 'admin'))) && (
+                      <button
+                        type="button"
+                        className="danger-button watch-card-remove"
+                        onClick={() => void handleDelete(vid)}
+                      >
+                        remove
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
 
@@ -470,11 +856,13 @@ export function JohnnoWatchView({
             <div className="watch-fs-stage">
               <div className="watch-fs-player-wrap">
                 <video
-                  key={activeVideo.id}
+                  key={`${activeVideo.id}:${activeVideo.videoUrl}`}
                   controls
                   autoPlay
                   playsInline
+                  poster={posters[activeVideo.id]}
                   src={activeVideo.videoUrl}
+                  onError={() => void handleVideoElementError(activeVideo)}
                   className="watch-fs-video"
                 />
               </div>
@@ -499,7 +887,20 @@ export function JohnnoWatchView({
                         {activeVideo.subscriberCount === 1 ? 'subscriber' : 'subscribers'}
                       </small>
                     </div>
-                    {user && user.id === activeVideo.authorId ? (
+                    {localVideoIds.has(activeVideo.id) ? (
+                      user ? (
+                        <button
+                          type="button"
+                          className="watch-fs-sub-btn"
+                          disabled={republishingId === activeVideo.id}
+                          onClick={() => void handleRepublish(activeVideo)}
+                        >
+                          {republishingId === activeVideo.id ? 'syncing...' : 're-publish'}
+                        </button>
+                      ) : (
+                        <span className="watch-own-badge">saved in browser</span>
+                      )
+                    ) : user && user.id === activeVideo.authorId ? (
                       <span className="watch-own-badge">your channel</span>
                     ) : (
                       <button
@@ -524,7 +925,8 @@ export function JohnnoWatchView({
                       </span>
                     </button>
 
-                    {user && (user.id === activeVideo.authorId || user.role === 'admin') && (
+                    {(localVideoIds.has(activeVideo.id) ||
+                      (user && (user.id === activeVideo.authorId || user.role === 'admin'))) && (
                       <button
                         type="button"
                         className="danger-button"
@@ -534,7 +936,7 @@ export function JohnnoWatchView({
                       </button>
                     )}
 
-                    {user && user.id !== activeVideo.authorId && (
+                    {!localVideoIds.has(activeVideo.id) && user && user.id !== activeVideo.authorId && (
                       <button
                         type="button"
                         className="watch-fs-ghost-btn"
@@ -559,7 +961,19 @@ export function JohnnoWatchView({
                 <h2>comments ({activeVideo.commentsCount})</h2>
               </div>
 
-              {!user ? (
+              {localVideoIds.has(activeVideo.id) ? (
+                <div className="watch-comment-signin">
+                  <p>
+                    this video is preserved in your browser cache after a server reset.
+                    {user ? ' click re-publish to restore comments and likes.' : ' sign in and click re-publish to restore comments and likes.'}
+                  </p>
+                  {!user && (
+                    <button type="button" className="primary-button" onClick={onOpenAuth}>
+                      sign in
+                    </button>
+                  )}
+                </div>
+              ) : !user ? (
                 <div className="watch-comment-signin">
                   <p>sign in to post a comment on this video.</p>
                   <button type="button" className="primary-button" onClick={onOpenAuth}>
@@ -718,15 +1132,35 @@ export function JohnnoWatchView({
                 </div>
                 <div className="field">
                   <label className="field-label" htmlFor="johnnowatchFileInput">
-                    video file (mp4, webm, ogg, mov, max 40mb)
+                    video file (mp4, webm, ogg, mov, max 30mb)
                   </label>
                   <input
                     id="johnnowatchFileInput"
                     type="file"
-                    accept="video/mp4,video/webm,video/ogg,video/quicktime"
-                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                    accept="video/mp4,video/webm,video/ogg,video/quicktime,.m4v"
+                    onChange={(e) => {
+                      const picked = e.target.files?.[0] ?? null;
+                      if (picked && picked.size > MAX_UPLOAD_BYTES) {
+                        onToast('video file must be 30mb or smaller.');
+                        e.target.value = '';
+                        setFile(null);
+                        return;
+                      }
+                      setFile(picked);
+                    }}
                     style={{ fontSize: 13 }}
                   />
+                  {uploadPreviewUrl && (
+                    <div className="watch-upload-preview">
+                      <video
+                        id="johnnowatchUploadPreview"
+                        src={uploadPreviewUrl}
+                        controls
+                        muted
+                        playsInline
+                      />
+                    </div>
+                  )}
                 </div>
                 <div className="modal-actions">
                   <button

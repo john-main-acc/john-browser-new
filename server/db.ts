@@ -29,6 +29,7 @@ export const db = new DatabaseSync(DB_PATH);
 
 db.exec(`
   PRAGMA journal_mode = WAL;
+  PRAGMA busy_timeout = 5000;
   PRAGMA foreign_keys = ON;
 
   CREATE TABLE IF NOT EXISTS users (
@@ -215,6 +216,14 @@ export function hasAdminUser(): boolean {
   return Boolean(db.prepare("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1").get());
 }
 
+export function checkpointDb(): void {
+  try {
+    db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+  } catch {
+    // ignore checkpoint errors if db is closing
+  }
+}
+
 export function seedInitialData(): void {
   const now = Date.now();
 
@@ -340,6 +349,7 @@ export function seedInitialData(): void {
     }
 
     db.exec('COMMIT');
+    checkpointDb();
   } catch (err) {
     db.exec('ROLLBACK');
     throw err;

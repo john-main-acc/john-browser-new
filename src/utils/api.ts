@@ -22,6 +22,7 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   }
 
   const res = await fetch(url, {
+    cache: 'no-store',
     ...options,
     credentials: 'include',
     headers,
@@ -29,7 +30,12 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const message = typeof data?.error === 'string' ? data.error : `request failed (${res.status})`;
+    const message =
+      res.status === 413
+        ? 'file is too large for upload (max 30mb).'
+        : typeof data?.error === 'string'
+          ? data.error
+          : `request failed (${res.status})`;
     throw new Error(message);
   }
   return data as T;

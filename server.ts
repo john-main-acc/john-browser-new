@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import multer from 'multer';
 import {
+  checkpointDb,
   createNotification,
   db,
   hasAdminUser,
@@ -50,10 +51,37 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const ALLOWED_VIDEO_MIMES: Record<string, string> = {
   'video/mp4': '.mp4',
+  'video/x-m4v': '.mp4',
   'video/webm': '.webm',
   'video/ogg': '.ogv',
   'video/quicktime': '.mov',
 };
+
+const ALLOWED_VIDEO_EXTS: Record<string, string> = {
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.webm': 'video/webm',
+  '.ogv': 'video/ogg',
+  '.mov': 'video/quicktime',
+};
+
+function resolveUploadExtAndMime(file: Express.Multer.File): { ext: string; mime: string } | null {
+  const mimeLower = String(file.mimetype || '').toLowerCase();
+  if (ALLOWED_VIDEO_MIMES[mimeLower]) {
+    return {
+      ext: ALLOWED_VIDEO_MIMES[mimeLower],
+      mime: mimeLower === 'video/x-m4v' ? 'video/mp4' : mimeLower,
+    };
+  }
+  const origExt = path.extname(String(file.originalname || '')).toLowerCase();
+  if (ALLOWED_VIDEO_EXTS[origExt]) {
+    return {
+      ext: origExt === '.m4v' ? '.mp4' : origExt,
+      mime: ALLOWED_VIDEO_EXTS[origExt],
+    };
+  }
+  return null;
+}
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -61,15 +89,15 @@ const upload = multer({
       cb(null, UPLOAD_DIR);
     },
     filename(_req, file, cb) {
-      const ext = ALLOWED_VIDEO_MIMES[file.mimetype] || '.mp4';
-      cb(null, `${makeId('vid')}${ext}`);
+      const resolved = resolveUploadExtAndMime(file);
+      cb(null, `${makeId('vid')}${resolved ? resolved.ext : '.mp4'}`);
     },
   }),
   limits: {
-    fileSize: 40 * 1024 * 1024, // 40MB
+    fileSize: 31 * 1024 * 1024, // Align safely with 32MB nginx proxy limit
   },
   fileFilter(_req, file, cb) {
-    if (ALLOWED_VIDEO_MIMES[file.mimetype]) {
+    if (resolveUploadExtAndMime(file)) {
       cb(null, true);
     } else {
       cb(new Error('unsupported video format. use mp4, webm, ogg, or mov.'));
@@ -346,6 +374,7 @@ app.post('/api/auth/register', (req: AuthedRequest, res: Response) => {
   });
 
   setSessionCookie(req, res, token);
+  checkpointDb();
   res.setHeader('Cache-Control', 'no-store');
   res.status(201).json({ token, user, bookmarks: [] });
 });
@@ -452,6 +481,7 @@ app.post('/api/auth/admin-setup', (req: AuthedRequest, res: Response) => {
   });
 
   setSessionCookie(req, res, token);
+  checkpointDb();
   res.setHeader('Cache-Control', 'no-store');
   res.status(201).json({ token, user, bookmarks: [], needsAdminSetup: false });
 });
@@ -1489,7 +1519,15 @@ app.post('/api/mail/report', requireActiveAccount, (req: AuthedRequest, res: Res
 
 // -------------------- JOHNNOWATCH VIDEOS --------------------
 
+const EXT_TO_VIDEO_MIME: Record<string, string> = {
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.ogv': 'video/ogg',
+  '.mov': 'video/quicktime',
+};
+
 app.get('/api/videos', (req: AuthedRequest, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
   res.json({ videos: listVideos(req.user?.id) });
 });
 
@@ -1500,7 +1538,18 @@ app.get('/api/videos/file/:filename', (req: Request, res: Response) => {
     res.status(404).json({ error: 'video file not found.' });
     return;
   }
-  res.sendFile(resolved);
+  const ext = path.extname(safeName).toLowerCase();
+  const mime = EXT_TO_VIDEO_MIME[ext];
+  if (mime) {
+    res.type(mime);
+  }
+  res.setHeader('Accept-Ranges', 'bytes');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.sendFile(resolved, (err) => {
+    if (err && !res.headersSent) {
+      res.status(404).end();
+    }
+  });
 });
 
 app.post('/api/videos', requireActiveAccount, (req: AuthedRequest, res: Response) => {
@@ -1524,6 +1573,7 @@ app.post('/api/videos', requireActiveAccount, (req: AuthedRequest, res: Response
     }
 
     const vidId = makeId('vid');
+    const resolvedFormat = resolveUploadExtAndMime(file);
     // Channel name is always bound automatically to the signed-in account username
     db.prepare(
       `INSERT INTO videos (id, author_id, channel_name, title, description, file_name, mime_type, created_at)
@@ -1535,7 +1585,7 @@ app.post('/api/videos', requireActiveAccount, (req: AuthedRequest, res: Response
       title.toLowerCase(),
       description,
       file.filename,
-      file.mimetype,
+      resolvedFormat?.mime || file.mimetype || 'video/mp4',
       Date.now()
     );
 
@@ -1553,6 +1603,8 @@ app.post('/api/videos', requireActiveAccount, (req: AuthedRequest, res: Response
       });
     }
 
+    checkpointDb();
+    res.setHeader('Cache-Control', 'no-store');
     res.status(201).json({ videos: listVideos(req.user!.id) });
   });
 });
@@ -1573,6 +1625,7 @@ app.post('/api/videos/:id/like', requireActiveAccount, (req: AuthedRequest, res:
   } else {
     db.prepare('INSERT OR IGNORE INTO video_likes (video_id, user_id) VALUES (?, ?)').run(vidId, req.user!.id);
   }
+  checkpointDb();
   res.json({ videos: listVideos(req.user!.id) });
 });
 
@@ -1583,6 +1636,7 @@ app.get('/api/videos/:id/comments', (req: Request, res: Response) => {
     res.status(404).json({ error: 'video not found.' });
     return;
   }
+  res.setHeader('Cache-Control', 'no-store');
   res.json({ comments: listVideoComments(vidId) });
 });
 
@@ -1624,6 +1678,7 @@ app.post('/api/videos/:id/comments', requireActiveAccount, (req: AuthedRequest, 
     });
   }
 
+  checkpointDb();
   res.status(201).json({
     comments: listVideoComments(vidId),
     videos: listVideos(req.user!.id),
@@ -1721,6 +1776,7 @@ app.delete('/api/videos/:id', requireActiveAccount, (req: AuthedRequest, res: Re
   if (resolved.startsWith(UPLOAD_DIR + path.sep) && fs.existsSync(resolved)) {
     fs.unlink(resolved, () => {});
   }
+  checkpointDb();
   res.json({ videos: listVideos(req.user!.id) });
 });
 
@@ -1764,6 +1820,13 @@ app.post('/api/videos/:id/report', requireActiveAccount, (req: AuthedRequest, re
   res.status(201).json({ ok: true });
 });
 
+app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('API error:', err);
+  if (!res.headersSent) {
+    res.status(500).json({ error: 'internal server error.' });
+  }
+});
+
 // -------------------- VITE / STATIC HOSTING --------------------
 
 async function startServer(): Promise<void> {
@@ -1782,9 +1845,23 @@ async function startServer(): Promise<void> {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`john browser server listening on http://0.0.0.0:${PORT}`);
   });
+
+  const gracefulShutdown = () => {
+    checkpointDb();
+    try {
+      db.close();
+    } catch {
+      // ignore close errors
+    }
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 1500).unref();
+  };
+
+  process.once('SIGINT', gracefulShutdown);
+  process.once('SIGTERM', gracefulShutdown);
 }
 
 startServer().catch((err) => {

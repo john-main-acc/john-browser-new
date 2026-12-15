@@ -1,12 +1,12 @@
 // Preserved knowledge library and icons from john browser prototype
-import { calculusArticles } from './calculusArticles';
-import { chemistryMolecularArticles } from './chemistryMolecularArticles';
-import { electricsArticles } from './electricsArticles';
-import { engineeringArticles } from './engineeringArticles';
-import { logicCalculatorArticles } from './logicCalculatorArticles';
-import { mathFrontierArticles } from './mathFrontierArticles';
-import { nuclearRadiationArticles } from './nuclearRadiationArticles';
-import { physicsSubsetArticles } from './physicsSubsets';
+import { calculusArticles } from './calculusArticles.ts';
+import { chemistryMolecularArticles } from './chemistryMolecularArticles.ts';
+import { electricsArticles } from './electricsArticles.ts';
+import { engineeringArticles } from './engineeringArticles.ts';
+import { logicCalculatorArticles } from './logicCalculatorArticles.ts';
+import { mathFrontierArticles } from './mathFrontierArticles.ts';
+import { nuclearRadiationArticles } from './nuclearRadiationArticles.ts';
+import { physicsSubsetArticles } from './physicsSubsets.ts';
 
 export interface SubjectMeta {
   title: string;
