@@ -2592,6 +2592,55 @@ body {
   color: #f4f8eb;
 }
 
+.watch-cloud-btn {
+  padding: 7px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.watch-upload-progress {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.watch-upload-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #131812;
+  border: 1px solid #313b2d;
+  overflow: hidden;
+}
+
+.watch-upload-progress-fill {
+  height: 100%;
+  background: var(--lime);
+  transition: width 0.2s ease;
+}
+
+.watch-upload-progress-label {
+  font-size: 12px;
+  color: #c2cdb2;
+}
+
+.watch-player-loading {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 68vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #0d110c;
+  color: #dce5cd;
+  font-size: 14px;
+  padding: 20px;
+  text-align: center;
+}
+
 /* full-screen video watch experience */
 .watch-fullscreen {
   position: fixed;

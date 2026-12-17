@@ -388,6 +388,44 @@ export async function loadCachedVideosOnly(): Promise<{
   }
 }
 
+export async function loadLegacyLocalVideosOnly(): Promise<{
+  videos: VideoItem[];
+  objectUrls: string[];
+  posters: Record<string, string>;
+}> {
+  const db = await openCacheDb();
+  if (!db) {
+    return { videos: [], objectUrls: [], posters: {} };
+  }
+
+  try {
+    const records = await getAllRecords(db);
+    const objectUrls: string[] = [];
+    const videos: VideoItem[] = [];
+    const posters: Record<string, string> = {};
+
+    for (const rec of records) {
+      if (rec.meta?.videoUrl?.startsWith('cloud://')) continue;
+      const blob = extractRecordBlob(rec);
+      if (!blob) continue;
+      const objUrl = URL.createObjectURL(blob);
+      objectUrls.push(objUrl);
+      if (rec.posterDataUrl) {
+        posters[rec.id] = rec.posterDataUrl;
+      }
+      videos.push({
+        ...rec.meta,
+        videoUrl: objUrl,
+      });
+    }
+
+    videos.sort((a, b) => b.createdAt - a.createdAt);
+    return { videos, objectUrls, posters };
+  } finally {
+    db.close();
+  }
+}
+
 export async function removeVideoFromCache(id: string): Promise<void> {
   const db = await openCacheDb();
   if (!db) return;

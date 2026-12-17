@@ -1,0 +1,440 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted administrator role document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "Public JohnnoWatch creator channel bound to a Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "channelKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Deterministic channel document ID (ch_<ownerUid>)."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the channel owner."
+        },
+        "channelName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Public display name for the channel."
+        },
+        "subscriberCount": {
+          "type": "integer",
+          "description": "Total number of subscribers for this channel."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the channel was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the channel was last updated."
+        }
+      },
+      "required": [
+        "channelKey",
+        "ownerUid",
+        "channelName",
+        "subscriberCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudVideo": {
+      "title": "CloudVideo",
+      "description": "Cloud-persisted JohnnoWatch video metadata document. Binary video data is stored in the chunks subcollection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique video document identifier."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the video uploader."
+        },
+        "channelKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Channel document ID that published this video."
+        },
+        "channelName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Public channel display name at upload time."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Video title."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional video description."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["video/mp4", "video/webm", "video/ogg", "video/quicktime"],
+          "description": "Video MIME type."
+        },
+        "fileSize": {
+          "type": "integer",
+          "description": "Total video byte size (1 to 15728640 bytes)."
+        },
+        "chunkCount": {
+          "type": "integer",
+          "description": "Total number of binary chunks (1 to 25)."
+        },
+        "posterDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60000,
+          "description": "Compact JPEG poster thumbnail data URL or empty string."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["uploading", "ready"],
+          "description": "Upload lifecycle state of the cloud video."
+        },
+        "likesCount": {
+          "type": "integer",
+          "description": "Total number of likes."
+        },
+        "commentsCount": {
+          "type": "integer",
+          "description": "Total number of comments."
+        },
+        "lastCommentId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64,
+          "description": "ID of the comment mutated in the current atomic comment batch."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the video was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the video was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "channelKey",
+        "channelName",
+        "title",
+        "description",
+        "mimeType",
+        "fileSize",
+        "chunkCount",
+        "posterDataUrl",
+        "status",
+        "likesCount",
+        "commentsCount",
+        "lastCommentId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoChunk": {
+      "title": "VideoChunk",
+      "description": "Ordered binary chunk of a CloudVideo stored as Firestore Bytes (max 750000 bytes per chunk).",
+      "type": "object",
+      "properties": {
+        "videoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent video document ID."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the video uploader."
+        },
+        "index": {
+          "type": "integer",
+          "description": "Zero-based chunk sequence index."
+        },
+        "data": {
+          "type": "string",
+          "format": "byte",
+          "description": "Raw binary chunk payload stored as Firestore Bytes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the chunk was stored."
+        }
+      },
+      "required": ["videoId", "ownerUid", "index", "data", "createdAt"]
+    },
+    "VideoCommentDoc": {
+      "title": "VideoCommentDoc",
+      "description": "User comment on a published CloudVideo.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique comment ID."
+        },
+        "videoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent video ID."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the comment author."
+        },
+        "authorUsername": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Public display name of the commenter."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Comment body text."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comment was created."
+        }
+      },
+      "required": ["id", "videoId", "ownerUid", "authorUsername", "body", "createdAt"]
+    },
+    "VideoLike": {
+      "title": "VideoLike",
+      "description": "Per-user like record keyed deterministically as <videoId>_<ownerUid>.",
+      "type": "object",
+      "properties": {
+        "videoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target video ID."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user who liked the video."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the like was recorded."
+        }
+      },
+      "required": ["videoId", "ownerUid", "createdAt"]
+    },
+    "ChannelSubscription": {
+      "title": "ChannelSubscription",
+      "description": "Per-user channel subscription record keyed deterministically as <channelKey>_<ownerUid>.",
+      "type": "object",
+      "properties": {
+        "channelKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target channel key."
+        },
+        "channelName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Display name of the subscribed channel."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the subscriber."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the subscription was created."
+        }
+      },
+      "required": ["channelKey", "channelName", "ownerUid", "createdAt"]
+    },
+    "VideoReport": {
+      "title": "VideoReport",
+      "description": "Safety report submitted against a published cloud video.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique report ID."
+        },
+        "videoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Reported video ID."
+        },
+        "videoTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Snapshot title of the reported video."
+        },
+        "channelName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Snapshot channel name of the reported video."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the reporter."
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Public display name of the reporter."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Reason for reporting the video."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved", "dismissed"],
+          "description": "Moderation status of the report."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the report was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the report was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "videoId",
+        "videoTitle",
+        "channelName",
+        "ownerUid",
+        "reporterName",
+        "reason",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted administrator UIDs."
+    },
+    "/channels/{channelKey}": {
+      "schema": { "$ref": "#/entities/Channel" },
+      "description": "Public JohnnoWatch creator channels."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/CloudVideo" },
+      "description": "Cloud-persisted JohnnoWatch video metadata shared across all browsers and accounts."
+    },
+    "/videos/{videoId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/VideoChunk" },
+      "description": "Ordered binary chunks for each CloudVideo."
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/VideoCommentDoc" },
+      "description": "Comments posted on published cloud videos."
+    },
+    "/videoLikes/{likeId}": {
+      "schema": { "$ref": "#/entities/VideoLike" },
+      "description": "Per-user video like records."
+    },
+    "/channelSubscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/ChannelSubscription" },
+      "description": "Per-user channel subscription records."
+    },
+    "/videoReports/{reportId}": {
+      "schema": { "$ref": "#/entities/VideoReport" },
+      "description": "Moderation reports filed against cloud videos."
+    }
+  }
+}
