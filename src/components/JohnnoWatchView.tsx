@@ -8,6 +8,7 @@ import {
   signInWithGoogle,
   signOutCloud,
 } from '../firebase';
+import { apiFetch } from '../utils/api';
 import {
   MAX_CLOUD_VIDEO_BYTES,
   MAX_COMMENT_LENGTH,
@@ -46,7 +47,31 @@ interface UnifiedVideoItem extends VideoItem {
   channelKey: string;
   posterDataUrl: string;
   isLegacyLocal: boolean;
+  legacySource?: 'idb' | 'server';
   cloudRecord?: CloudVideoRecord;
+}
+
+const MIGRATED_LEGACY_STORAGE_KEY = 'johnnowatch_migrated_legacy_ids_v1';
+
+function readMigratedLegacyIds(): Set<string> {
+  try {
+    const raw = window.localStorage.getItem(MIGRATED_LEGACY_STORAGE_KEY);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? new Set(arr.filter((x): x is string => typeof x === 'string')) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function markLegacyIdMigrated(id: string): void {
+  try {
+    const set = readMigratedLegacyIds();
+    set.add(id);
+    window.localStorage.setItem(MIGRATED_LEGACY_STORAGE_KEY, JSON.stringify(Array.from(set).slice(-200)));
+  } catch {
+    // ignore storage errors
+  }
 }
 
 function captureCompactFrameFromVideo(videoEl: HTMLVideoElement): string | null {
@@ -54,15 +79,15 @@ function captureCompactFrameFromVideo(videoEl: HTMLVideoElement): string | null 
     const w = videoEl.videoWidth;
     const h = videoEl.videoHeight;
     if (!w || !h) return null;
-    const targetW = 320;
-    const targetH = Math.max(90, Math.round((h / w) * targetW));
+    const targetW = 280;
+    const targetH = Math.max(80, Math.round((h / w) * targetW));
     const canvas = document.createElement('canvas');
     canvas.width = targetW;
     canvas.height = targetH;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     ctx.drawImage(videoEl, 0, 0, targetW, targetH);
-    for (const quality of [0.68, 0.52, 0.38]) {
+    for (const quality of [0.62, 0.48, 0.34]) {
       const dataUrl = canvas.toDataURL('image/jpeg', quality);
       if (dataUrl.length <= 60_000) return dataUrl;
     }
@@ -109,14 +134,25 @@ export function JohnnoWatchView({
   const [authReady, setAuthReady] = useState(false);
   const [cloudUser, setCloudUser] = useState<FirebaseUser | null>(auth.currentUser);
   const [signingInCloud, setSigningInCloud] = useState(false);
+  const [cloudAuthError, setCloudAuthError] = useState<string | null>(null);
 
   const [cloudVideos, setCloudVideos] = useState<CloudVideoRecord[]>([]);
+  const [cloudSnapshotReady, setCloudSnapshotReady] = useState(false);
   const [channelsMap, setChannelsMap] = useState<Record<string, CloudChannelInfo>>({});
   const [likedVideoIds, setLikedVideoIds] = useState<Set<string>>(() => new Set());
   const [subscribedChannelKeys, setSubscribedChannelKeys] = useState<Set<string>>(() => new Set());
 
-  const [legacyLocalVideos, setLegacyLocalVideos] = useState<VideoItem[]>([]);
+  const [legacyLocalVideos, setLegacyLocalVideos] = useState<(VideoItem & { legacySource: 'idb' | 'server' })[]>([]);
   const [posters, setPosters] = useState<Record<string, string>>({});
+
+  const [autoSyncStatus, setAutoSyncStatus] = useState<{
+    currentIndex: number;
+    total: number;
+    title: string;
+    percent: number;
+  } | null>(null);
+  const [autoSyncError, setAutoSyncError] = useState<string | null>(null);
+  const [autoSyncRetryTick, setAutoSyncRetryTick] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -130,7 +166,7 @@ export function JohnnoWatchView({
   const [uploadPreviewUrl, setUploadPreviewUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [syncingLegacyId, setSyncingLegacyId] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [activePlaybackUrl, setActivePlaybackUrl] = useState<string | null>(null);
@@ -148,38 +184,96 @@ export function JohnnoWatchView({
 
   const legacyObjectUrlsRef = useRef<string[]>([]);
   const activeBlobUrlRef = useRef<string | null>(null);
+  const autoSyncRunningRef = useRef(false);
+  const autoSyncAttemptedIdsRef = useRef<Set<string>>(new Set());
+  const cloudVideosRef = useRef<CloudVideoRecord[]>([]);
+  const postersRef = useRef<Record<string, string>>({});
 
-  // Track Firebase Auth readiness & current Google cloud user
+  cloudVideosRef.current = cloudVideos;
+  postersRef.current = posters;
+
+  // Track Firebase Auth readiness & current Google cloud user (with safety timer so public cloud feed never hangs)
   useEffect(() => {
+    let resolved = false;
     const unsub = onAuthStateChanged(auth, (fbUser) => {
+      resolved = true;
       setCloudUser(fbUser);
       setAuthReady(true);
+      if (fbUser) {
+        setCloudAuthError(null);
+      }
     });
-    return unsub;
+    const safetyTimer = window.setTimeout(() => {
+      if (!resolved) {
+        setAuthReady(true);
+      }
+    }, 2500);
+    return () => {
+      window.clearTimeout(safetyTimer);
+      unsub();
+    };
   }, []);
 
-  // Load any legacy pre-cloud browser-cached videos once so user can migrate them to cloud
+  // Load any older local IndexedDB videos and any legacy server-stored videos so they auto-save to cloud
   useEffect(() => {
     let cancelled = false;
-    loadLegacyLocalVideosOnly()
-      .then((res) => {
-        if (cancelled) {
-          for (const url of res.objectUrls) {
-            try {
-              URL.revokeObjectURL(url);
-            } catch {
-              // ignore
-            }
+
+    async function discoverLegacyVideos() {
+      const migrated = readMigratedLegacyIds();
+      const discovered: (VideoItem & { legacySource: 'idb' | 'server' })[] = [];
+      const seenIds = new Set<string>();
+      const collectedObjectUrls: string[] = [];
+      let collectedPosters: Record<string, string> = {};
+
+      try {
+        const res = await loadLegacyLocalVideosOnly();
+        collectedObjectUrls.push(...res.objectUrls);
+        collectedPosters = { ...res.posters };
+        for (const vid of res.videos) {
+          if (migrated.has(vid.id)) {
+            void removeVideoFromCache(vid.id);
+            continue;
           }
-          return;
+          seenIds.add(vid.id);
+          discovered.push({ ...vid, legacySource: 'idb' });
         }
-        legacyObjectUrlsRef.current = res.objectUrls;
-        setLegacyLocalVideos(res.videos);
-        setPosters((prev) => ({ ...res.posters, ...prev }));
-      })
-      .catch(() => {
+      } catch {
         // ignore IndexedDB errors
-      });
+      }
+
+      try {
+        const serverData = await apiFetch<{ videos?: VideoItem[] }>('/api/videos');
+        if (Array.isArray(serverData.videos)) {
+          for (const sv of serverData.videos) {
+            if (!sv?.id || seenIds.has(sv.id) || migrated.has(sv.id)) continue;
+            seenIds.add(sv.id);
+            discovered.push({ ...sv, legacySource: 'server' });
+          }
+        }
+      } catch {
+        // server video endpoint is optional
+      }
+
+      if (cancelled) {
+        for (const url of collectedObjectUrls) {
+          try {
+            URL.revokeObjectURL(url);
+          } catch {
+            // ignore
+          }
+        }
+        return;
+      }
+
+      legacyObjectUrlsRef.current = collectedObjectUrls;
+      setLegacyLocalVideos(discovered);
+      if (Object.keys(collectedPosters).length > 0) {
+        setPosters((prev) => ({ ...collectedPosters, ...prev }));
+      }
+    }
+
+    void discoverLegacyVideos();
+
     return () => {
       cancelled = true;
       for (const url of legacyObjectUrlsRef.current) {
@@ -200,18 +294,157 @@ export function JohnnoWatchView({
     const unsub = subscribeToCloudVideos(
       (items) => {
         setCloudVideos(items);
+        setCloudSnapshotReady(true);
         setLoadError(null);
         setLoading(false);
       },
       (err) => {
         const msg = getFriendlyFirestoreError(err, 'could not load cloud videos.');
         setLoadError(msg);
+        setCloudSnapshotReady(true);
         setLoading(false);
         onToast(msg);
       }
     );
     return unsub;
   }, [authReady, onToast]);
+
+  // Automatically save any pending local/legacy videos to the cloud once cloud sync is connected
+  useEffect(() => {
+    if (!authReady || !cloudSnapshotReady || !cloudUser || !cloudUser.emailVerified || user?.banned) {
+      return;
+    }
+    if (autoSyncRunningRef.current) return;
+
+    const pending = legacyLocalVideos.filter((lv) => !autoSyncAttemptedIdsRef.current.has(lv.id));
+    if (pending.length === 0) return;
+
+    let cancelled = false;
+    autoSyncRunningRef.current = true;
+    setAutoSyncError(null);
+
+    (async () => {
+      let syncedCount = 0;
+      let lastErr: string | null = null;
+
+      for (let idx = 0; idx < pending.length; idx += 1) {
+        if (cancelled) break;
+        const vid = pending[idx];
+        autoSyncAttemptedIdsRef.current.add(vid.id);
+
+        setAutoSyncStatus({
+          currentIndex: idx + 1,
+          total: pending.length,
+          title: vid.title,
+          percent: 3,
+        });
+
+        try {
+          let blob: Blob | null = null;
+          if (vid.legacySource === 'idb') {
+            blob = await getCachedBlob(vid.id);
+          } else if (vid.videoUrl && !vid.videoUrl.startsWith('blob:') && !vid.videoUrl.startsWith('cloud://')) {
+            const res = await fetch(vid.videoUrl, { credentials: 'include' });
+            if (res.ok) {
+              blob = await res.blob();
+            }
+          }
+
+          if (!blob || blob.size === 0) {
+            markLegacyIdMigrated(vid.id);
+            if (vid.legacySource === 'idb') await removeVideoFromCache(vid.id);
+            if (!cancelled) {
+              setLegacyLocalVideos((prev) => prev.filter((item) => item.id !== vid.id));
+            }
+            continue;
+          }
+
+          // Deduplicate against already-saved cloud videos with same title & file size
+          const cleanLowerTitle = vid.title.trim().toLowerCase().slice(0, MAX_TITLE_LENGTH);
+          const alreadyInCloud = cloudVideosRef.current.some(
+            (cv) => cv.title.toLowerCase() === cleanLowerTitle && cv.fileSize === blob!.size
+          );
+          if (alreadyInCloud) {
+            markLegacyIdMigrated(vid.id);
+            if (vid.legacySource === 'idb') await removeVideoFromCache(vid.id);
+            if (!cancelled) {
+              setLegacyLocalVideos((prev) => prev.filter((item) => item.id !== vid.id));
+            }
+            continue;
+          }
+
+          if (blob.size > MAX_CLOUD_VIDEO_BYTES) {
+            lastErr = `"${vid.title}" is larger than the 30mb cloud limit and could not auto-save.`;
+            continue;
+          }
+
+          const ext =
+            vid.mimeType === 'video/webm'
+              ? 'webm'
+              : vid.mimeType === 'video/ogg'
+                ? 'ogv'
+                : vid.mimeType === 'video/quicktime'
+                  ? 'mov'
+                  : 'mp4';
+
+          const fileForUpload = new File([blob], `${vid.id}.${ext}`, {
+            type: vid.mimeType || blob.type || 'video/mp4',
+          });
+
+          const newVideoId = await uploadVideoToCloud({
+            file: fileForUpload,
+            title: vid.title,
+            description: vid.description || '',
+            posterDataUrl: postersRef.current[vid.id],
+            preferredChannelName: derivePublicDisplayName(user?.username || vid.channelName, cloudUser),
+            fbUser: cloudUser,
+            onProgress: (percent) => {
+              if (!cancelled) {
+                setAutoSyncStatus({
+                  currentIndex: idx + 1,
+                  total: pending.length,
+                  title: vid.title,
+                  percent,
+                });
+              }
+            },
+          });
+
+          markLegacyIdMigrated(vid.id);
+          if (vid.legacySource === 'idb') {
+            await removeVideoFromCache(vid.id);
+          }
+          if (!cancelled) {
+            setLegacyLocalVideos((prev) => prev.filter((item) => item.id !== vid.id));
+            setActiveVideoId((curr) => (curr === vid.id ? newVideoId : curr));
+          }
+          syncedCount += 1;
+        } catch (err) {
+          lastErr = getFriendlyFirestoreError(err, `could not auto-save "${vid.title}" to cloud.`);
+        }
+      }
+
+      if (!cancelled) {
+        setAutoSyncStatus(null);
+        if (lastErr) {
+          setAutoSyncError(lastErr);
+        }
+        if (syncedCount > 0) {
+          onToast(
+            syncedCount === 1
+              ? 'automatically saved 1 video to cloud'
+              : `automatically saved ${syncedCount} videos to cloud`
+          );
+        }
+      }
+      autoSyncRunningRef.current = false;
+    })();
+
+    return () => {
+      cancelled = true;
+      autoSyncRunningRef.current = false;
+    };
+  }, [authReady, cloudSnapshotReady, cloudUser, legacyLocalVideos, user?.banned, user?.username, autoSyncRetryTick, onToast]);
 
   // Fetch public channel subscriber counts once on load and whenever cloud video list grows
   const cloudChannelKeysSignature = useMemo(() => {
@@ -281,7 +514,7 @@ export function JohnnoWatchView({
     };
   }, [file]);
 
-  // Merge cloud videos + any legacy browser-only videos
+  // Merge cloud videos + any pending unsynced local videos
   const videos: UnifiedVideoItem[] = useMemo(() => {
     const cloudIds = new Set(cloudVideos.map((v) => v.id));
     const unifiedCloud: UnifiedVideoItem[] = cloudVideos.map((cv) => {
@@ -316,6 +549,7 @@ export function JohnnoWatchView({
         channelKey: '',
         posterDataUrl: posters[lv.id] || '',
         isLegacyLocal: true,
+        legacySource: lv.legacySource,
       }));
 
     return [...unifiedCloud, ...unifiedLegacy].sort((a, b) => b.createdAt - a.createdAt);
@@ -436,8 +670,14 @@ export function JohnnoWatchView({
   }, [activeVideoId, reportingVideo, showUploadModal]);
 
   const handleCloudSignIn = useCallback(async (): Promise<FirebaseUser | null> => {
+    if (auth.currentUser) {
+      setCloudUser(auth.currentUser);
+      setCloudAuthError(null);
+      return auth.currentUser;
+    }
     if (signingInCloud) return null;
     setSigningInCloud(true);
+    setCloudAuthError(null);
     try {
       const fbUser = await signInWithGoogle();
       setCloudUser(fbUser);
@@ -445,7 +685,9 @@ export function JohnnoWatchView({
       onToast(`cloud sync connected as ${display}`);
       return fbUser;
     } catch (err) {
-      onToast(getFriendlyFirestoreError(err, 'could not sign in with Google.'));
+      const friendly = getFriendlyFirestoreError(err, 'could not sign in with Google.');
+      setCloudAuthError(friendly);
+      onToast(friendly);
       return null;
     } finally {
       setSigningInCloud(false);
@@ -462,6 +704,10 @@ export function JohnnoWatchView({
   };
 
   const ensureCloudAuth = useCallback(async (): Promise<FirebaseUser | null> => {
+    if (auth.currentUser) {
+      setCloudUser(auth.currentUser);
+      return auth.currentUser;
+    }
     if (cloudUser) return cloudUser;
     return handleCloudSignIn();
   }, [cloudUser, handleCloudSignIn]);
@@ -484,32 +730,52 @@ export function JohnnoWatchView({
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
+    setUploadError(null);
+
     if (user?.banned) {
-      onToast('this account is banned and cannot upload videos.');
+      const msg = 'this account is banned and cannot upload videos.';
+      setUploadError(msg);
+      onToast(msg);
       return;
     }
-    const fbUser = await ensureCloudAuth();
-    if (!fbUser) return;
 
     if (!file) {
-      onToast('select a video file first.');
+      const msg = 'select a video file first.';
+      setUploadError(msg);
+      onToast(msg);
       return;
     }
     if (!resolveVideoMimeType(file)) {
-      onToast('unsupported video format. use mp4, webm, ogg, or mov.');
+      const msg = 'unsupported video format. use mp4, webm, ogg, or mov.';
+      setUploadError(msg);
+      onToast(msg);
       return;
     }
     if (file.size > MAX_CLOUD_VIDEO_BYTES) {
-      onToast('cloud videos must be 15mb or smaller.');
+      const msg = 'cloud videos must be 30mb or smaller.';
+      setUploadError(msg);
+      onToast(msg);
       return;
     }
     if (!title.trim()) {
-      onToast('enter a video title.');
+      const msg = 'enter a video title.';
+      setUploadError(msg);
+      onToast(msg);
+      return;
+    }
+
+    // Trigger Google Sign-In synchronously inside submit if not yet connected so user gesture is preserved
+    const fbUser = await ensureCloudAuth();
+    if (!fbUser) {
+      setUploadError(
+        'connect your Google account to automatically save this video to the cloud for all browsers and accounts.'
+      );
       return;
     }
 
     setUploading(true);
     setUploadProgress(1);
+    setUploadError(null);
     try {
       const previewEl = document.getElementById('johnnowatchUploadPreview') as HTMLVideoElement | null;
       const capturedPoster =
@@ -532,73 +798,24 @@ export function JohnnoWatchView({
       setDescription('');
       setFile(null);
       setUploadProgress(0);
+      setUploadError(null);
       setShowUploadModal(false);
       const inputEl = document.getElementById('johnnowatchFileInput') as HTMLInputElement | null;
       if (inputEl) inputEl.value = '';
-      onToast(`uploaded to cloud channel ${channelName}`);
+      onToast(`saved to cloud channel ${channelName}`);
     } catch (err) {
-      onToast(getFriendlyFirestoreError(err, 'could not upload video to cloud.'));
+      const friendly = getFriendlyFirestoreError(err, 'could not save video to cloud.');
+      setUploadError(friendly);
+      onToast(friendly);
     } finally {
       setUploading(false);
       setUploadProgress(0);
     }
   };
 
-  const handleSyncLegacyToCloud = async (vid: UnifiedVideoItem) => {
-    if (user?.banned) {
-      onToast('this account is banned and cannot upload videos.');
-      return;
-    }
-    const fbUser = await ensureCloudAuth();
-    if (!fbUser) return;
-
-    setSyncingLegacyId(vid.id);
-    try {
-      const blob = await getCachedBlob(vid.id);
-      if (!blob) {
-        onToast('local video copy is unavailable.');
-        return;
-      }
-      if (blob.size > MAX_CLOUD_VIDEO_BYTES) {
-        onToast('this local video is larger than the 15mb cloud limit.');
-        return;
-      }
-      const ext =
-        vid.mimeType === 'video/webm'
-          ? 'webm'
-          : vid.mimeType === 'video/ogg'
-            ? 'ogv'
-            : vid.mimeType === 'video/quicktime'
-              ? 'mov'
-              : 'mp4';
-      const fileForUpload = new File([blob], `${vid.id}.${ext}`, {
-        type: vid.mimeType || blob.type || 'video/mp4',
-      });
-      const newVideoId = await uploadVideoToCloud({
-        file: fileForUpload,
-        title: vid.title,
-        description: vid.description || '',
-        posterDataUrl: vid.posterDataUrl || posters[vid.id],
-        preferredChannelName: derivePublicDisplayName(user?.username || vid.channelName, fbUser),
-        fbUser,
-      });
-
-      await removeVideoFromCache(vid.id);
-      setLegacyLocalVideos((prev) => prev.filter((item) => item.id !== vid.id));
-      if (activeVideoId === vid.id) {
-        setActiveVideoId(newVideoId);
-      }
-      onToast(`saved "${vid.title}" to cloud`);
-    } catch (err) {
-      onToast(getFriendlyFirestoreError(err, 'could not upload local video to cloud.'));
-    } finally {
-      setSyncingLegacyId(null);
-    }
-  };
-
   const handleLike = async (vid: UnifiedVideoItem) => {
     if (vid.isLegacyLocal) {
-      onToast('save this local video to cloud first to like it.');
+      await ensureCloudAuth();
       return;
     }
     if (user?.banned) {
@@ -624,7 +841,7 @@ export function JohnnoWatchView({
 
   const handleSubscribe = async (vid: UnifiedVideoItem) => {
     if (vid.isLegacyLocal || !vid.channelKey) {
-      onToast('save this local video to cloud first to subscribe.');
+      await ensureCloudAuth();
       return;
     }
     if (user?.banned) {
@@ -676,7 +893,7 @@ export function JohnnoWatchView({
     e.preventDefault();
     if (!activeVideo) return;
     if (activeVideo.isLegacyLocal) {
-      onToast('save this local video to cloud first to comment.');
+      await ensureCloudAuth();
       return;
     }
     if (user?.banned) {
@@ -720,7 +937,10 @@ export function JohnnoWatchView({
 
   const handleDelete = async (vid: UnifiedVideoItem) => {
     if (vid.isLegacyLocal) {
-      await removeVideoFromCache(vid.id);
+      markLegacyIdMigrated(vid.id);
+      if (vid.legacySource === 'idb') {
+        await removeVideoFromCache(vid.id);
+      }
       setLegacyLocalVideos((prev) => prev.filter((item) => item.id !== vid.id));
       if (activeVideoId === vid.id) {
         setActiveVideoId(null);
@@ -789,6 +1009,7 @@ export function JohnnoWatchView({
   });
 
   const activeChannelName = derivePublicDisplayName(user?.username, cloudUser);
+  const unsyncedLegacyCount = legacyLocalVideos.length;
 
   const renderLogo = (onClick: () => void) => (
     <button
@@ -877,14 +1098,17 @@ export function JohnnoWatchView({
               disabled={signingInCloud}
               onClick={() => void handleCloudSignIn()}
             >
-              {signingInCloud ? 'signing in...' : 'google sign in'}
+              {signingInCloud ? 'connecting...' : 'connect cloud'}
             </button>
           )}
 
           <button
             type="button"
             className="primary-button watch-upload-btn"
-            onClick={() => setShowUploadModal(true)}
+            onClick={() => {
+              setUploadError(null);
+              setShowUploadModal(true);
+            }}
           >
             <JohnIcon name="plus" size={16} />
             <span>upload video</span>
@@ -892,18 +1116,78 @@ export function JohnnoWatchView({
         </div>
       </header>
 
+      {autoSyncStatus && (
+        <div className="watch-sync-banner" aria-live="polite">
+          <div className="watch-sync-banner-head">
+            <span>
+              auto-saving &ldquo;{autoSyncStatus.title}&rdquo; to cloud ({autoSyncStatus.currentIndex}/
+              {autoSyncStatus.total})
+            </span>
+            <span className="mono-num">{autoSyncStatus.percent}%</span>
+          </div>
+          <div className="watch-upload-progress-track">
+            <div
+              className="watch-upload-progress-fill"
+              style={{ width: `${autoSyncStatus.percent}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {!autoSyncStatus && !cloudUser && unsyncedLegacyCount > 0 && (
+        <div className="watch-sync-banner watch-sync-banner-action">
+          <span>
+            {unsyncedLegacyCount === 1
+              ? '1 local video is waiting to auto-save to the cloud.'
+              : `${unsyncedLegacyCount} local videos are waiting to auto-save to the cloud.`}{' '}
+            connect Google once to sync them automatically across all browsers and accounts.
+          </span>
+          <button
+            type="button"
+            className="primary-button"
+            disabled={signingInCloud}
+            onClick={() => void handleCloudSignIn()}
+          >
+            {signingInCloud ? 'connecting...' : 'connect google cloud'}
+          </button>
+        </div>
+      )}
+
+      {cloudAuthError && (
+        <div className="watch-sync-banner watch-sync-banner-error" role="alert">
+          <span>{cloudAuthError}</span>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => {
+              setCloudAuthError(null);
+              void handleCloudSignIn();
+            }}
+          >
+            try again
+          </button>
+        </div>
+      )}
+
+      {autoSyncError && (
+        <div className="watch-sync-banner watch-sync-banner-error" role="alert">
+          <span>{autoSyncError}</span>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => {
+              autoSyncAttemptedIdsRef.current.clear();
+              setAutoSyncError(null);
+              setAutoSyncRetryTick((n) => n + 1);
+            }}
+          >
+            retry sync
+          </button>
+        </div>
+      )}
+
       {loadError && !loading && (
-        <div
-          className="no-result"
-          style={{
-            marginBottom: 14,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-            flexWrap: 'wrap',
-          }}
-        >
+        <div className="watch-sync-banner watch-sync-banner-error" role="alert">
           <span>{loadError}</span>
           <button
             type="button"
@@ -921,7 +1205,7 @@ export function JohnnoWatchView({
         <div className="no-result">
           {feedFilter === 'subscriptions'
             ? 'no videos from your subscriptions yet. subscribe to a channel from any video.'
-            : 'no cloud videos yet. click upload video to publish the first one across all browsers and accounts.'}
+            : 'no cloud videos yet. click upload video to publish one — every upload automatically saves to the cloud for all browsers and accounts.'}
         </div>
       ) : (
         <div className="watch-grid">
@@ -978,17 +1262,6 @@ export function JohnnoWatchView({
                     <span>{vid.commentsCount}</span>
                   </button>
 
-                  {vid.isLegacyLocal && (
-                    <button
-                      type="button"
-                      className="secondary-button watch-sub-btn"
-                      disabled={syncingLegacyId === vid.id}
-                      onClick={() => void handleSyncLegacyToCloud(vid)}
-                    >
-                      {syncingLegacyId === vid.id ? 'uploading...' : 'save to cloud'}
-                    </button>
-                  )}
-
                   {!vid.isLegacyLocal && (!cloudUser || cloudUser.uid !== vid.ownerUid) && (
                     <button
                       type="button"
@@ -1024,7 +1297,10 @@ export function JohnnoWatchView({
               <button
                 type="button"
                 className="primary-button watch-upload-btn"
-                onClick={() => setShowUploadModal(true)}
+                onClick={() => {
+                  setUploadError(null);
+                  setShowUploadModal(true);
+                }}
               >
                 <JohnIcon name="plus" size={15} />
                 <span>upload video</span>
@@ -1094,14 +1370,9 @@ export function JohnnoWatchView({
                       </small>
                     </div>
                     {activeVideo.isLegacyLocal ? (
-                      <button
-                        type="button"
-                        className="watch-fs-sub-btn"
-                        disabled={syncingLegacyId === activeVideo.id}
-                        onClick={() => void handleSyncLegacyToCloud(activeVideo)}
-                      >
-                        {syncingLegacyId === activeVideo.id ? 'uploading...' : 'save to cloud'}
-                      </button>
+                      <span className="watch-own-badge">
+                        {cloudUser ? 'syncing to cloud...' : 'pending cloud sync'}
+                      </span>
                     ) : cloudUser && cloudUser.uid === activeVideo.ownerUid ? (
                       <span className="watch-own-badge">your channel</span>
                     ) : (
@@ -1172,9 +1443,20 @@ export function JohnnoWatchView({
               {activeVideo.isLegacyLocal ? (
                 <div className="watch-comment-signin">
                   <p>
-                    this older video is only in this browser&apos;s cache. click save to cloud to
-                    share it across all browsers and enable comments.
+                    {cloudUser
+                      ? 'this video is automatically saving to the cloud. comments will unlock as soon as sync finishes.'
+                      : 'connect Google cloud sync to automatically save this video to the cloud and enable comments.'}
                   </p>
+                  {!cloudUser && (
+                    <button
+                      type="button"
+                      className="primary-button"
+                      disabled={signingInCloud}
+                      onClick={() => void handleCloudSignIn()}
+                    >
+                      {signingInCloud ? 'connecting...' : 'connect google cloud'}
+                    </button>
+                  )}
                 </div>
               ) : user?.banned ? (
                 <div className="watch-comment-signin">
@@ -1184,14 +1466,14 @@ export function JohnnoWatchView({
                 </div>
               ) : !cloudUser ? (
                 <div className="watch-comment-signin">
-                  <p>sign in with Google to post comments on cloud videos.</p>
+                  <p>connect Google cloud sync to post comments.</p>
                   <button
                     type="button"
                     className="primary-button"
                     disabled={signingInCloud}
                     onClick={() => void handleCloudSignIn()}
                   >
-                    {signingInCloud ? 'signing in...' : 'sign in with google'}
+                    {signingInCloud ? 'connecting...' : 'connect google cloud'}
                   </button>
                 </div>
               ) : (
@@ -1274,8 +1556,8 @@ export function JohnnoWatchView({
             >
               ×
             </button>
-            <p className="eyebrow">johnnowatch cloud studio</p>
-            <h2>upload cloud video</h2>
+            <p className="eyebrow">johnnowatch studio</p>
+            <h2>upload video</h2>
 
             {user?.banned ? (
               <div>
@@ -1292,14 +1574,22 @@ export function JohnnoWatchView({
                   </button>
                 </div>
               </div>
-            ) : !cloudUser ? (
-              <div>
-                <p>
-                  sign in with Google to save videos to the cloud so everyone sees the same video
-                  library across any browser or account.
+            ) : (
+              <form onSubmit={handleUpload}>
+                <p style={{ marginBottom: 12 }}>
+                  every upload automatically saves to the cloud for all browsers and accounts
+                  {cloudUser ? (
+                    <>
+                      {' '}
+                      as <strong>{activeChannelName}</strong>
+                    </>
+                  ) : (
+                    <> (you&apos;ll be asked to connect Google when you publish)</>
+                  )}
+                  .
                 </p>
                 {!user && (
-                  <p style={{ marginTop: 8, fontSize: 13 }}>
+                  <p style={{ marginBottom: 12, fontSize: 13 }}>
                     want your John Browser username as your channel name?{' '}
                     <button
                       type="button"
@@ -1314,30 +1604,13 @@ export function JohnnoWatchView({
                     </button>
                   </p>
                 )}
-                <div className="modal-actions">
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={() => setShowUploadModal(false)}
-                  >
-                    cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="primary-button"
-                    disabled={signingInCloud}
-                    onClick={() => void handleCloudSignIn()}
-                  >
-                    {signingInCloud ? 'signing in...' : 'sign in with google'}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleUpload}>
-                <p style={{ marginBottom: 12 }}>
-                  publishing to cloud channel <strong>{activeChannelName}</strong> (visible on all
-                  accounts &amp; browsers)
-                </p>
+
+                {uploadError && (
+                  <div className="watch-inline-error" role="alert">
+                    {uploadError}
+                  </div>
+                )}
+
                 <div className="field">
                   <label className="field-label" htmlFor="johnnowatchTitle">
                     video title
@@ -1346,7 +1619,10 @@ export function JohnnoWatchView({
                     id="johnnowatchTitle"
                     className="tool-input"
                     value={title}
-                    onChange={(e) => setTitle(e.target.value)}
+                    onChange={(e) => {
+                      setTitle(e.target.value);
+                      if (uploadError) setUploadError(null);
+                    }}
                     placeholder="enter a title..."
                     maxLength={MAX_TITLE_LENGTH}
                     disabled={uploading}
@@ -1369,7 +1645,7 @@ export function JohnnoWatchView({
                 </div>
                 <div className="field">
                   <label className="field-label" htmlFor="johnnowatchFileInput">
-                    video file (mp4, webm, ogg, mov, max 15mb)
+                    video file (mp4, webm, ogg, mov, max 30mb)
                   </label>
                   <input
                     id="johnnowatchFileInput"
@@ -1377,14 +1653,23 @@ export function JohnnoWatchView({
                     accept="video/mp4,video/webm,video/ogg,video/quicktime,.m4v"
                     disabled={uploading}
                     onChange={(e) => {
+                      setUploadError(null);
                       const picked = e.target.files?.[0] ?? null;
                       if (picked && picked.size > MAX_CLOUD_VIDEO_BYTES) {
-                        onToast('cloud videos must be 15mb or smaller.');
+                        const msg = 'cloud videos must be 30mb or smaller.';
+                        setUploadError(msg);
+                        onToast(msg);
                         e.target.value = '';
                         setFile(null);
                         return;
                       }
                       setFile(picked);
+                      if (picked && !title.trim()) {
+                        const baseName = picked.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+                        if (baseName) {
+                          setTitle(baseName.slice(0, MAX_TITLE_LENGTH));
+                        }
+                      }
                     }}
                     style={{ fontSize: 13 }}
                   />
@@ -1422,8 +1707,12 @@ export function JohnnoWatchView({
                   >
                     cancel
                   </button>
-                  <button type="submit" className="primary-button" disabled={uploading}>
-                    {uploading ? `uploading ${uploadProgress}%...` : `publish to cloud`}
+                  <button type="submit" className="primary-button" disabled={uploading || signingInCloud}>
+                    {uploading
+                      ? `saving to cloud ${uploadProgress}%...`
+                      : signingInCloud
+                        ? 'connecting google...'
+                        : 'publish video'}
                   </button>
                 </div>
               </form>

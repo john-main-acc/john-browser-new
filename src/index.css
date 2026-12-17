@@ -2740,6 +2740,52 @@ body {
   color: #c2cdb2;
 }
 
+.watch-sync-banner {
+  margin-bottom: 14px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: #1d241c;
+  border: 1px solid #354132;
+  color: #dce5cd;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.watch-sync-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.watch-sync-banner-action,
+.watch-sync-banner-error {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.watch-sync-banner-error {
+  border-color: #6b3b36;
+  background: #281b1a;
+  color: #f4b7b0;
+}
+
+.watch-inline-error {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #2a1b1a;
+  border: 1px solid #6b3b36;
+  color: #f4b7b0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .watch-player-loading {
   width: 100%;
   aspect-ratio: 16 / 9;

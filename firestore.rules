@@ -115,10 +115,10 @@ service cloud.firestore {
         data.mimeType in ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'] &&
         data.fileSize is int &&
         data.fileSize >= 1 &&
-        data.fileSize <= 15728640 &&
+        data.fileSize <= 31457280 &&
         data.chunkCount is int &&
         data.chunkCount >= 1 &&
-        data.chunkCount <= 25 &&
+        data.chunkCount <= 64 &&
         data.posterDataUrl is string &&
         data.posterDataUrl.size() <= 60000 &&
         data.status in ['uploading', 'ready'] &&
@@ -152,7 +152,7 @@ service cloud.firestore {
         data.ownerUid == request.auth.uid &&
         data.index is int &&
         data.index >= 0 &&
-        data.index < 25 &&
+        data.index < 64 &&
         data.data is bytes &&
         data.data.size() >= 1 &&
         data.data.size() <= 750000 &&
@@ -293,6 +293,7 @@ service cloud.firestore {
 
     match /videos/{videoId} {
       allow get: if isValidShortId(videoId) && (
+        resource == null ||
         resource.data.status == 'ready' ||
         (isSignedIn() && resource.data.ownerUid == request.auth.uid) ||
         isAdmin()

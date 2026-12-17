@@ -10,7 +10,6 @@ import {
   increment,
   limit,
   onSnapshot,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -20,13 +19,13 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import type { VideoComment, VideoItem } from '../../shared/types';
-import { OperationType, db, handleFirestoreError } from '../firebase';
+import { OperationType, db, handleFirestoreError, isQuotaExceededError } from '../firebase';
 import { getCachedBlobUrl, removeVideoFromCache, saveVideoToCache } from './videoCache';
 
-// Schema boundary constants synchronized verbatim with firebase-blueprint.json
-export const MAX_CLOUD_VIDEO_BYTES = 15_728_640; // 15 MiB
-export const CLOUD_CHUNK_BYTES = 700_000; // <= 750,000 bytes per chunk doc
-export const MAX_CHUNK_COUNT = 25;
+// Schema boundary constants synchronized verbatim with firebase-blueprint.json & firestore.rules
+export const MAX_CLOUD_VIDEO_BYTES = 31_457_280; // 30 MiB
+export const CLOUD_CHUNK_BYTES = 500_000; // 500 KB per chunk doc (<= 750,000 byte rule cap)
+export const MAX_CHUNK_COUNT = 64; // Supports up to 30 MiB at 500 KB/chunk
 export const MAX_TITLE_LENGTH = 140;
 export const MAX_DESCRIPTION_LENGTH = 500;
 export const MAX_CHANNEL_NAME_LENGTH = 40;
@@ -94,10 +93,43 @@ function timestampToMs(val: unknown): number {
   return Date.now();
 }
 
-export function resolveVideoMimeType(file: File): string | null {
-  const raw = (file.type || '').toLowerCase();
-  if (raw === 'video/x-m4v') return 'video/mp4';
-  if (ALLOWED_CLOUD_VIDEO_MIMES.has(raw)) return raw;
+function isRetryableWriteError(error: unknown): boolean {
+  if (isQuotaExceededError(error)) return false;
+  const msg = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  if (msg.includes('permission') || msg.includes('invalid-argument') || msg.includes('unauthenticated')) {
+    return false;
+  }
+  return (
+    msg.includes('unavailable') ||
+    msg.includes('deadline-exceeded') ||
+    msg.includes('aborted') ||
+    msg.includes('internal') ||
+    msg.includes('network') ||
+    msg.includes('offline') ||
+    msg.includes('timeout')
+  );
+}
+
+async function withWriteRetry<T>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> {
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      if (attempt >= maxAttempts || !isRetryableWriteError(err)) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 450 * attempt));
+    }
+  }
+  throw lastErr;
+}
+
+export function resolveVideoMimeType(file: File | { type?: string; name?: string }): string | null {
+  const rawBase = (file.type || '').split(';')[0].trim().toLowerCase();
+  if (rawBase === 'video/x-m4v' || rawBase === 'video/mp4v-es') return 'video/mp4';
+  if (ALLOWED_CLOUD_VIDEO_MIMES.has(rawBase)) return rawBase;
   const name = (file.name || '').toLowerCase();
   if (name.endsWith('.mp4') || name.endsWith('.m4v')) return 'video/mp4';
   if (name.endsWith('.webm')) return 'video/webm';
@@ -128,7 +160,7 @@ export function sanitizePosterDataUrl(dataUrl?: string): string {
   return dataUrl;
 }
 
-export async function generateCompactPosterFromFile(file: File): Promise<string> {
+export async function generateCompactPosterFromFile(file: Blob): Promise<string> {
   if (typeof document === 'undefined' || typeof URL === 'undefined') return '';
   const url = URL.createObjectURL(file);
   try {
@@ -139,7 +171,7 @@ export async function generateCompactPosterFromFile(file: File): Promise<string>
     video.src = url;
 
     await new Promise<void>((resolve, reject) => {
-      const timeout = window.setTimeout(() => resolve(), 3000);
+      const timeout = window.setTimeout(() => resolve(), 2500);
       video.onloadeddata = () => {
         if (Number.isFinite(video.duration) && video.duration > 0.3) {
           try {
@@ -163,8 +195,8 @@ export async function generateCompactPosterFromFile(file: File): Promise<string>
     });
 
     if (!video.videoWidth || !video.videoHeight) return '';
-    const targetW = 320;
-    const targetH = Math.max(90, Math.round((video.videoHeight / video.videoWidth) * targetW));
+    const targetW = 280;
+    const targetH = Math.max(80, Math.round((video.videoHeight / video.videoWidth) * targetW));
     const canvas = document.createElement('canvas');
     canvas.width = targetW;
     canvas.height = targetH;
@@ -172,7 +204,7 @@ export async function generateCompactPosterFromFile(file: File): Promise<string>
     if (!ctx) return '';
     ctx.drawImage(video, 0, 0, targetW, targetH);
 
-    for (const quality of [0.68, 0.52, 0.38]) {
+    for (const quality of [0.62, 0.48, 0.34]) {
       const dataUrl = canvas.toDataURL('image/jpeg', quality);
       if (dataUrl.length <= MAX_POSTER_DATA_URL_LENGTH) {
         return dataUrl;
@@ -302,21 +334,25 @@ export async function ensureUserChannel(
   const ref = doc(db, 'channels', channelKey);
 
   try {
-    const existing = await getDoc(ref);
+    const existing = await withWriteRetry(() => getDoc(ref));
     if (!existing.exists()) {
-      await setDoc(ref, {
-        channelKey,
-        ownerUid: fbUser.uid,
-        channelName,
-        subscriberCount: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      await withWriteRetry(() =>
+        setDoc(ref, {
+          channelKey,
+          ownerUid: fbUser.uid,
+          channelName,
+          subscriberCount: 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
     } else if (existing.data().channelName !== channelName) {
-      await updateDoc(ref, {
-        channelName,
-        updatedAt: serverTimestamp(),
-      });
+      await withWriteRetry(() =>
+        updateDoc(ref, {
+          channelName,
+          updatedAt: serverTimestamp(),
+        })
+      );
     }
     return { channelKey, channelName };
   } catch (error) {
@@ -343,7 +379,7 @@ export async function uploadVideoToCloud(params: {
     throw new Error('unsupported video format. use mp4, webm, ogg, or mov.');
   }
   if (file.size <= 0 || file.size > MAX_CLOUD_VIDEO_BYTES) {
-    throw new Error('cloud videos must be 15mb or smaller.');
+    throw new Error('cloud videos must be 30mb or smaller.');
   }
 
   const cleanTitle = params.title.trim().toLowerCase().slice(0, MAX_TITLE_LENGTH);
@@ -354,7 +390,7 @@ export async function uploadVideoToCloud(params: {
 
   const chunkCount = Math.ceil(file.size / CLOUD_CHUNK_BYTES);
   if (chunkCount < 1 || chunkCount > MAX_CHUNK_COUNT) {
-    throw new Error('cloud videos must be 15mb or smaller.');
+    throw new Error('cloud videos must be 30mb or smaller.');
   }
 
   onProgress?.(2);
@@ -373,24 +409,26 @@ export async function uploadVideoToCloud(params: {
   const videoRef = doc(db, 'videos', videoId);
 
   try {
-    await setDoc(videoRef, {
-      id: videoId,
-      ownerUid: fbUser.uid,
-      channelKey,
-      channelName,
-      title: cleanTitle,
-      description: cleanDescription,
-      mimeType,
-      fileSize: file.size,
-      chunkCount,
-      posterDataUrl: safePoster,
-      status: 'uploading',
-      likesCount: 0,
-      commentsCount: 0,
-      lastCommentId: '',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    await withWriteRetry(() =>
+      setDoc(videoRef, {
+        id: videoId,
+        ownerUid: fbUser.uid,
+        channelKey,
+        channelName,
+        title: cleanTitle,
+        description: cleanDescription,
+        mimeType,
+        fileSize: file.size,
+        chunkCount,
+        posterDataUrl: safePoster,
+        status: 'uploading',
+        likesCount: 0,
+        commentsCount: 0,
+        lastCommentId: '',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
+    );
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, videoPath);
   }
@@ -401,26 +439,28 @@ export async function uploadVideoToCloud(params: {
     const fullBytes = new Uint8Array(buffer);
     let completed = 0;
 
-    // Upload chunks in small parallel batches of 3 for speed without overwhelming bandwidth
-    const BATCH_CONCURRENCY = 3;
+    // Upload 500 KB chunks 2 at a time with automatic retry for mobile & iframe reliability
+    const BATCH_CONCURRENCY = 2;
     for (let start = 0; start < chunkCount; start += BATCH_CONCURRENCY) {
       const sliceJobs: Promise<void>[] = [];
       for (let i = start; i < Math.min(chunkCount, start + BATCH_CONCURRENCY); i += 1) {
         const byteStart = i * CLOUD_CHUNK_BYTES;
         const byteEnd = Math.min(fullBytes.byteLength, byteStart + CLOUD_CHUNK_BYTES);
-        const chunkBytes = fullBytes.subarray(byteStart, byteEnd);
+        const chunkBytes = fullBytes.slice(byteStart, byteEnd);
         const chunkId = `chunk_${String(i).padStart(4, '0')}`;
         const chunkPath = `videos/${videoId}/chunks/${chunkId}`;
         const chunkRef = doc(db, 'videos', videoId, 'chunks', chunkId);
 
         sliceJobs.push(
-          setDoc(chunkRef, {
-            videoId,
-            ownerUid: fbUser.uid,
-            index: i,
-            data: Bytes.fromUint8Array(chunkBytes),
-            createdAt: serverTimestamp(),
-          })
+          withWriteRetry(() =>
+            setDoc(chunkRef, {
+              videoId,
+              ownerUid: fbUser.uid,
+              index: i,
+              data: Bytes.fromUint8Array(chunkBytes),
+              createdAt: serverTimestamp(),
+            })
+          )
             .then(() => {
               uploadedChunkIds.push(chunkId);
               completed += 1;
@@ -435,11 +475,13 @@ export async function uploadVideoToCloud(params: {
     }
 
     try {
-      await updateDoc(videoRef, {
-        status: 'ready',
-        posterDataUrl: safePoster,
-        updatedAt: serverTimestamp(),
-      });
+      await withWriteRetry(() =>
+        updateDoc(videoRef, {
+          status: 'ready',
+          posterDataUrl: safePoster,
+          updatedAt: serverTimestamp(),
+        })
+      );
     } catch (error) {
       handleFirestoreError(error, OperationType.UPDATE, videoPath);
     }
@@ -482,16 +524,12 @@ export async function loadCloudVideoBlobUrl(video: CloudVideoRecord): Promise<st
     return cachedUrl;
   }
 
-  // 2. Fetch chunks from Cloud Firestore
+  // 2. Fetch chunks from Cloud Firestore (sorted client-side by index to avoid any index requirement)
   const chunksPath = `videos/${video.id}/chunks`;
   let chunksSnap;
   try {
-    const q = query(
-      collection(db, 'videos', video.id, 'chunks'),
-      orderBy('index', 'asc'),
-      limit(MAX_CHUNK_COUNT)
-    );
-    chunksSnap = await getDocs(q);
+    const q = query(collection(db, 'videos', video.id, 'chunks'), limit(MAX_CHUNK_COUNT));
+    chunksSnap = await withWriteRetry(() => getDocs(q));
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, chunksPath);
   }
@@ -635,11 +673,8 @@ export function subscribeToVideoComments(
   onError: (err: unknown) => void
 ): Unsubscribe {
   const path = `videos/${videoId}/comments`;
-  const q = query(
-    collection(db, 'videos', videoId, 'comments'),
-    orderBy('createdAt', 'desc'),
-    limit(100)
-  );
+  // Sort client-side by createdAt desc to avoid custom subcollection index dependency
+  const q = query(collection(db, 'videos', videoId, 'comments'), limit(100));
   return onSnapshot(
     q,
     (snapshot) => {
@@ -655,6 +690,7 @@ export function subscribeToVideoComments(
           createdAt: timestampToMs(d.createdAt),
         });
       });
+      list.sort((a, b) => b.createdAt - a.createdAt);
       onComments(list);
     },
     (error) => {

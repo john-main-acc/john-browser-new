@@ -120,11 +120,11 @@
         },
         "fileSize": {
           "type": "integer",
-          "description": "Total video byte size (1 to 15728640 bytes)."
+          "description": "Total video byte size (1 to 31457280 bytes, max 30 MiB)."
         },
         "chunkCount": {
           "type": "integer",
-          "description": "Total number of binary chunks (1 to 25)."
+          "description": "Total number of binary chunks (1 to 64)."
         },
         "posterDataUrl": {
           "type": "string",
