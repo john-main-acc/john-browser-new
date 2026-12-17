@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { ConversationSummary, MailMessage, UserPublic } from '../../shared/types';
 import { apiFetch } from '../utils/api';
 import { useLanguage } from '../utils/i18n';
@@ -8,6 +8,12 @@ import { JohnIcon } from './Icons';
 interface LookupUser {
   id: string;
   username: string;
+}
+
+interface LookupUsersResponse {
+  users: LookupUser[];
+  totalOtherUsers?: number;
+  selfMatch?: boolean;
 }
 
 export function JohnnoMailView({
@@ -30,8 +36,19 @@ export function JohnnoMailView({
   const [boxFilter, setBoxFilter] = useState<'all' | 'inbox' | 'sent'>('all');
   const [userSearch, setUserSearch] = useState('');
   const [foundUsers, setFoundUsers] = useState<LookupUser[]>([]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [totalOtherUsers, setTotalOtherUsers] = useState<number | null>(null);
+  const [selfMatch, setSelfMatch] = useState(false);
+  const [startingUsername, setStartingUsername] = useState<string | null>(null);
   const [composer, setComposer] = useState('');
   const [sending, setSending] = useState(false);
+
+  const searchBoxRef = useRef<HTMLDivElement | null>(null);
+  const searchAbortRef = useRef<AbortController | null>(null);
+  const searchSeqRef = useRef(0);
+  const threadRef = useRef<HTMLDivElement | null>(null);
 
   const [reportTarget, setReportTarget] = useState<{
     targetType: 'message' | 'account';
@@ -72,6 +89,43 @@ export function JohnnoMailView({
     }
   };
 
+  const runUserSearch = useCallback(
+    async (rawQuery: string): Promise<LookupUser[]> => {
+      if (!user || user.banned) return [];
+      searchAbortRef.current?.abort();
+      const controller = new AbortController();
+      searchAbortRef.current = controller;
+      const seq = ++searchSeqRef.current;
+
+      setSearchLoading(true);
+      setSearchError(null);
+      try {
+        const data = await apiFetch<LookupUsersResponse>(
+          `/api/mail/users?q=${encodeURIComponent(rawQuery.trim())}`,
+          { signal: controller.signal }
+        );
+        if (seq !== searchSeqRef.current) return [];
+        const list = Array.isArray(data.users) ? data.users : [];
+        setFoundUsers(list);
+        setTotalOtherUsers(typeof data.totalOtherUsers === 'number' ? data.totalOtherUsers : null);
+        setSelfMatch(Boolean(data.selfMatch));
+        return list;
+      } catch (err) {
+        if ((err as Error)?.name === 'AbortError' || seq !== searchSeqRef.current) {
+          return [];
+        }
+        setSearchError((err as Error).message || 'could not search users.');
+        setFoundUsers([]);
+        return [];
+      } finally {
+        if (seq === searchSeqRef.current) {
+          setSearchLoading(false);
+        }
+      }
+    },
+    [user?.id, user?.banned]
+  );
+
   useEffect(() => {
     if (initialConversationId) {
       setSelectedId(initialConversationId);
@@ -90,18 +144,40 @@ export function JohnnoMailView({
 
   useEffect(() => {
     if (!user || user.banned) return;
-    const timer = setTimeout(async () => {
-      try {
-        const data = await apiFetch<{ users: LookupUser[] }>(
-          `/api/mail/users?q=${encodeURIComponent(userSearch.trim())}`
-        );
-        setFoundUsers(data.users);
-      } catch {
-        // ignore search failure
+    if (!searchOpen && userSearch.trim() === '') return;
+
+    setSearchLoading(true);
+    setSearchError(null);
+    const delay = userSearch.trim() === '' ? 0 : 140;
+    const timer = window.setTimeout(() => {
+      void runUserSearch(userSearch);
+    }, delay);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [userSearch, searchOpen, user?.id, user?.banned, runUserSearch]);
+
+  useEffect(() => {
+    return () => {
+      searchAbortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+      if (searchBoxRef.current && target && !searchBoxRef.current.contains(target)) {
+        setSearchOpen(false);
       }
-    }, 180);
-    return () => clearTimeout(timer);
-  }, [userSearch, user?.id, user?.banned]);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+    };
+  }, [searchOpen]);
 
   if (!user) {
     return (
@@ -143,18 +219,51 @@ export function JohnnoMailView({
   }
 
   const startConversation = async (targetUsername: string) => {
+    const cleanTarget = targetUsername.trim();
+    if (!cleanTarget || startingUsername) return;
+    setStartingUsername(cleanTarget);
     try {
       const data = await apiFetch<{ conversation: ConversationSummary }>('/api/mail/conversations', {
         method: 'POST',
-        body: JSON.stringify({ targetUsername }),
+        body: JSON.stringify({ targetUsername: cleanTarget }),
       });
       if (data.conversation) {
-        await loadConversations();
+        setConversations((prev) => {
+          const exists = prev.some((c) => c.id === data.conversation.id);
+          return exists
+            ? prev.map((c) => (c.id === data.conversation.id ? data.conversation : c))
+            : [data.conversation, ...prev];
+        });
+        setBoxFilter('all');
         setSelectedId(data.conversation.id);
         setUserSearch('');
+        setSearchOpen(false);
+        void loadConversations();
+        if (window.innerWidth <= 820) {
+          window.setTimeout(() => {
+            threadRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 60);
+        }
       }
     } catch (err) {
       onToast((err as Error).message);
+    } finally {
+      setStartingUsername(null);
+    }
+  };
+
+  const handleSearchSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = userSearch.trim();
+    setSearchOpen(true);
+    const results = await runUserSearch(q);
+    if (!q || results.length === 0) return;
+    const normalizedQ = q.replace(/^@+/, '').split('@')[0].trim().toLowerCase();
+    const exact = results.find((u) => u.username.toLowerCase() === normalizedQ);
+    if (exact) {
+      await startConversation(exact.username);
+    } else if (results.length === 1) {
+      await startConversation(results[0].username);
     }
   };
 
@@ -249,51 +358,96 @@ export function JohnnoMailView({
 
       <div className="mail-shell">
         <aside className="mail-sidebar">
-          <div>
+          <div ref={searchBoxRef} className="mail-search-box">
             <label className="field-label" htmlFor="mailUserSearch">
               find a user by username
             </label>
-            <input
-              id="mailUserSearch"
-              className="tool-input"
-              value={userSearch}
-              onChange={(e) => setUserSearch(e.target.value)}
-              placeholder="search username..."
-            />
-            {userSearch.trim() !== '' && (
-              <div
-                style={{
-                  marginTop: 6,
-                  border: '1px solid #d8e2c7',
-                  borderRadius: 10,
-                  background: '#fafcf6',
-                  maxHeight: 160,
-                  overflowY: 'auto',
+            <form className="mail-search-row" onSubmit={(e) => void handleSearchSubmit(e)}>
+              <input
+                id="mailUserSearch"
+                className="tool-input"
+                value={userSearch}
+                onFocus={() => setSearchOpen(true)}
+                onChange={(e) => {
+                  setUserSearch(e.target.value);
+                  setSearchOpen(true);
                 }}
-              >
-                {foundUsers.length === 0 ? (
-                  <div style={{ padding: 10, fontSize: 12, color: '#6b775f' }}>no matching users</div>
-                ) : (
-                  foundUsers.map((u) => (
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setSearchOpen(false);
+                  }
+                }}
+                placeholder="search username or click to browse..."
+                autoComplete="off"
+                spellCheck={false}
+              />
+              {userSearch !== '' && (
+                <button
+                  type="button"
+                  className="mail-search-clear"
+                  aria-label="clear search"
+                  onClick={() => {
+                    setUserSearch('');
+                    setSearchOpen(true);
+                  }}
+                >
+                  ×
+                </button>
+              )}
+            </form>
+            {(searchOpen || userSearch.trim() !== '') && (
+              <div className="mail-search-results" role="listbox" aria-label="matching users">
+                {searchLoading ? (
+                  <div className="mail-search-state">searching users...</div>
+                ) : searchError ? (
+                  <div className="mail-search-state error">
+                    <span>{searchError}</span>
                     <button
-                      key={u.id}
                       type="button"
-                      onClick={() => startConversation(u.username)}
-                      style={{
-                        width: '100%',
-                        border: 0,
-                        borderBottom: '1px solid #ecf1e2',
-                        background: 'transparent',
-                        textAlign: 'left',
-                        padding: '8px 10px',
-                        cursor: 'pointer',
-                        fontSize: 13,
-                        fontWeight: 650,
-                      }}
+                      className="secondary-button"
+                      style={{ padding: '4px 8px', fontSize: 11 }}
+                      onClick={() => void runUserSearch(userSearch)}
                     >
-                      message {u.username}
+                      retry
                     </button>
-                  ))
+                  </div>
+                ) : foundUsers.length === 0 ? (
+                  <div className="mail-search-state">
+                    {selfMatch
+                      ? 'that is your own account — search another username to message.'
+                      : totalOtherUsers === 0
+                        ? 'no other registered accounts yet.'
+                        : userSearch.trim()
+                          ? `no matching users for "${userSearch.trim()}"`
+                          : 'no registered users found.'}
+                  </div>
+                ) : (
+                  <>
+                    <div className="mail-search-header">
+                      {userSearch.trim()
+                        ? `${foundUsers.length} matching ${foundUsers.length === 1 ? 'user' : 'users'}`
+                        : `registered users (${foundUsers.length})`}
+                    </div>
+                    {foundUsers.map((u) => {
+                      const hasChat = conversations.some((c) => c.otherUserId === u.id);
+                      const isOpening = startingUsername === u.username;
+                      return (
+                        <button
+                          key={u.id}
+                          type="button"
+                          role="option"
+                          className="mail-search-item"
+                          disabled={Boolean(startingUsername)}
+                          onClick={() => void startConversation(u.username)}
+                        >
+                          <span>{u.username}</span>
+                          <span className="mail-search-item-action">
+                            {isOpening ? 'opening...' : hasChat ? 'open chat' : 'message'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </>
                 )}
               </div>
             )}
@@ -367,7 +521,7 @@ export function JohnnoMailView({
           </div>
         </aside>
 
-        <div className="mail-thread">
+        <div ref={threadRef} className="mail-thread">
           {!activeConv ? (
             <div style={{ padding: 28, color: '#68745c', fontSize: 14 }}>
               select a conversation or search for a registered username to begin.

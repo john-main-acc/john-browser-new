@@ -1997,6 +1997,121 @@ body {
   gap: 10px;
 }
 
+.mail-search-box {
+  position: relative;
+}
+
+.mail-search-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mail-search-row .tool-input {
+  padding-right: 34px;
+}
+
+.mail-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 7px;
+  background: #edf2df;
+  color: #465439;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mail-search-clear:hover {
+  background: #dfead0;
+  color: #1c2416;
+}
+
+.mail-search-results {
+  margin-top: 6px;
+  border: 1px solid #cdd9b8;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(32, 39, 29, 0.08);
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.mail-search-header {
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b775f;
+  background: #f4f8eb;
+  border-bottom: 1px solid #e6edd9;
+}
+
+.mail-search-item {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #edf2e4;
+  background: transparent;
+  color: #20271d;
+  text-align: left;
+  padding: 9px 11px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mail-search-item:last-child {
+  border-bottom: 0;
+}
+
+.mail-search-item:hover:not(:disabled),
+.mail-search-item:focus-visible {
+  background: #eef7d4;
+  outline: none;
+}
+
+.mail-search-item:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.mail-search-item-action {
+  font-size: 11px;
+  font-weight: 750;
+  color: #4f6422;
+  background: #e9f6c3;
+  padding: 2px 7px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.mail-search-state {
+  padding: 11px;
+  font-size: 12px;
+  color: #606d55;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mail-search-state.error {
+  color: #8b2b22;
+  background: #fdf2f1;
+}
+
 .mail-thread {
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid #dfe7d2;

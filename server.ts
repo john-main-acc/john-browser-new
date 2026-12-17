@@ -1285,40 +1285,102 @@ app.post('/api/bookmarks/toggle', requireActiveAccount, (req: AuthedRequest, res
 // -------------------- JOHNNO MAIL --------------------
 
 app.get('/api/mail/users', requireActiveAccount, (req: AuthedRequest, res: Response) => {
-  const q = String(req.query.q ?? '').trim().toLowerCase();
-  const rows = q
-    ? (db
-        .prepare(
-          `SELECT id, username FROM users
-           WHERE id != ? AND banned = 0 AND username_lower LIKE ?
-           ORDER BY username_lower ASC LIMIT 25`
-        )
-        .all(req.user!.id, `%${q}%`) as { id: string; username: string }[])
-    : (db
-        .prepare(
-          `SELECT id, username FROM users
-           WHERE id != ? AND banned = 0
-           ORDER BY username_lower ASC LIMIT 25`
-        )
-        .all(req.user!.id) as { id: string; username: string }[]);
+  res.setHeader('Cache-Control', 'no-store');
+  const rawQ = String(req.query.q ?? '').trim().normalize('NFC').toLowerCase();
+  const strippedAt = rawQ.replace(/^@+/, '');
+  const localHandle = strippedAt.includes('@') ? strippedAt.split('@')[0].trim() : strippedAt;
+  const compactQ = localHandle.replace(/[\s_.-]+/g, '');
 
-  res.json({ users: rows });
+  const allOtherRows = db
+    .prepare(
+      `SELECT id, username, username_lower FROM users
+       WHERE id != ? AND banned = 0
+       ORDER BY LOWER(username) ASC`
+    )
+    .all(req.user!.id) as { id: string; username: string; username_lower: string }[];
+
+  const totalOtherUsers = allOtherRows.length;
+  const myUsername = req.user!.username.normalize('NFC').toLowerCase();
+  const selfMatch = Boolean(
+    localHandle &&
+      (myUsername === localHandle ||
+        myUsername === rawQ ||
+        myUsername.startsWith(localHandle) ||
+        myUsername.includes(localHandle))
+  );
+
+  if (!rawQ) {
+    res.json({
+      users: allOtherRows.slice(0, 30).map((r) => ({ id: r.id, username: r.username })),
+      totalOtherUsers,
+      selfMatch: false,
+    });
+    return;
+  }
+
+  const ranked: { id: string; username: string; sortName: string; tier: number }[] = [];
+  for (const row of allOtherRows) {
+    const uname = String(row.username || '').normalize('NFC').toLowerCase();
+    const uLower = String(row.username_lower || uname).normalize('NFC').toLowerCase();
+    const uCompact = uLower.replace(/[\s_.-]+/g, '');
+
+    let tier = -1;
+    if (uLower === rawQ || uname === rawQ || (localHandle && (uLower === localHandle || uname === localHandle))) {
+      tier = 0;
+    } else if (
+      uLower.startsWith(rawQ) ||
+      uname.startsWith(rawQ) ||
+      (localHandle && (uLower.startsWith(localHandle) || uname.startsWith(localHandle)))
+    ) {
+      tier = 1;
+    } else if (
+      uLower.includes(rawQ) ||
+      uname.includes(rawQ) ||
+      (localHandle && (uLower.includes(localHandle) || uname.includes(localHandle)))
+    ) {
+      tier = 2;
+    } else if (compactQ.length >= 2 && uCompact.includes(compactQ)) {
+      tier = 3;
+    }
+
+    if (tier >= 0) {
+      ranked.push({ id: row.id, username: row.username, sortName: uLower, tier });
+    }
+  }
+
+  ranked.sort((a, b) => a.tier - b.tier || a.sortName.localeCompare(b.sortName));
+
+  res.json({
+    users: ranked.slice(0, 30).map(({ id, username }) => ({ id, username })),
+    totalOtherUsers,
+    selfMatch,
+  });
 });
 
 app.get('/api/mail/conversations', requireActiveAccount, (req: AuthedRequest, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
   res.json({ conversations: listUserConversations(req.user!.id) });
 });
 
 app.post('/api/mail/conversations', requireActiveAccount, (req: AuthedRequest, res: Response) => {
-  const targetUsername = String(req.body?.targetUsername ?? '').trim().toLowerCase();
-  if (!targetUsername) {
+  const rawTarget = String(req.body?.targetUsername ?? '').trim().normalize('NFC').toLowerCase();
+  if (!rawTarget) {
     res.status(400).json({ error: 'target username is required.' });
     return;
   }
 
-  const target = db
-    .prepare('SELECT id, username, banned FROM users WHERE username_lower = ?')
-    .get(targetUsername) as { id: string; username: string; banned: number } | undefined;
+  let target = db
+    .prepare('SELECT id, username, banned FROM users WHERE LOWER(username_lower) = ? OR LOWER(username) = ?')
+    .get(rawTarget, rawTarget) as { id: string; username: string; banned: number } | undefined;
+
+  if (!target) {
+    const cleaned = rawTarget.replace(/^@+/, '').split('@')[0].trim();
+    if (cleaned && cleaned !== rawTarget) {
+      target = db
+        .prepare('SELECT id, username, banned FROM users WHERE LOWER(username_lower) = ? OR LOWER(username) = ?')
+        .get(cleaned, cleaned) as { id: string; username: string; banned: number } | undefined;
+    }
+  }
 
   if (!target) {
     res.status(404).json({ error: 'user not found.' });
@@ -1346,6 +1408,7 @@ app.post('/api/mail/conversations', requireActiveAccount, (req: AuthedRequest, r
       userB,
       Date.now()
     );
+    checkpointDb();
     conv = { id: convId };
   }
 
